@@ -15,3 +15,5 @@ The buildings were modelled in Blender from Street View photos and exported to `
 - **W A S D**: walk · **Mouse**: look · **Shift**: run · **Space**: jump
 - **1 to 9**: jump to a place · **N**: day / night · **M**: minimap
 - On phones: left pad to walk, drag on the right side to look
+
+Road layout around the campus: © OpenStreetMap contributors (ODbL).
