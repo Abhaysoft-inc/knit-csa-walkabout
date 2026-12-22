@@ -313,8 +313,12 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     ['NE building', 14.6, 108.89, 21.9, 14.4, 0.6, 8.1],
     ['NE small', 10.88, 95.38, 16.6, 14.6, 0.6, 4.5],
     ['Solar array', -9.1, 98.43, 22.6, 8.9, 0.6, 1.5],
-    ['Shops', -126.58, -22.43, 23.2, 7.0, -12.4, 4.1],
-    ['PNB', -110.0, -30.5, 8.4, 9.4, 0, 4.3]
+    ['PNB', -122.0, -27.5, 19.2, 9.7, -14.4, 3.85],          // PNB + shop units, one single-storey building
+    ['Shops', -118.0, -52.0, 13.0, 7.0, 80, 4.0],            // red-tile stall with blue canopy
+    ['Selfie wall', -86.83, -31.26, 0.4, 5.8, 160.6, 2.3],   // I love KNIT wall
+    ['Selfie step 1', -89.0, -30.5, 6.0, 6.0, 160.6, 0.22],
+    ['Selfie step 2', -89.0, -30.5, 4.6, 4.6, 160.6, 0.44],
+    ['Selfie step 3', -89.0, -30.5, 3.4, 3.4, 160.6, 0.66]
   ];
   NEIGH.forEach(([, cx, cy, w, d, a, h]) => OBW(cx, cy, w, d, a, 0, h));
   function toLocal(b, bx, by) { const dx = bx - b.cx, dy = by - b.cy; return [b.c * dx + b.s * dy, -b.s * dx + b.c * dy]; }
@@ -373,7 +377,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     gap:       { b: [-31, -14, 0],       look: [-31, 0, 12],   name: 'The gap between the two blocks' },
     bank:      { b: [-86, 1, 0],         look: [-71, 1, 4],    name: 'Bank of Baroda, Academic block end' },
     roof:      { b: [6, -3, ROOF],       look: [-40, -25, 5],  name: 'CSA rooftop' },
-    cross:     { b: [-106, -27, 0],      look: [-30, -2, 8],   name: 'KNIT Rd crossroads' },
+    cross:     { b: [-99.5, -18.5, 0],   look: [-89, -30.5, 1.8], name: 'Effulgence Chauraha, I love KNIT' },
     park:      { b: [-112.5, -63, 0],    look: [-88.5, -84, 4], name: 'KNIT Alumni Park gate' },
     admin:     { b: [-2.7, -113.8, 0],   look: [-4.7, -96.4, 5], name: 'Administrative Block' }
   };
