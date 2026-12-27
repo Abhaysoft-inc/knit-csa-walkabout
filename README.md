@@ -16,9 +16,20 @@ The buildings were modelled in Blender from Street View and satellite views and 
 ## Controls
 - **W A S D** walk, **Mouse** look, **Shift** run, **Space** jump
 - **E** call the car, get in, get out. Drive with W A S D, brake with Space
+- **F** garage: pick one of five cars and its colour. **H** horn, **X** sound on / off
 - **C** third / first person, **Scroll** camera distance
 - **0 to 9** and the menu at the top right: jump to a place
 - **N** day / night, **M** minimap
 - Phones: left pad to walk or drive, drag on the right side to look, buttons for the car and the view
 
 Road layout: © OpenStreetMap contributors (ODbL).
+
+## Car models
+All five are from Sketchfab under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). They were changed for this site: hidden parts removed, some parts simplified, wheels separated, sizes adjusted and colours made changeable.
+- [Mazda RX-7 FD](https://sketchfab.com/3d-models/mazda-rx-7-fd-d35ff630df614771b82e7b2f59035b1e) by Lexyc16
+- [Jaguar XJ220 1991](https://sketchfab.com/3d-models/jaguar-xj220-1991-d99bb7b0fc0e4e3c9553246679dd067f) by Comrade1280
+- [Jeep Rubicon](https://sketchfab.com/3d-models/jeep-rubicon-178f22467bae4c729bdcc15dbc7e445d) by Armawiz
+- [Kia Sportage (SL 2011-2014)](https://sketchfab.com/3d-models/kia-sportage-sl-2011-2014-f15205a444fb42f7a2ebf6765a36026a) by farhad.Guli
+- [Mercedes S-class](https://sketchfab.com/3d-models/mercedes-s-class-8095e37cc664438d9e0995481280da97) by SipanBareyan
+
+All sounds are generated in the browser. Car names belong to their owners; this student project is not connected to them.
