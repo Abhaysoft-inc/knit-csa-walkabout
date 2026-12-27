@@ -25,15 +25,18 @@
     const m = Math.hypot(p.x - x0, p.y - y0) / Math.max(dt, 1e-4); p.spd += (m - p.spd) * Math.min(1, 9 * dt); p.phase += p.spd * dt * Math.PI * 2 / G.cast.stride(p.spd);
     p.a = turnTo(p.a, Math.atan2(-dx, dy), 1 - Math.exp(-9 * dt)); p.stuck = m < speed * 0.25 ? p.stuck + dt : 0; return d;
   }
-  function dodge(p, dt) {                                                    // people try to jump clear of the car; a fast one still gets them
-    if (!G.driving || Math.abs(car.st.v) < 1.5) return false; const s = car.st, dx = p.x - s.x, dz = -p.y - s.z, f = -(dx * Math.sin(s.a) + dz * Math.cos(s.a)) * Math.sign(s.v), side = dx * Math.cos(s.a) - dz * Math.sin(s.a); if (f < -3 || f > 6 + Math.abs(s.v) * 0.7 || Math.abs(side) > 2.4) return false;
-    const q = side < 0 ? -1 : 1, urgent = f < 4 ? 5 : 4; movePerson(p, p.x + q * Math.cos(s.a) * 3, p.y + q * Math.sin(s.a) * 3, urgent, dt); return true;
+  function dodge(p, dt) {                                                    // slow cars are easy to avoid; in front of a fast one most people freeze
+    const s = car.st, v = Math.abs(s.v); if (!G.driving || v < 1.5) { p.nerve = 0; return false; } const dx = p.x - s.x, dz = -p.y - s.z, f = -(dx * Math.sin(s.a) + dz * Math.cos(s.a)) * Math.sign(s.v), side = dx * Math.cos(s.a) - dz * Math.sin(s.a); if (f < -3 || f > 6 + v * 0.7 || Math.abs(side) > 2.4) { p.nerve = 0; return false; }
+    if (!p.nerve) p.nerve = Math.random() < (v < 6 ? 0.9 : 0.25) ? 1 : -1;     // decided once each time a car comes at them
+    if (p.nerve < 0) { p.spd *= Math.exp(-9 * dt); p.talk = p.film = false; p.a = turnTo(p.a, Math.atan2(-(s.x - p.x), -s.z - p.y), 1 - Math.exp(-7 * dt)); return true; }
+    const q = side < 0 ? -1 : 1; movePerson(p, p.x + q * Math.cos(s.a) * 3, p.y + q * Math.sin(s.a) * 3, f < 4 ? 5 : 4, dt); return true;
   }
   // getting hit: everybody has health, falls when it runs out, and those nearby run for it
   function life(p, dt) {                                                     // true while somebody cannot act
     if (p.down) { p.fall = Math.min(1, (p.fall || 0) + dt * (1.2 + (p.fall || 0) * 5)); p.spd = 0; p.film = p.talk = p.point = false; p.downT += dt; const d = Math.hypot(p.x - player.p.x, p.y + player.p.z);
+      if (p.toss) { const t = p.toss, q = { x: p.x + t[0] * dt, z: -(p.y + t[1] * dt) }; resolve(q, p.feet, 0.4); p.x = q.x; p.y = -q.z; t[2] -= 9.8 * dt; p.feet += t[2] * dt; const g = groundAt(p.x, -p.y, p.feet); if (p.feet <= g) { p.feet = g; t[2] = 0; const k = Math.exp(-5 * dt); t[0] *= k; t[1] *= k; if (Math.hypot(t[0], t[1]) < 0.3) p.toss = null; } }   // thrown by a car, then slides to a stop
       if (p.tough) { if (p.downT > 14) { p.down = false; p.hp = p.full; p.stun = 0.9; if (p.onUp) p.onUp(); } }
-      else if (p.downT > 22 && d > 45) { if (p.boss || p.temp) p.gone = true; else if (!p.still ? placeStudent(p, 65, 125) : Math.hypot(p.home[0] - player.p.x, p.home[1] + player.p.z) > 45) { if (p.still) { p.x = p.home[0]; p.y = p.home[1]; } p.down = p.dead = false; p.fall = 0; p.hp = p.full; p.flee = p.gawk = 0; } } return true; }
+      else if (p.downT > 22 && d > 45) { if (p.boss || p.temp) p.gone = true; else if (!p.still ? placeStudent(p, 65, 125) : Math.hypot(p.home[0] - player.p.x, p.home[1] + player.p.z) > 45) { if (p.still) { p.x = p.home[0]; p.y = p.home[1]; } p.toss = null; p.feet = 0; p.down = p.dead = false; p.fall = 0; p.hp = p.full; p.flee = p.gawk = 0; } } return true; }
     if (p.fall > 0) p.fall = Math.max(0, p.fall - dt * 1.3); if (p.stun > 0) { p.stun -= dt; p.spd *= Math.exp(-8 * dt); return true; } return p.fall > 0;
   }
   function shove(p, x, y, m) { const d = Math.hypot(p.x - x, p.y - y) || 1, q = { x: p.x + (p.x - x) / d * m, z: -(p.y + (p.y - y) / d * m) }; resolve(q, p.feet, 0.32); jungle.block(q, p.feet, 0.2); p.x = q.x; p.y = -q.z; }

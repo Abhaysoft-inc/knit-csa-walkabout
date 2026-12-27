@@ -1404,7 +1404,7 @@ body:has(#banner:not([hidden])) :is(#mission, #timer, #arms, #goal) { visibility
 
   // ---------- extra files, fetched only when they are needed ----------
   const parts = {}, part = name => parts[name] || (parts[name] = new Promise((ok, no) => {
-    const e = document.createElement('script'); e.src = name + '.js?v=3b404cda'; e.onload = () => ok(window.KNIT[name]); e.onerror = () => { delete parts[name]; e.remove(); no(new Error(name + '.js did not load')); }; document.head.append(e);
+    const e = document.createElement('script'); e.src = name + '.js?v=65c46cf6'; e.onload = () => ok(window.KNIT[name]); e.onerror = () => { delete parts[name]; e.remove(); no(new Error(name + '.js did not load')); }; document.head.append(e);
   }));
   const G = {                                                                // what those files may use
     THREE, hallVersion: '63656ff4', castVersion: 'ad04b9fd', store, PLACES, CARS, placeNames: NAMES, banner: showBanner, setHour, enterCar, startMission: () => toggleMission(), get hour() { return hour; }, get game() { return game; }, get world() { return world; }, get cast() { return cast; }, get paused() { return paused; }, get inHall() { return Math.abs(player.p.x) < 27 && player.p.z < 4.2 && player.p.z > -8 && player.feet < 3; }, gfx: GFX, scene, renderer, camera, player, ROADS, SITE, resolve, groundAt, solidAt, jungle, bake, car, man, sound, keys, coarse, wake, say, useCar, goPlace, requestLock,

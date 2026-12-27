@@ -138,7 +138,7 @@
   async function steal(c) { const { id, paint, x, y, a } = c; c.hold = 9; if (!await car.use(id)) return; car.setPaint(paint); car.put(x, -y, a); respawn(c); G.enterCar(); eject(x, y, a); if (inGame()) G.game.noise(x, y, 40); offence('Car stolen'); scene.remove(c.root); cars.splice(cars.indexOf(c), 1); }
   function runCrash() {                                                      // your car against people
     if (!G.driving || Math.abs(car.st.v) < 4) return; const s = car.st, v = Math.abs(s.v); for (const p of people.slice()) { if (p.down) continue; const dx = p.x - s.x, dz = -p.y - s.z, f = dx * Math.sin(s.a) + dz * Math.cos(s.a), w = dx * Math.cos(s.a) - dz * Math.sin(s.a); if (Math.abs(f) > car.dim.len / 2 + 0.25 || Math.abs(w) > car.dim.wid / 2 + 0.2) continue;
-      const q = Math.sign(w) || 1; thud(1); const got = hurt(p, (v - 2) * 11, p.x + Math.sin(s.a) * Math.sign(s.v) * 0.8 - Math.cos(s.a) * q * 0.5, p.y - Math.cos(s.a) * Math.sign(s.v) * 0.8 - Math.sin(s.a) * q * 0.5); p.x += Math.cos(s.a) * q * 0.5; p.y += Math.sin(s.a) * q * 0.5; s.v *= 0.8; s.bump = Math.max(s.bump, 4); crime(p, got); }
+      const q = Math.sign(w) || 1; thud(1); const got = hurt(p, (v - 1) * 15, p.x + Math.sin(s.a) * Math.sign(s.v) * 0.8 - Math.cos(s.a) * q * 0.5, p.y - Math.cos(s.a) * Math.sign(s.v) * 0.8 - Math.sin(s.a) * q * 0.5); p.x += Math.cos(s.a) * q * 0.5; p.y += Math.sin(s.a) * q * 0.5; if (got === 'down') { const m = Math.min(9, v * 0.55) * Math.sign(s.v); p.toss = [-Math.sin(s.a) * m + Math.cos(s.a) * q * 1.2, Math.cos(s.a) * m + Math.sin(s.a) * q * 1.2, Math.min(4.2, v * 0.24)]; } s.v *= 0.86; s.bump = Math.max(s.bump, 4); crime(p, got); }
   }
 
   // ---------- fighting: bare hands anywhere, weapons during HOD ki gaadi ----------
