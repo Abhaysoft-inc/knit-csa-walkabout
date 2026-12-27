@@ -1306,7 +1306,7 @@ body:has(#banner:not([hidden])) :is(#mission, #timer, #arms, #goal) { visibility
       let fx = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + joy.x;
       let fz = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) + joy.y;
       const l = Math.hypot(fx, fz); if (l > 1) { fx /= l; fz /= l; }
-      const run = keys.ShiftLeft || keys.ShiftRight || Math.hypot(joy.x, joy.y) > 0.95, speed = run ? 8.5 : 3.4;
+      const run = keys.ShiftLeft || keys.ShiftRight || Math.hypot(joy.x, joy.y) > 0.95, speed = run && !(man.you.swing > 0) ? 8.5 : 3.4;
       const sy = Math.sin(player.yaw), cy = Math.cos(player.yaw), mvx = (cy * fx - sy * fz) * speed * dt, mvz = (-sy * fx - cy * fz) * speed * dt;
       const x0 = player.p.x, z0 = player.p.z, n = Math.max(1, Math.ceil(Math.hypot(mvx, mvz) / 0.2));
       for (let i = 0; i < n; i++) {
@@ -1404,7 +1404,7 @@ body:has(#banner:not([hidden])) :is(#mission, #timer, #arms, #goal) { visibility
 
   // ---------- extra files, fetched only when they are needed ----------
   const parts = {}, part = name => parts[name] || (parts[name] = new Promise((ok, no) => {
-    const e = document.createElement('script'); e.src = name + '.js?v=65c46cf6'; e.onload = () => ok(window.KNIT[name]); e.onerror = () => { delete parts[name]; e.remove(); no(new Error(name + '.js did not load')); }; document.head.append(e);
+    const e = document.createElement('script'); e.src = name + '.js?v=4671393a'; e.onload = () => ok(window.KNIT[name]); e.onerror = () => { delete parts[name]; e.remove(); no(new Error(name + '.js did not load')); }; document.head.append(e);
   }));
   const G = {                                                                // what those files may use
     THREE, hallVersion: '63656ff4', castVersion: 'ad04b9fd', store, PLACES, CARS, placeNames: NAMES, banner: showBanner, setHour, enterCar, startMission: () => toggleMission(), get hour() { return hour; }, get game() { return game; }, get world() { return world; }, get cast() { return cast; }, get paused() { return paused; }, get inHall() { return Math.abs(player.p.x) < 27 && player.p.z < 4.2 && player.p.z > -8 && player.feet < 3; }, gfx: GFX, scene, renderer, camera, player, ROADS, SITE, resolve, groundAt, solidAt, jungle, bake, car, man, sound, keys, coarse, wake, say, useCar, goPlace, requestLock,

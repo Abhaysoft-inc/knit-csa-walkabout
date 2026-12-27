@@ -1,7 +1,7 @@
 // The open world: money, jobs, wanted level and guards, traffic, chai glasses, GPS, clock and saving.
 (window.KNIT = window.KNIT || {}).world = (G, P) => {
   'use strict';
-  const { THREE, gfx, scene, player, car, sound, ROADS, PLACES, groundAt, say, store, wake, coarse } = G, { people, person, goTo, clear, blockedAt, speak, WAY, pick, dodge, lin3, hurt, target } = P, inGame = () => !!(G.game && G.game.on);
+  const { THREE, gfx, scene, player, car, sound, ROADS, PLACES, groundAt, say, store, wake, coarse } = G, { people, person, goTo, clear, blockedAt, speak, WAY, pick, dodge, lin3, hurt, target, flinch } = P, inGame = () => !!(G.game && G.game.on);
   const $ = i => document.getElementById(i), rupee = n => '₹' + Math.round(n).toLocaleString('en-IN'), here = () => [player.p.x, -player.p.z], gap = (x, y) => Math.hypot(player.p.x - x, player.p.z + y);
   const save = Object.assign({ cash: 500, owned: ['rx7'], chai: [], done: {}, best: 0, hour: 8.5 }, (() => { try { return JSON.parse(store.get('knit-save')) || {}; } catch (_) { return {}; } })());
   let dirty = 0; const keep = () => { store.set('knit-save', JSON.stringify(save)); dirty = 0; }; let wiped = false;
@@ -150,7 +150,7 @@
     const h = G.third ? G.heading : player.yaw, [x, y] = here(), p = target(x, y, h, reach); if (!p) return false; thud(Math.min(1, 0.6 + dmg / 120)); crime(p, hurt(p, dmg, x, y)); wake(); return true;
   }
   function face() { const [x, y] = here(), p = target(x, y, player.yaw, 2.6, 0.2); G.heading = p ? Math.atan2(-(p.x - x), p.y - y) : player.yaw; }   // turn to whoever is close
-  function attack() { if (!G.started || G.paused || G.driving || frozen || G.game && G.game.frozen) return; if (inGame() && G.game.armed) { face(); G.game.swing(); return; } if (punch > 0) return; punch = 1; struck = false; face(); sound.burst('bandpass', 900, 0.8, 0.12, 0.1, 0.02, 2100); wake(); }
+  function attack() { if (!G.started || G.paused || G.driving || frozen || G.game && G.game.frozen) return; if (inGame() && G.game.armed) { if (G.game.game.swing > 0) return; face(); G.game.swing(); flinch(G.heading); return; } if (punch > 0) return; punch = 1; struck = false; face(); flinch(G.heading); sound.burst('bandpass', 900, 0.8, 0.12, 0.1, 0.02, 2100); wake(); }
   function runFight(dt) {
     if (punch > 0) { const was = punch; punch = Math.max(0, punch - dt / 0.42); if (!struck && was > 0.5 && punch <= 0.5) { struck = true; hit(24, 1.75); } } if (G.driving) punch = 0;
     if (!(inGame() && G.game.armed)) { you.swing = punch; you.armed = false; you.tool = null; } btnHit.hidden = G.driving || !G.started; const show = !G.third && punch > 0; arm1.visible = show; if (show) { const k = punch > 0.5 ? (1 - punch) * 2 : punch * 2; arm1.position.set(0.27 - k * 0.15, -0.36 + k * 0.17, -0.5 - k * 0.42); arm1.rotation.set(0.42 - k * 0.12, 0.42 - k * 0.12, 0); }

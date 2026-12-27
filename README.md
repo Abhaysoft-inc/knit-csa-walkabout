@@ -11,7 +11,7 @@ What's in it:
 - Aryabhatta, Bhabha, Gargi, Kalam, Khosla, Maitreyi, Raman, Ramanujan and VS (Vikram Sarabhai) hostels, with the road loop that leads to Gargi
 - Jobs that pay: smash HOD's parked car without getting caught, tiffin run, late for class, a lap of the campus, lifts for students
 - Money, five cars to buy, traffic, guards who come after you, 20 hidden glasses of chai, a clock with day and night, GPS and a saved game (kept only in your browser)
-- Students who roam the campus. You can fight anyone: they fall, others run and the guards come. HOD only gets knocked out for a while. All characters are made up
+- Students who roam the campus. You can fight anyone: they fall, others stop to watch and the guards come. Some dodge punches, jump away from cars or outrun you. HOD only gets knocked out for a while. All characters are made up
 - Trees and bushes where the satellite view shows them
 
 The buildings were modelled in Blender from Street View and satellite views and exported to `knit-csa.glb`. Sizes, heights and unseen sides are estimates.
