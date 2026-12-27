@@ -97,14 +97,19 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
   #start .keys.touch-only { display: grid; }
   .desk-only, #start .keys.desk-only { display: none; }
   #map { width: 150px; height: 90px; bottom: calc(250px + env(safe-area-inset-bottom, 0px)); }
-  .toggles { flex-direction: column; left: auto; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
+  .toggles { top: calc(66px + env(safe-area-inset-top, 0px)); bottom: auto; flex-wrap: wrap; max-width: calc(100vw - 32px); }
 }
 @media (max-width: 640px) {
   .places { width: 150px; }
-  .title { max-width: calc(100vw - 200px); }
+  .title { max-width: calc(100vw - 196px); padding: 9px 12px; }
+  .title b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .places kbd { display: none; }
   .title span { display: none; }
   #stick { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 900px) and (pointer: fine) {
+  #map { width: 180px; height: 102px; bottom: calc(66px + env(safe-area-inset-bottom, 0px)); }
+  #speedo { left: max(16px, env(safe-area-inset-left, 0px)); transform: none; bottom: calc(66px + env(safe-area-inset-bottom, 0px)); }
 }
 </style>
 
@@ -542,7 +547,9 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
   stick.addEventListener('pointermove', e => { if (e.pointerId === joy.id) stickMove(e); });
   const stickEnd = e => { if (e.pointerId === joy.id) { joy.id = null; joy.x = joy.y = 0; knob.style.transform = ''; } };
   stick.addEventListener('pointerup', stickEnd); stick.addEventListener('pointercancel', stickEnd);
-  document.getElementById('jump').addEventListener('pointerdown', e => { e.preventDefault(); jump(); });
+  const btnJump = document.getElementById('jump');                          // jumps on foot, brakes in the car
+  btnJump.addEventListener('pointerdown', e => { e.preventDefault(); keys.Space = true; jump(); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => btnJump.addEventListener(t, () => { keys.Space = false; }));
 
   document.querySelectorAll('[data-place]').forEach(b => b.addEventListener('click', () => { goPlace(b.dataset.place); b.blur(); document.querySelector('.places').open = false; }));
 
@@ -1048,6 +1055,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
   btnCar.addEventListener('click', () => { useCar(); btnCar.blur(); });
   function carHud() {
     const near = !driving && carGap() < 5, label = driving ? 'Get out' : near ? 'Drive' : 'Get car'; if (btnCar.textContent !== label) btnCar.textContent = label;
+    const jl = driving ? 'Brake' : 'Jump'; if (btnJump.textContent !== jl) btnJump.textContent = jl;
     if (driving) speedo.firstElementChild.textContent = Math.round(Math.abs(car.st.v) * 3.6);
     if (performance.now() > tipUntil) { tip.hidden = !(near && started); if (near) tip.textContent = coarse ? 'Tap Drive to get in' : 'Press E to drive'; }
   }
