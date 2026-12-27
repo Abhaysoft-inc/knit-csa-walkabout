@@ -133,6 +133,8 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
 @media (max-width: 900px) and (pointer: fine) {
   #map { width: 180px; height: 102px; bottom: calc(66px + env(safe-area-inset-bottom, 0px)); }
 }
+@media (max-width: 900px) and (pointer: fine) { .toggles { flex-wrap: wrap; max-width: calc(100vw - 32px); } .toggles button { white-space: nowrap; } #map { bottom: calc(112px + env(safe-area-inset-bottom, 0px)); } }
+@media (max-width: 560px) and (pointer: fine) { .toggles { gap: 6px; } .toggles button { padding: 6px 10px; font-size: 12px; } #map { width: 140px; height: 80px; bottom: calc(104px + env(safe-area-inset-bottom, 0px)); } }
 </style>
 
 <style>html,body{margin:0}</style>
