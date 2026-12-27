@@ -1,8 +1,8 @@
 // The mission: HOD's car, weapons, the chase. Loaded only when somebody starts the mission.
 (window.KNIT = window.KNIT || {}).mission = (G, P) => {
   'use strict';
-  const { THREE, scene, renderer, camera, player, resolve, groundAt, solidAt, jungle, bake, car, man, sound, keys, coarse, wake, say, useCar } = G, { people, person, dodge, goTo, clear, blockedAt, speak, signs, makeSign, writeSign, holdSign, lin3, pick, turnTo, SKIN } = P;
-  const smt = person({ boss: true, size: 1.05, skin: SKIN[0], top: lin3(0xf0efe9), legs: lin3(0x23252b), bagged: false, pace: 1.45, off: 0 });
+  const { THREE, scene, renderer, camera, player, resolve, groundAt, solidAt, jungle, bake, car, man, sound, keys, coarse, wake, say, useCar } = G, { people, person, dodge, goTo, clear, blockedAt, speak, signs, makeSign, writeSign, holdSign, lin3, pick, turnTo } = P, { tools, toolMat } = G.cast;
+  const smt = person({ kind: 'hod', boss: true, size: 1.03, pace: 1.45, off: 0 });
   // ---------- HOD's car ----------
   const SCAR = { x: 13, y: -12.3, a: Math.PI / 2 };                          // parked along the front of the CSA, nose to the west
   const wreck = (() => {
@@ -51,65 +51,55 @@
   })();
 
   // ---------- weapons ----------
-  const metal = 0x8d9296, wood = 0xb98a54, rod = (r0, r1, l, c, z, seg = 10) => { const g = new THREE.CylinderGeometry(r1, r0, l, seg); g.rotateX(-Math.PI / 2); g.translate(0, 0, z); return { g, m: new THREE.Matrix4(), c: lin3(c) }; }, slab = (w, h, d, c, x, y, z) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(x, y, z); return { g, m: new THREE.Matrix4(), c: lin3(c) }; };
   // dmg out of 100, uses before it breaks, noise = how far HOD hears a hit (m), secs per swing; spots = possible hiding places
   const ARMS = {
-    brick: { name: 'Brick', dmg: 4, uses: 5, noise: 16, secs: 0.5, spots: [[-94, -46.5], [-97, -38]], make: () => [slab(0.11, 0.075, 0.23, 0xa5452f, 0, 0, -0.08)] },
-    hockey: { name: 'Hockey stick', dmg: 5, uses: 9, noise: 20, secs: 0.58, spots: [[-92, -78], [-75, -100]], make: () => [rod(0.018, 0.018, 0.8, 0xd8c38c, -0.32), rod(0.022, 0.022, 0.26, 0x1d3f8a, -0.02), slab(0.03, 0.2, 0.06, 0xd8c38c, 0, 0.07, -0.72)] },
-    bat: { name: 'Cricket bat', dmg: 7, uses: 9, noise: 28, secs: 0.68, spots: [[-150, 80], [-122, 60]], make: () => [rod(0.018, 0.018, 0.28, 0x24292f, -0.04), slab(0.105, 0.045, 0.56, 0xd9bd85, 0, 0, -0.46), slab(0.107, 0.047, 0.09, 0xb3201a, 0, 0, -0.36)] },
-    rod: { name: 'Iron rod', dmg: 8, uses: 12, noise: 36, secs: 0.6, spots: [[-12, 24], [-31, -8.6]], make: () => [rod(0.016, 0.016, 0.95, metal, -0.36, 8)] },
-    hammer: { name: 'Sledgehammer', dmg: 13, uses: 6, noise: 46, secs: 0.95, spots: [[8, 82], [20, 62]], make: () => [rod(0.019, 0.019, 0.85, wood, -0.33), slab(0.1, 0.24, 0.1, 0x4a4e52, 0, 0, -0.76)] }
+    brick: { name: 'Brick', dmg: 4, uses: 5, noise: 16, secs: 0.5, spots: [[-94, -46.5], [-97, -38]] },
+    wrench: { name: 'Pipe wrench', dmg: 5, uses: 9, noise: 20, secs: 0.58, spots: [[-92, -78], [-75, -100]] },
+    bat: { name: 'Cricket bat', dmg: 7, uses: 9, noise: 28, secs: 0.68, spots: [[-150, 80], [-122, 60]] },
+    rod: { name: 'Crowbar', dmg: 8, uses: 12, noise: 36, secs: 0.6, spots: [[-12, 24], [-31, -8.6]] },
+    hammer: { name: 'Sledgehammer', dmg: 13, uses: 6, noise: 46, secs: 0.95, spots: [[8, 82], [20, 62]] }
   };
-  const armGeo = {}; for (const k in ARMS) armGeo[k] = bake(ARMS[k].make());
-  const steel = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 60, specular: 0x444444 }), held = new THREE.Mesh(armGeo.bat, steel), view1 = new THREE.Mesh(armGeo.bat, steel); held.position.set(0, -0.27, -0.02); held.visible = false; man.hand.add(held); view1.visible = false; camera.add(view1); scene.add(camera);
+  const view1 = new THREE.Mesh(tools.bat, toolMat()); view1.visible = false; camera.add(view1); scene.add(camera);
   const ringG = new THREE.RingGeometry(0.55, 0.72, 28); ringG.rotateX(-Math.PI / 2); const ringM = new THREE.MeshBasicMaterial({ color: 0xffd34d, transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide }), beamG = new THREE.CylinderGeometry(0.09, 0.09, 7, 8, 1, true), beamM = new THREE.MeshBasicMaterial({ color: 0xffd34d, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide }); beamG.translate(0, 3.5, 0);
-  const loot = Object.keys(ARMS).map(k => { const g = new THREE.Group(), m = new THREE.Mesh(armGeo[k], steel), ring = new THREE.Mesh(ringG, ringM); m.scale.setScalar(1.35); m.position.y = 0.85; ring.position.y = 0.1; g.add(m, ring, new THREE.Mesh(beamG, beamM)); g.visible = false; scene.add(g); return { k, g, m, x: 0, y: 0, there: false, tag: null }; });
+  const loot = Object.keys(ARMS).map(k => { const g = new THREE.Group(), m = new THREE.Mesh(tools[k], toolMat()), ring = new THREE.Mesh(ringG, ringM); m.scale.setScalar(1.35); m.position.y = 0.85; ring.position.y = 0.1; g.add(m, ring, new THREE.Mesh(beamG, beamM)); g.visible = false; scene.add(g); return { k, g, m, x: 0, y: 0, there: false, tag: null }; });
   const far = l => Math.hypot(l.x - player.p.x, l.y + player.p.z), nearest = () => loot.filter(l => l.there).sort((a, b) => far(a) - far(b))[0];
   function tagLoot() {                                                       // names over the weapons, seen through trees and walls
-    loot.forEach(l => { if (!l.tag) { l.tag = makeSign(320, 52); l.tag.s.material.depthTest = false; l.tag.s.renderOrder = 10; } const d = far(l), on = game.on && l.there && (d < 45 || !Object.keys(game.bag).length); l.tag.s.visible = false; if (!on) return; writeSign(l.tag, ARMS[l.k].name + ', ' + Math.max(5, Math.round(d / 5) * 5) + ' m', '#ffd34d', '#1b1715'); const k = Math.max(0.36, d * 0.03); l.tag.s.position.set(l.x, l.g.position.y + 2 + k, -l.y); l.tag.s.scale.set(k * 320 / 52, k, 1); l.tag.s.visible = true; });
+    loot.forEach(l => { if (!l.tag) { l.tag = makeSign(320, 52); l.tag.s.material.depthTest = false; l.tag.s.renderOrder = 10; } const d = far(l), on = game.on && l.there && (d < 45 || !Object.keys(game.bag).length); l.tag.s.visible = false; if (!on) return; writeSign(l.tag, ARMS[l.k].name + ', ' + Math.max(5, Math.round(d / 5) * 5) + ' m', '#ffc20e', '#15171a'); const k = Math.max(0.36, d * 0.03); l.tag.s.position.set(l.x, l.g.position.y + 2 + k, -l.y); l.tag.s.scale.set(k * 320 / 52, k, 1); l.tag.s.visible = true; });
   }
 
   // ---------- the mission ----------
   const css = document.createElement('style'); css.textContent = `
-#mission { position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); box-sizing: border-box; width: 350px; max-width: calc(100vw - 32px); padding: 11px 14px; display: grid; gap: 7px; pointer-events: none; }
-#mission .goal { font: 700 14px/1.3 var(--font-body); }
-#mission .row { display: grid; grid-template-columns: 74px 1fr; gap: 10px; align-items: center; font-size: 12px; color: var(--muted); }
-#mission .bar { height: 7px; border-radius: 7px; background: rgba(255,255,255,0.13); overflow: hidden; }
-#mission .bar i { display: block; height: 100%; background: var(--cream); }
-#mission .eye i { background: #ffb020; }
-#mission[data-mood="chase"] { border-color: var(--accent); } #mission[data-mood="chase"] .eye i { background: var(--accent); }
-#mission .foot { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--ink); }
-#result { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(12,11,10,0.55); z-index: 5; padding: 16px; }
-#result > div { background: var(--hud-strong); border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; max-width: 380px; display: grid; gap: 12px; }
-#result h2 { margin: 0; font: 800 28px/1.05 var(--font-display); } #result .stars { font-size: 26px; color: var(--cream); letter-spacing: 3px; } #result .stars:empty { display: none; } #result p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
-#result .do { display: flex; gap: 8px; flex-wrap: wrap; } #result button { font: 700 14px var(--font-body); border-radius: 10px; padding: 11px 16px; cursor: pointer; border: 1px solid var(--line); background: rgba(255,255,255,0.06); color: var(--ink); } #result .again { background: var(--accent); border-color: var(--accent); color: #fff; } #result button:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
-#hit, #arm { display: none; }
-@media (pointer: coarse) { #hit, #arm { display: block; position: fixed; right: calc(24px + env(safe-area-inset-right, 0px)); width: 64px; height: 64px; border-radius: 50%; font: 700 12px var(--font-body); color: var(--ink); background: var(--hud); border: 1px solid var(--line); touch-action: none; } #hit { bottom: calc(94px + env(safe-area-inset-bottom, 0px)); background: var(--accent); } #arm { right: calc(98px + env(safe-area-inset-right, 0px)); bottom: calc(94px + env(safe-area-inset-bottom, 0px)); } }
-@media (max-width: 1000px) { #mission { top: calc(112px + env(safe-area-inset-top, 0px)); } }
-@media (pointer: coarse) { #mission { top: calc(148px + env(safe-area-inset-top, 0px)); padding: 8px 12px; gap: 5px; width: 300px; } #mission .goal { font-size: 13px; } #garage:not([hidden]) ~ #mission { display: none; } }
+#mission { position: fixed; left: 50%; top: var(--t); transform: translateX(-50%); width: min(340px, calc(100vw - 420px)); min-width: 200px; display: grid; gap: 3px; pointer-events: none; }
+#mission .out { display: flex; justify-content: space-between; gap: 12px; font-size: 25px; }
+#mission .bar { height: 13px; background: rgba(21,23,26,0.7); border: 2px solid var(--tar); margin-bottom: 6px; } #mission .bar i { display: block; height: 100%; background: #fff; }
+#mission .eye { height: 7px; } #mission .eye i { background: var(--kerb); } #mission[data-mood="chase"] .eye i { background: var(--red); } #mission[data-mood="chase"] .mood { color: #ff6b60; }
+#hit { right: calc(24px + env(safe-area-inset-right, 0px)); bottom: calc(112px + env(safe-area-inset-bottom, 0px)); background: var(--red); } #arm { right: calc(108px + env(safe-area-inset-right, 0px)); bottom: calc(112px + env(safe-area-inset-bottom, 0px)); font-size: 20px; }
+@media (max-width: 760px) { #mission { left: var(--l); right: 250px; width: auto; min-width: 0; transform: none; } #mission .out { font-size: 20px; } }
+@media (pointer: coarse) { #arms { font-size: 20px; } }
+@media (pointer: coarse) and (max-width: 760px) { #mission { left: var(--l); right: var(--r); top: calc(var(--t) + 168px); width: auto; transform: none; } #mission .out { white-space: nowrap; } }
 `; document.head.append(css);
-  const box = document.createElement('div'); box.innerHTML = `<section id="mission" class="chip" aria-label="Mission" hidden><div class="goal"></div><div class="row"><span>HOD's car</span><div class="bar hp"><i></i></div></div><div class="row"><span>HOD alert</span><div class="bar eye"><i></i></div></div><div class="foot"><span class="mood"></span><span class="armed"></span></div></section>
-<button id="hit" type="button" hidden>Hit</button><button id="arm" type="button" hidden>Weapon</button>
-<div id="result" role="dialog" aria-modal="true" aria-labelledby="res-h" hidden><div><h2 id="res-h"></h2><div class="stars" aria-hidden="true"></div><p></p><div class="do"><button type="button" class="again">Play again</button><button type="button" class="leave">Back to walking</button></div></div></div>`; document.body.append(...box.children);
-  const $ = i => document.getElementById(i), hud = $('mission'), result = $('result'), btnMission = $('btn-mission'), btnHit = $('hit'), btnArm = $('arm'), smtSign = makeSign(192, 52), carSign = makeSign(256, 52); let wall = null;
+  const box = document.createElement('div'); box.innerHTML = `<section id="mission" aria-label="Mission" hidden><div class="out"><span>HOD's car</span><span class="hpn"></span></div><div class="bar hp"><i></i></div><div class="out"><span class="mood"></span><span class="gap"></span></div><div class="bar eye"><i></i></div></section>
+<button id="hit" class="thumb touch-only" type="button" hidden>Hit</button><button id="arm" class="thumb touch-only" type="button" hidden>Weapon</button>`; document.getElementById('hud').append(...box.children);
+  const $ = i => document.getElementById(i), hud = $('mission'), goalEl = $('goal'), armsEl = $('arms'), btnHit = $('hit'), btnArm = $('arm'), smtSign = makeSign(192, 52), carSign = makeSign(256, 52); let wall = null;
   const BEAT = [[30, -14.5, 5], [2, -19.5, 4], [-31, -13, 4], [-60, -15, 5], [-79, -5, 3], [-79, 11, 8], [-79, -12, 0], [-98, -16, 3], [-107, -26.5, 14], [-97, -15, 0], [-55, -19, 3], [0, -16.5, 6], [58, -15, 7]];   // HOD's round, with seconds spent at each stop
   const game = { on: false, step: 'off', hp: 100, bag: {}, arm: null, last: null, swing: 0, t: 0, hits: 0, seen: 0, mood: 'patrol', stop: 0, wait: 0, lost: 0, heat: 0, alarm: 0, ram: 0, spotted: 0, away: 0 };
   const smtGap = () => Math.hypot(smt.x - player.p.x, smt.y + player.p.z), carDist = () => Math.hypot(SCAR.x - player.p.x, SCAR.y + player.p.z);
   smt.x = BEAT[0][0]; smt.y = BEAT[0][1];
   function begin() {
     sound.start(); if (G.driving) useCar(); Object.assign(game, { on: true, step: 'arm', hp: 100, bag: {}, arm: null, last: null, swing: 0, t: 0, hits: 0, seen: 0, mood: 'patrol', stop: 4, wait: 0, lost: 0, heat: 0, alarm: 0, ram: 0, spotted: 0, away: 0 });
-    if (!wall) wall = G.addWall(SCAR.x, SCAR.y, 4.5, 2.05, 0, 0, 1.5); wreck.root.visible = true; if (!people.includes(smt)) people.push(smt); smt.feet = 0; smt.x = -78; smt.y = 6; smt.path = null; smt.a = 0; wreck.reset(); fx.clear(); result.hidden = true; people.forEach(p => { p.film = false; p.gawk = 0; });
-    loot.forEach(l => { [l.x, l.y] = pick(ARMS[l.k].spots); l.there = true; l.g.visible = true; l.g.position.set(l.x, groundAt(l.x, -l.y, 0), -l.y); }); G.goPlace('cross', true); hud.hidden = false; btnMission.textContent = 'Quit mission'; btnMission.setAttribute('aria-pressed', 'true'); showArm(); say('First get a weapon: walk to one of the yellow tags'); G.tipUntil = performance.now() + 5000; paintHud(true); wake();
+    if (!wall) wall = G.addWall(SCAR.x, SCAR.y, 4.5, 2.05, 0, 0, 1.5); wreck.root.visible = true; if (!people.includes(smt)) people.push(smt); smt.feet = 0; smt.x = -78; smt.y = 6; smt.path = null; smt.a = 0; wreck.reset(); fx.clear(); people.forEach(p => { p.film = false; p.gawk = 0; });
+    loot.forEach(l => { [l.x, l.y] = pick(ARMS[l.k].spots); l.there = true; l.g.visible = true; l.g.position.set(l.x, groundAt(l.x, -l.y, 0), -l.y); }); G.goPlace('cross', true); hud.hidden = false; showArm(); G.banner('HOD ki gaadi', 'Get a weapon first: walk to one of the yellow tags.', 'go', 3600); paintHud(true); wake();
   }
-  function quit() { G.tipUntil = 0; game.on = false; game.step = 'off'; game.mood = 'patrol'; game.alarm = 0; game.arm = null; game.swing = 0; loot.forEach(l => { l.there = false; l.g.visible = false; }); hud.hidden = result.hidden = true; btnMission.textContent = 'Mission'; btnMission.setAttribute('aria-pressed', 'false'); showArm(); wreck.reset(); fx.clear(); fx.step(0.01); tagLoot(); wreck.root.visible = smtSign.s.visible = carSign.s.visible = view1.visible = false; if (wall) { wall(); wall = null; } if (people.includes(smt)) people.splice(people.indexOf(smt), 1); smt.point = false; G.requestLock(); wake(); }
+  function quit() { G.tipUntil = 0; game.on = false; game.step = 'off'; game.mood = 'patrol'; game.alarm = 0; game.arm = null; game.swing = 0; loot.forEach(l => { l.there = false; l.g.visible = false; }); hud.hidden = goalEl.hidden = armsEl.hidden = true; man.you.swing = 0; man.you.armed = false; man.you.tool = null; showArm(); wreck.reset(); fx.clear(); fx.step(0.01); tagLoot(); wreck.root.visible = smtSign.s.visible = carSign.s.visible = view1.visible = false; if (wall) { wall(); wall = null; } if (people.includes(smt)) people.splice(people.indexOf(smt), 1); smt.point = false; wake(); }
   function finish(won) {
-    game.step = won ? 'won' : 'caught'; game.alarm = 0; wreck.alarm(false); if (G.driving) { useCar(); } for (const k in keys) keys[k] = false; if (document.pointerLockElement) document.exitPointerLock();
+    game.step = won ? 'won' : 'caught'; game.alarm = 0; wreck.alarm(false); if (G.driving) { useCar(); } if (!won) for (const k in keys) keys[k] = false; game.endAt = 4.2;
     const s = Math.round(game.t), time = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'), stars = won ? 1 + (game.spotted === 0) + (s < 300) : 0;
-    result.querySelector('h2').textContent = won ? 'Mission complete' : 'HOD caught you'; result.querySelector('.stars').textContent = won ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : ''; result.querySelector('p').textContent = won ? `The car is scrap and you got away in ${time}. ${game.spotted ? 'HOD chased you ' + (game.spotted === 1 ? 'once' : game.spotted + ' times') + '.' : 'HOD never chased you!'} ${stars < 3 ? 'Three stars: no chase, under 5 minutes.' : 'Perfect run.'}` : `The car had ${Math.round(100 - game.hp)}% damage after ${time}. Hide your weapon (Q) before HOD sees you, and stay behind walls when HOD is searching.`;
-    result.hidden = false; if (won) { [523, 659, 784, 1047].forEach((f, i) => sound.tone(f, f, 0.16, 0.28, i * 0.13, 'triangle')); } else { [392, 330, 262, 196].forEach((f, i) => sound.tone(f, f * 0.97, 0.18, 0.3, i * 0.17, 'triangle')); smt.point = true; } hud.hidden = true; showArm(); wake();
+    const chased = game.spotted ? `HOD chased you ${game.spotted === 1 ? 'once' : game.spotted + ' times'}.` : 'HOD never even saw you.'; game.fine = won ? 0 : Math.min(500, G.world.save.cash);
+    if (won) { G.world.save.done.hod = (G.world.save.done.hod || 0) + 1; G.world.earn(2000 + stars * 500); G.banner('Gaadi khatam', `${'★'.repeat(stars)}${'☆'.repeat(3 - stars)} Done in ${time}. ${chased}`, 'win', 5200); } else G.banner('HOD caught you', `The car had ${Math.round(100 - game.hp)}% damage. Press Q to hide your weapon before HOD sees you.`, 'lose', 4200);
+    if (won) { [523, 659, 784, 1047].forEach((f, i) => sound.tone(f, f, 0.16, 0.28, i * 0.13, 'triangle')); } else { [392, 330, 262, 196].forEach((f, i) => sound.tone(f, f * 0.97, 0.18, 0.3, i * 0.17, 'triangle')); smt.point = true; } hud.hidden = goalEl.hidden = armsEl.hidden = true; showArm(); wake();
   }
   const armed = () => game.on && !!game.arm && !G.driving;
-  function showArm() { const a = armed(); if (a) held.geometry = view1.geometry = armGeo[game.arm]; held.visible = a; btnHit.hidden = !(game.on && !G.driving && game.arm); btnArm.hidden = !(game.on && Object.keys(game.bag).length && !G.driving); }
+  function showArm() { const a = armed(); if (a) view1.geometry = tools[game.arm]; man.you.tool = a ? game.arm : null; btnHit.hidden = !(game.on && !G.driving && game.arm); btnArm.hidden = !(game.on && Object.keys(game.bag).length && !G.driving); }
   function cycleArm() { if (!game.on || G.driving) return; const L = [null, ...Object.keys(game.bag)], i = L.indexOf(game.arm); game.arm = L[(i + 1) % L.length]; if (game.arm) game.last = game.arm; game.swing = 0; showArm(); paintHud(true); wake(); }
   function toggleArm() { if (!game.on || G.driving) return; const own = Object.keys(game.bag); if (!own.length) { say('You have no weapon yet'); return; } game.arm = game.arm ? null : game.bag[game.last] ? game.last : own[0]; if (game.arm) game.last = game.arm; game.swing = 0; showArm(); paintHud(true); wake(); }
   function swing() { if (!armed() || game.swing > 0 || !['arm', 'hit', 'run'].includes(game.step)) return; game.swing = 1; game.struck = false; G.heading = G.third ? player.yaw : G.heading; sound.burst('bandpass', 700, 0.8, 0.16, 0.16, 0.05, 1900); wake(); }
@@ -152,7 +142,7 @@
   }
   let tick = 0;
   function runGame(dt) {
-    if (!game.on) return; const T = performance.now(); runSMT(dt);
+    if (!game.on) return; const T = performance.now(); if (game.endAt > 0 && (game.endAt -= dt) <= 0) { const f = game.fine, lost = game.step === 'caught'; quit(); if (lost) { G.goPlace('admin', true); if (f) G.world.earn(-f); } return; } runSMT(dt);
     if (game.on && ['arm', 'hit', 'run'].includes(game.step)) {
       game.t += dt; const px = player.p.x, py = -player.p.z;
       loot.forEach(l => { if (!l.there) return; l.m.rotation.y = T / 700; ringM.opacity = 0.55 + 0.3 * Math.sin(T / 260); if (!G.driving && player.feet < 1.5 && Math.hypot(l.x - px, l.y - py) < 1.5) { l.there = false; l.g.visible = false; game.bag[l.k] = ARMS[l.k].uses; game.arm = game.last = l.k; showArm(); say(ARMS[l.k].name + ' found. ' + (coarse ? 'Tap Hit to swing' : 'Click or press J to swing, Q to hide it')); sound.tone(660, 990, 0.16, 0.14); sound.tone(990, 1320, 0.14, 0.18, 0.1); paintHud(true); } });
@@ -162,28 +152,27 @@
       if (game.step === 'run') { game.away = game.mood !== 'chase' && !sees && smtGap() > 45 && carDist() > 60 ? game.away + dt : 0; if (game.away > 4) finish(true); }
     }
     if (game.on && T > smokeAt && game.hp < 40) { smokeAt = T + (game.hp <= 0 ? 90 : 220); const c = wreck.world(0, 1.0, -1.35); if (Math.hypot(camera.position.x - c.x, camera.position.z - c.z) < 160) { fx.smoke(c, game.hp <= 0, game.hp <= 0 ? 1.4 : 0.8); if (game.hp <= 0) { fx.fire(c, 1.2); fx.fire(wreck.world(0, 0.9, 0.3), 1); } } }
-    man.swing = game.swing; man.armed = armed(); fx.step(dt);
-    const mood = game.mood; writeSign(smtSign, mood === 'chase' ? 'HOD !!' : mood === 'patrol' ? 'HOD' : 'HOD ?', mood === 'chase' ? '#e0362c' : mood === 'patrol' ? 'rgba(18,16,15,0.8)' : '#e8a800', mood === 'patrol' || mood === 'chase' ? '#fff' : '#1b1715'); holdSign(smtSign, smt.x, smt.feet + (signs.some(b => b.who === smt && T < b.until) ? 2.65 : 2.3), -smt.y, 0.36);
-    if (game.on && game.hp > 0) { writeSign(carSign, "HOD's car", 'rgba(18,16,15,0.8)', '#efdc98'); holdSign(carSign, SCAR.x, 2.35, -SCAR.y, 0.4); } else carSign.s.visible = false;
+    man.you.swing = game.swing; man.you.armed = armed(); fx.step(dt);
+    const mood = game.mood; writeSign(smtSign, mood === 'chase' ? 'HOD !!' : mood === 'patrol' ? 'HOD' : 'HOD ?', mood === 'chase' ? '#d7261e' : mood === 'patrol' ? '#15171a' : '#ffc20e', mood === 'patrol' || mood === 'chase' ? '#fff' : '#15171a'); holdSign(smtSign, smt.x, smt.feet + (signs.some(b => b.who === smt && T < b.until) ? 2.65 : 2.3), -smt.y, 0.36);
+    if (game.on && game.hp > 0) { writeSign(carSign, "HOD's car", '#15171a', '#ffc20e'); holdSign(carSign, SCAR.x, 2.35, -SCAR.y, 0.4); } else carSign.s.visible = false;
     if (!G.third && armed()) { view1.visible = true; const s = game.swing, k = s > 0.5 ? (1 - s) * 2 : s * 2; view1.position.set(0.34 - k * 0.12, -0.32 + (s > 0.5 ? k * 0.3 : k * 0.05), -0.55 - (s > 0 && s <= 0.5 ? k * 0.25 : 0)); view1.rotation.set(s > 0.5 ? 0.9 + k * 0.7 : 0.9 - k * 1.5, 0.15, 0); } else view1.visible = false;
     if ((tick = (tick + 1) % 6) === 0) { paintHud(); tagLoot(); }
   }
   let hudKey = '';
   function paintHud(force) {
-    if (!game.on || hud.hidden) return; const T = { arm: Object.keys(game.bag).length ? "Smash HOD's car in front of the CSA" : 'Walk to a yellow tag to pick up a weapon', hit: Object.keys(game.bag).length || game.hp <= 0 ? 'Keep hitting. Hide when HOD comes' : 'Find another weapon', run: 'Get away and lose HOD' }[game.step], mood = game.mood === 'chase' ? 'HOD is chasing you' : game.mood === 'look' ? 'HOD heard something' : game.mood === 'search' ? 'HOD is searching' : sees ? 'HOD can see you' : 'HOD is on a round', a = game.arm, arm = a ? `${ARMS[a].name}, ${game.bag[a]} hits left` : Object.keys(game.bag).length ? 'Weapon hidden' : nearest() ? `Nearest: ${ARMS[nearest().k].name}, ${Math.max(5, Math.round(far(nearest()) / 5) * 5)} m` : 'No weapon left', key = [T, mood, arm, Math.round(game.hp), Math.round(game.seen * 20), Math.round(smtGap() / 5)].join(); if (key === hudKey && !force) return; hudKey = key;
-    hud.querySelector('.goal').textContent = T; hud.querySelector('.mood').textContent = mood + ', ' + Math.round(smtGap() / 5) * 5 + ' m'; hud.dataset.mood = game.mood; hud.querySelector('.hp i').style.width = game.hp + '%'; hud.querySelector('.eye i').style.width = Math.round((game.mood === 'chase' ? 1 : game.seen) * 100) + '%'; hud.querySelector('.armed').textContent = arm;
+    if (!game.on || hud.hidden) return; const T = { arm: Object.keys(game.bag).length ? "Smash HOD's car in front of the CSA" : 'Walk to a yellow tag to pick up a weapon', hit: Object.keys(game.bag).length || game.hp <= 0 ? 'Keep hitting. Hide when HOD comes' : 'Find another weapon', run: 'Get away and lose HOD' }[game.step], mood = game.mood === 'chase' ? 'HOD is chasing' : game.mood === 'look' ? 'HOD heard that' : game.mood === 'search' ? 'HOD is searching' : sees ? 'HOD sees you' : 'HOD on a round', a = game.arm, arm = a ? `${ARMS[a].name}, ${game.bag[a]} hits left` : Object.keys(game.bag).length ? 'Weapon hidden' : nearest() ? `Nearest: ${ARMS[nearest().k].name}, ${Math.max(5, Math.round(far(nearest()) / 5) * 5)} m` : 'No weapon left', key = [T, mood, arm, Math.round(game.hp), Math.round(game.seen * 20), Math.round(smtGap() / 5)].join(); if (key === hudKey && !force) return; hudKey = key;
+    goalEl.textContent = T; goalEl.hidden = armsEl.hidden = false; hud.querySelector('.hpn').textContent = Math.ceil(game.hp) + '%'; hud.querySelector('.mood').textContent = mood; hud.querySelector('.gap').textContent = Math.round(smtGap() / 5) * 5 + ' m'; hud.dataset.mood = game.mood; hud.querySelector('.hp i').style.width = game.hp + '%'; hud.querySelector('.eye i').style.width = Math.round((game.mood === 'chase' ? 1 : game.seen) * 100) + '%'; armsEl.textContent = arm;
   }
-  function mapDots(mg, mc, MPX) {                                               // dots on the minimap
-    const X = x => mc.width / 2 + (x - player.p.x) * MPX, Y = y => mc.height / 2 + (-y - player.p.z) * MPX, dot = (x, y, r, c) => { const a = Math.max(8, Math.min(mc.width - 8, X(x))), b = Math.max(8, Math.min(mc.height - 8, Y(y))); mg.fillStyle = c; mg.beginPath(); mg.arc(a, b, r, 0, 6.3); mg.fill(); };
+  function mapDots(mg, X, Y) {                                               // dots on the minimap
+    const mc = mg.canvas, MPX = X(1) - X(0), dot = (x, y, r, c) => { const a = Math.max(8, Math.min(mc.width - 8, X(x))), b = Math.max(8, Math.min(mc.height - 8, Y(y))); mg.fillStyle = c; mg.beginPath(); mg.arc(a, b, r, 0, 6.3); mg.fill(); };
     if (!game.on) return;
-    if (game.hp > 0) { mg.save(); mg.translate(X(SCAR.x), Y(SCAR.y)); mg.fillStyle = '#efdc98'; mg.fillRect(-8, -4, 16, 8); mg.restore(); dot(SCAR.x, SCAR.y, 4, '#7a1524'); } loot.forEach(l => { if (l.there) dot(l.x, l.y, 6, '#ffd34d'); });
-    const x = X(smt.x), y = Y(smt.y); mg.fillStyle = game.mood === 'chase' ? 'rgba(224,54,44,0.4)' : 'rgba(224,54,44,0.24)'; mg.beginPath(); mg.moveTo(x, y); const f = Math.atan2(-Math.cos(smt.a), -Math.sin(smt.a)); mg.arc(x, y, 27 * MPX, f - 1.05, f + 1.05); mg.closePath(); mg.fill(); dot(smt.x, smt.y, 7, '#e0362c');
+    if (game.hp > 0) { mg.save(); mg.translate(X(SCAR.x), Y(SCAR.y)); mg.fillStyle = '#fff'; mg.fillRect(-9, -5, 18, 10); mg.restore(); dot(SCAR.x, SCAR.y, 4, '#7a1524'); } loot.forEach(l => { if (l.there) dot(l.x, l.y, 7, '#ffc20e'); });
+    const x = X(smt.x), y = Y(smt.y); mg.fillStyle = game.mood === 'chase' ? 'rgba(224,54,44,0.4)' : 'rgba(224,54,44,0.24)'; mg.beginPath(); mg.moveTo(x, y); const f = Math.atan2(-Math.cos(smt.a), -Math.sin(smt.a)); mg.arc(x, y, 27 * MPX, f - 1.05, f + 1.05); mg.closePath(); mg.fill(); dot(smt.x, smt.y, 8, '#d7261e');
   }
-  result.querySelector('.again').addEventListener('click', () => { begin(); G.requestLock(); }); result.querySelector('.leave').addEventListener('click', quit);
   btnHit.addEventListener('pointerdown', e => { e.preventDefault(); swing(); }); btnArm.addEventListener('pointerdown', e => { e.preventDefault(); cycleArm(); });
-  addEventListener('keydown', e => { if (!game.on || e.repeat) return; if (e.code === 'KeyJ') swing(); if (e.code === 'KeyQ') toggleArm(); if (e.code === 'KeyZ') cycleArm(); if (e.code === 'Enter' && !result.hidden && document.activeElement.tagName !== 'BUTTON') begin(); });
+  addEventListener('keydown', e => { if (!game.on || e.repeat || G.paused) return; if (e.code === 'KeyJ') swing(); if (e.code === 'KeyQ') toggleArm(); if (e.code === 'KeyZ') cycleArm(); });
   document.addEventListener('mousedown', e => { if (game.on && G.locked && e.button === 0) swing(); });
   return {
-    begin, quit, step: runGame, mapDots, game, smt, wreck, ARMS, loot, swing, toggleArm, SCAR, fx, showArm, get on() { return game.on; }, get frozen() { return game.step === 'caught' || game.step === 'won'; }, get mapKey() { return game.on ? [smt.x.toFixed(0), smt.y.toFixed(0), smt.a.toFixed(1), game.mood, game.hp > 0].join() : ''; }, night(on) { wreck.night(on); }
+    begin, quit, step: runGame, mapDots, game, smt, wreck, ARMS, loot, swing, toggleArm, SCAR, fx, showArm, get on() { return game.on; }, get frozen() { return game.step === 'caught'; }, get mapKey() { return game.on ? [smt.x.toFixed(0), smt.y.toFixed(0), smt.a.toFixed(1), game.mood, game.hp > 0].join() : ''; }, night(on) { wreck.night(on); }
   };
 };

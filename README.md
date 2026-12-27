@@ -1,6 +1,6 @@
-# KNIT CSA Walkabout
+# KNIT Sultanpur: Campus Open World
 
-Walk or drive around part of the KNIT Sultanpur campus in the browser, in third or first person. Built with three.js.
+Walk, drive and take jobs on the KNIT Sultanpur campus in the browser, in third or first person. Built with three.js.
 
 **Live:** https://abhaysoft-inc.github.io/knit-csa-walkabout/
 
@@ -9,23 +9,29 @@ What's in it:
 - CSA and academic blocks, the inside of the CSA hall (walk in through the front gate), and the main academic building behind them
 - Administrative Block, Alumni Park, sports ground and guest house
 - Aryabhatta, Bhabha, Gargi, Kalam, Khosla, Maitreyi, Raman, Ramanujan and VS (Vikram Sarabhai) hostels, with the road loop that leads to Gargi
-- Students who roam the campus, and a mission: smash HOD's parked car without getting caught (all characters are made up)
+- Jobs that pay: smash HOD's parked car without getting caught, tiffin run, late for class, a lap of the campus, lifts for students
+- Money, five cars to buy, traffic, guards who come after you, 20 hidden glasses of chai, a clock with day and night, GPS and a saved game (kept only in your browser)
+- Students who roam the campus. All characters are made up
 - Trees and bushes where the satellite view shows them
 
 The buildings were modelled in Blender from Street View and satellite views and exported to `knit-csa.glb`. Sizes, heights and unseen sides are estimates.
 
 ## Controls
-- **W A S D** walk, **Mouse** look, **Shift** run, **Space** jump
-- **E** call the car, get in, get out. Drive with W A S D, brake with Space
-- **F** garage: pick one of five cars and its colour. **H** horn, **X** sound on / off
-- **C** third / first person, **Scroll** camera distance
-- **T** or the Mission button: start the mission. **Click** or **J** hit, **Q** hide or take out the weapon, **Z** change weapon
-- **0 to 9** and the menu at the top right: jump to a place
-- **N** day / night, **M** minimap
-- **P** or the Graphics button: Auto, High, Medium or Potato. Potato is for slow PCs: no shadows, shorter view, simpler light. Auto picks a level and lowers it if the game runs slowly. `?gfx=potato` in the address starts in Potato
+- **W A S D** walk or drive, **Mouse** look, **Shift** run, **Space** jump, or brake in a car
+- **E** start a job, get in or out of a car, call your car
+- **M** or **Esc** map and menu: GPS, fast travel, jobs, garage, settings
+- **F** garage, **H** horn, **X** sound, **K** quit the job
+- **C** third or first person, **Scroll** camera distance
+- **T** go straight to HOD's car job. **Click** or **J** hit, **Q** hide or take out the weapon, **Z** change weapon
+- **N** switch day and night, **P** graphics: Auto, High, Medium or Potato. Potato is for slow PCs: no shadows, shorter view, simpler light. Auto picks a level and lowers it if the game runs slowly. `?gfx=potato` in the address starts in Potato
 - Phones: left pad to walk or drive, drag on the right side to look, buttons for the car and the view
 
 Road layout: © OpenStreetMap contributors (ODbL).
+
+## People and weapons
+- People and their movements: [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), MIT licence, Copyright (c) Microsoft Corporation. Simplified, with smaller textures
+- Sledgehammer (Dylan Guzman), crowbar (Alexander Otterbeck) and pipe wrench (Will Evarts): [Poly Haven](https://polyhaven.com), CC0
+- [Brick](https://sketchfab.com/3d-models/53cb75998a984454bedfa05fed23020b) by Jane_korbut and [Cricket Bat(Sports)](https://sketchfab.com/3d-models/d2d8e37424cb433a8f16c7f51ac5765f) by Rohit Pawar: Sketchfab, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Simplified and recoloured
 
 ## Car models
 All five are from Sketchfab under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). They were changed for this site: hidden parts removed, some parts simplified, wheels separated, sizes adjusted and colours made changeable.
@@ -38,4 +44,4 @@ All five are from Sketchfab under [CC BY 4.0](https://creativecommons.org/licens
 All sounds are generated in the browser. Car names belong to their owners; this student project is not connected to them.
 
 ## Files
-`index.html` holds the walk itself. `people.js` loads after the walk starts, `hall.js` and `hall.bin` only near the CSA, `mission.js` only when the mission is started, and each car in `cars/` only when it is needed.
+`index.html` holds the walk itself. `cast.js`, `people.js` and `world.js` add the people, traffic and jobs; `people.bin`, `arms.bin` and `people/` hold the characters and weapons; `hall.js` and `hall.bin` only near the CSA, `mission.js` only when the mission is started, and each car in `cars/` only when it is needed.

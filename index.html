@@ -3,235 +3,170 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Walk around KNIT Sultanpur in 3D: academic blocks, Administrative Block, Alumni Park, the CSA hall, sports ground, guest house and hostels.">
-<title>KNIT CSA Walkabout</title>
+<meta name="description" content="KNIT Sultanpur as a small open-world game: walk or drive round the campus, take jobs, and stay away from HOD.">
+<title>KNIT Sultanpur: Campus Open World</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Teko:wght@400;500;600&display=swap">
 <style>
-/* Layout: full-bleed first-person view; HUD chips pinned to corners; minimap bottom-right; touch pads bottom on phones.
-   Single deliberate look: dark glass HUD over the 3D world, canopy-red accent. */
+/* Menus are Indian highway direction boards: flat green, white inset line, arrows and distances.
+   While playing the screen stays bare: outlined text at the edges, the map with a painted kerb under it. */
 :root {
-  --hud: rgba(18, 16, 15, 0.8);
-  --hud-strong: rgba(18, 16, 15, 0.88);
-  --ink: #f6efe8;
-  --muted: #c3b8ae;
-  --line: rgba(246, 239, 232, 0.16);
-  --accent: #e0362c;
-  --plaster: #cf8a83;
-  --cream: #efdc98;
-  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
-  --font-body: "Public Sans", "Segoe UI", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --board: #0a5c39; --board-dark: #084a2e; --edge: #ffffff; --kerb: #ffc20e; --tar: #15171a; --red: #d7261e; --steel: #8f9698;
+  --sign: Teko, "Arial Narrow", Impact, sans-serif; --text: Hind, "Nirmala UI", "Segoe UI", sans-serif;
+  --l: max(20px, env(safe-area-inset-left, 0px)); --r: max(20px, env(safe-area-inset-right, 0px)); --t: calc(16px + env(safe-area-inset-top, 0px)); --b: calc(18px + env(safe-area-inset-bottom, 0px));
   color-scheme: dark;
 }
 html, body { height: 100%; }
-body { background: #20262b; color: var(--ink); font-family: var(--font-body); overflow: hidden; user-select: none; -webkit-user-select: none; }
+body { background: #20262b; color: #fff; font: 500 16px/1.4 var(--text); overflow: hidden; user-select: none; -webkit-user-select: none; }
 #view { position: fixed; inset: 0; }
 #view canvas { display: block; width: 100%; height: 100%; touch-action: none; }
-
-.chip { background: var(--hud); border: 1px solid var(--line); border-radius: 10px; }
-.title {
-  position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); left: max(16px, env(safe-area-inset-left, 0px));
-  padding: 10px 14px; display: grid; gap: 2px; max-width: calc(100vw - 32px);
-}
-.title b { font-family: var(--font-display); font-weight: 800; font-size: 19px; letter-spacing: -0.01em; }
-.title span { font-size: 12px; color: var(--muted); }
-.title .here { font-family: var(--font-mono); font-size: 11px; color: var(--cream); letter-spacing: 0.04em; text-transform: uppercase; }
-
-.places {
-  position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); z-index: 2; width: 190px;
-}
-.places summary {
-  list-style: none; cursor: pointer; text-align: center; font: 600 13px var(--font-body); color: var(--ink); background: var(--hud); border: 1px solid var(--line);
-  border-radius: 999px; padding: 8px 14px;
-}
-.places summary::-webkit-details-marker { display: none; }
-.places summary:hover { border-color: var(--muted); }
-.places summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.places .list { display: grid; gap: 4px; margin-top: 6px; max-height: calc(100vh - 230px); overflow-y: auto; }
-.places .list button { text-align: left; border-radius: 9px; }
-.places button, .toggles button {
-  font: 600 12.5px var(--font-body); color: var(--ink); background: var(--hud); border: 1px solid var(--line);
-  border-radius: 999px; padding: 7px 12px; cursor: pointer;
-}
-.places button:hover, .toggles button:hover { border-color: var(--muted); }
-.places button:focus-visible, .toggles button:focus-visible, #start button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.places kbd { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); margin-right: 5px; }
-.toggles { position: fixed; left: max(16px, env(safe-area-inset-left, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 6px; }
-.toggles button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
-
-#map { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: 230px; height: 130px; padding: 0; overflow: hidden; }
-#map canvas { width: 100%; height: 100%; display: block; }
-
-.cross { position: fixed; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: rgba(255,255,255,0.8); box-shadow: 0 0 0 1px rgba(0,0,0,0.35); pointer-events: none; }
-
-#start {
-  position: fixed; inset: 0; display: grid; place-items: center; background: rgba(12, 11, 10, 0.55);
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-}
-#start .card { background: var(--hud-strong); border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; max-width: 440px; display: grid; gap: 12px; }
-#start h1 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 30px; line-height: 1.05; text-wrap: balance; }
-#start h1 em { font-style: normal; color: var(--plaster); }
-#start p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
-#start .keys { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; font-size: 13px; color: var(--ink); }
-#start .keys kbd { font-family: var(--font-mono); font-size: 11.5px; background: rgba(255,255,255,0.08); border: 1px solid var(--line); border-radius: 5px; padding: 2px 6px; justify-self: start; }
-#start button.go { font: 700 15px var(--font-body); color: #fff; background: var(--accent); border: 0; border-radius: 10px; padding: 12px 16px; cursor: pointer; }
-#start button.second { background: rgba(255,255,255,0.07); border: 1px solid var(--line); color: var(--ink); font-size: 14px; }
-#start button.go:disabled { opacity: 0.55; cursor: progress; }
-#bar { height: 4px; border-radius: 4px; background: rgba(255,255,255,0.1); overflow: hidden; }
-#bar i { display: block; height: 100%; width: 0%; background: var(--cream); transition: width 0.2s; }
 [hidden] { display: none !important; }
-.touch-only, #start .keys.touch-only { display: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: inherit; }
+:focus-visible { outline: 3px solid var(--kerb); outline-offset: 2px; }
+@media not all and (pointer: coarse) { .touch-only { display: none !important; } }
 
-#tip { position: fixed; left: 50%; top: 68%; transform: translateX(-50%); padding: 9px 16px; font-weight: 600; font-size: 14px; white-space: nowrap; pointer-events: none; }
-#speedo { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); padding: 6px 18px; font-size: 13px; color: var(--muted); pointer-events: none; }
-#speedo b { font: 800 30px/1 var(--font-display); color: var(--ink); font-variant-numeric: tabular-nums; }
+/* a direction board */
+.board { background: var(--board); border-radius: 14px; box-shadow: inset 0 0 0 5px var(--board), inset 0 0 0 8px var(--edge); }
+.arrow { width: 1em; height: 1em; flex: none; display: block; fill: currentColor; }
 
-#garage { box-sizing: border-box; position: fixed; left: max(16px, env(safe-area-inset-left, 0px)); bottom: calc(62px + env(safe-area-inset-bottom, 0px)); width: 330px; max-width: calc(100vw - 32px); padding: 12px; z-index: 3; background: var(--hud-strong); display: grid; gap: 10px; }
-#garage header { display: flex; justify-content: space-between; align-items: center; }
-#garage header b { font: 800 17px var(--font-display); }
-#garage button { font: 600 12.5px var(--font-body); color: var(--ink); background: rgba(255,255,255,0.06); border: 1px solid var(--line); border-radius: 9px; cursor: pointer; }
-#garage button:hover { border-color: var(--muted); }
-#garage button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-#garage .close { padding: 5px 10px; }
-#garage .cars { display: grid; gap: 5px; }
-#garage .cars button { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 9px 11px; text-align: left; }
-#garage .cars span { font-weight: 400; font-size: 12px; color: var(--muted); }
-#garage .cars button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); }
-#garage .cars button[aria-pressed="true"] span { color: #fff; }
-#garage .cars button.busy { opacity: 0.55; cursor: progress; }
-#garage .paints { display: flex; gap: 7px; flex-wrap: wrap; }
-#garage .paints button { width: 30px; height: 30px; border-radius: 50%; padding: 0; }
-#garage .paints button[aria-pressed="true"] { box-shadow: 0 0 0 2px #12100f, 0 0 0 4px var(--cream); }
-#garage .credit { margin: 0; font-size: 11.5px; color: var(--muted); }
-#garage .credit a { color: var(--cream); }
-@media (max-width: 640px), (pointer: coarse) { #tip { top: 44%; box-sizing: border-box; width: max-content; max-width: calc(100vw - 32px); white-space: normal; text-align: center; } }
-@media (pointer: coarse) { #garage { top: calc(148px + env(safe-area-inset-top, 0px)); bottom: auto; } #garage:not([hidden]) ~ #map { display: none; } }
+/* text straight on the picture */
+.out { font-family: var(--sign); font-weight: 600; line-height: 0.95; -webkit-text-stroke: 5px var(--tar); paint-order: stroke fill; letter-spacing: 0.01em; pointer-events: none; }
+#status { position: fixed; top: var(--t); right: var(--r); display: grid; justify-items: end; pointer-events: none; font-variant-numeric: tabular-nums; }
+#clock { font-size: 30px; }
+#cash { font-size: 44px; color: #b9f27c; }
+#pop { font-size: 32px; color: #b9f27c; } #pop[data-bad="true"] { color: #ff6b60; }
+#stars { font-size: 38px; color: var(--kerb); letter-spacing: 3px; } #stars.fading { animation: blink 0.9s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0.35; } }
+#arms { font-size: 26px; }
+#zone { position: fixed; right: var(--r); bottom: var(--b); font-size: 46px; opacity: 0; transition: opacity 0.5s; text-align: right; } #zone.on { opacity: 1; }
+#speedo { position: fixed; right: var(--r); bottom: calc(var(--b) + 48px); font-size: 26px; font-variant-numeric: tabular-nums; text-align: right; } #speedo b { font-size: 82px; font-weight: 600; line-height: 0.8; }
+#timer { position: fixed; left: 50%; top: var(--t); transform: translateX(-50%); font-size: 60px; font-variant-numeric: tabular-nums; } #timer.low { color: #ff6b60; }
+#caption { position: fixed; left: 50%; bottom: calc(var(--b) + 6px); transform: translateX(-50%); display: grid; gap: 6px; justify-items: center; width: min(620px, calc(100vw - 620px)); min-width: 280px; pointer-events: none; text-align: center; }
+#caption > * { font: 600 20px/1.3 var(--text); -webkit-text-stroke: 4px var(--tar); paint-order: stroke fill; margin: 0; text-wrap: balance; }
+#goal { color: #ffe08a; }
+#tip kbd { font: 600 24px/1 var(--sign); -webkit-text-stroke: 0; color: var(--tar); background: var(--kerb); border-radius: 4px; padding: 4px 9px 0; margin-right: 8px; display: inline-block; vertical-align: -2px; }
 
-/* touch controls */
-#stick { position: fixed; left: calc(24px + env(safe-area-inset-left, 0px)); bottom: calc(70px + env(safe-area-inset-bottom, 0px)); width: 120px; height: 120px; border-radius: 50%; background: var(--hud); border: 1px solid var(--line); touch-action: none; }
-#stick i { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; background: rgba(246,239,232,0.85); }
-#jump { position: fixed; right: calc(24px + env(safe-area-inset-right, 0px)); bottom: calc(170px + env(safe-area-inset-bottom, 0px)); width: 64px; height: 64px; border-radius: 50%; font: 700 12px var(--font-body); color: var(--ink); background: var(--hud); border: 1px solid var(--line); touch-action: none; }
+#map { position: fixed; left: var(--l); bottom: var(--b); width: 250px; height: 160px; border: 3px solid var(--tar); border-bottom: 0; box-sizing: border-box; }
+#map canvas { width: 100%; height: 100%; display: block; }
+#map::after, #bar i { content: ""; background: repeating-linear-gradient(90deg, var(--kerb) 0 24px, var(--tar) 24px 48px); }
+#map::after { position: absolute; left: -3px; right: -3px; top: 100%; height: 8px; }
+.cross { position: fixed; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px rgba(0,0,0,0.55); pointer-events: none; }
+
+/* start: boards bolted to two posts */
+#start { position: fixed; inset: 0; z-index: 6; }
+#gantry { position: absolute; left: clamp(20px, 7vw, 110px); top: 0; bottom: 0; width: min(430px, calc(100vw - 40px)); display: flex; flex-direction: column; justify-content: center; gap: 10px; isolation: isolate; }
+#gantry::before, #gantry::after { content: ""; position: absolute; z-index: -1; top: 7%; bottom: 0; width: 16px; background: linear-gradient(90deg, #6d7476, #c3c9ca 45%, #777e80); } #gantry::before { left: 52px; } #gantry::after { right: 52px; }
+#gantry .name { padding: 24px 30px 18px; }
+#gantry h1 { margin: 0; font: 600 104px/0.74 var(--sign); letter-spacing: 0.01em; padding-top: 14px; }
+#gantry h1 + p { margin: 0; font: 600 23px/1.35 var(--text); }
+#gantry .name p:last-child { margin: 0; font: 500 24px/1.1 var(--sign); letter-spacing: 0.02em; }
+.plank { display: flex; align-items: center; gap: 16px; width: 100%; box-sizing: border-box; padding: 13px 26px 9px; font: 500 32px/1 var(--sign); letter-spacing: 0.015em; }
+.plank .arrow { font-size: 26px; margin-top: -4px; }
+.plank span { flex: 1; } .plank small { font: 500 15px/1 var(--text); opacity: 0.85; margin-top: -3px; }
+.plank:hover:not(:disabled), .plank:focus-visible { background: var(--kerb); color: var(--tar); box-shadow: inset 0 0 0 5px var(--kerb), inset 0 0 0 8px var(--tar); }
+.plank:disabled { cursor: progress; }
+#bar { height: 10px; background: rgba(21,23,26,0.75); overflow: hidden; } #bar i { display: block; height: 100%; width: 0; transition: width 0.2s; }
+
+/* the menu */
+#menu { position: fixed; inset: 0; z-index: 7; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; background: rgba(10,14,16,0.55); padding: 16px max(16px, env(safe-area-inset-right, 0px)) 16px max(16px, env(safe-area-inset-left, 0px)); }
+#menu > .board { box-sizing: border-box; width: min(1060px, 100%); height: min(660px, 100%); padding: 20px 28px 26px; display: flex; flex-direction: column; }
+#tabs { display: flex; gap: 6px 28px; align-items: baseline; border-bottom: 3px solid #fff; margin-bottom: 16px; }
+#tabs button { font: 500 33px/1 var(--sign); padding: 10px 0 5px; border-bottom: 7px solid transparent; opacity: 0.82; } #tabs button:hover { opacity: 1; } #tabs button[aria-selected="true"] { opacity: 1; border-color: var(--kerb); }
+#purse { margin-left: auto; font: 500 27px/1 var(--sign); color: #b9f27c; } #tabs .shut { font: 600 15px var(--text); opacity: 1; border: 0; } #tabs .shut:hover { color: var(--kerb); }
+#menu .page { flex: 1; min-height: 0; overflow: auto; scrollbar-color: #fff transparent; scrollbar-width: thin; }
+.rows { display: grid; } .rows > * { display: flex; align-items: center; gap: 14px; padding: 9px 10px; border-bottom: 1px solid rgba(255,255,255,0.28); font-size: 17px; }
+.rows > :last-child { border-bottom: 0; } .rows .big { font: 500 27px/1 var(--sign); padding-top: 4px; } .rows .grow { flex: 1; min-width: 0; } .rows p { margin: 0; font-size: 15px; opacity: 0.92; } .rows .num { font: 500 25px/1 var(--sign); font-variant-numeric: tabular-nums; padding-top: 3px; white-space: nowrap; }
+button.row:hover, button.row[aria-pressed="true"] { background: var(--board-dark); } button.row[aria-pressed="true"] { box-shadow: inset 6px 0 0 var(--kerb); }
+.tag { font: 500 24px/1 var(--sign); background: #fff; color: var(--board-dark); padding: 9px 16px 5px; border-radius: 5px; white-space: nowrap; } .tag:hover:not(:disabled) { background: var(--kerb); color: var(--tar); } .tag:disabled { opacity: 0.45; cursor: default; }
+#page-map { display: grid; grid-template-columns: 1fr 330px; gap: 18px; overflow: hidden; }
+#big { position: relative; min-height: 0; background: #1d231f; border: 3px solid var(--tar); overflow: hidden; } #big canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; } 
+#go-bar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 10px; align-items: center; padding: 10px 12px; background: var(--tar); } #go-bar b { flex: 1; font: 500 27px/1 var(--sign); padding-top: 4px; min-width: 0; }
+#list { overflow: auto; min-height: 0; align-content: start; scrollbar-color: #fff transparent; scrollbar-width: thin; }
+#garage .paints { display: flex; gap: 10px; flex-wrap: wrap; padding: 16px 10px 10px; } #garage .paints button { width: 40px; height: 40px; border-radius: 5px; border: 2px solid #fff; } #garage .paints button[aria-pressed="true"] { outline: 4px solid var(--kerb); outline-offset: 2px; }
+.credit { font-size: 14px; margin: 14px 10px 0; } .credit a { color: #fff; } #garage .busy { opacity: 0.55; cursor: progress; }
+#page-keys .rows { grid-template-columns: 1fr 1fr; column-gap: 34px; } #page-keys kbd { font: 500 24px/1 var(--sign); min-width: 96px; padding-top: 3px; color: var(--kerb); }
+
+/* result across the screen */
+#banner { position: fixed; left: 0; right: 0; top: 24%; z-index: 5; padding: 18px 20px 20px; text-align: center; background: rgba(12,14,16,0.72); pointer-events: none; display: grid; justify-items: center; }
+#banner b { font: 600 84px/0.85 var(--sign); padding-top: 12px; color: var(--kerb); text-wrap: balance; } #banner[data-tone="lose"] b { color: #ff5a4e; } #banner[data-tone="go"] b { color: #fff; } #banner span { font: 500 19px/1.4 var(--text); max-width: 60ch; text-wrap: balance; }
+
+/* touch */
+#stick { position: fixed; left: calc(26px + env(safe-area-inset-left, 0px)); bottom: calc(28px + env(safe-area-inset-bottom, 0px)); width: 128px; height: 128px; border-radius: 50%; background: rgba(21,23,26,0.35); border: 3px solid rgba(255,255,255,0.75); box-sizing: border-box; touch-action: none; }
+#stick i { position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%; background: #fff; }
+.thumb { position: fixed; box-sizing: border-box; width: 72px; height: 72px; border-radius: 50%; background: rgba(21,23,26,0.45); border: 3px solid #fff; font: 500 23px/1 var(--sign); padding-top: 4px; text-align: center; touch-action: none; }
+#jump { right: calc(24px + env(safe-area-inset-right, 0px)); bottom: calc(28px + env(safe-area-inset-bottom, 0px)); } #btn-car { right: calc(108px + env(safe-area-inset-right, 0px)); bottom: calc(28px + env(safe-area-inset-bottom, 0px)); } #btn-horn { right: calc(24px + env(safe-area-inset-right, 0px)); bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
+#btn-menu { position: fixed; left: var(--l); top: var(--t); font: 500 26px/1 var(--sign); padding: 11px 18px 7px; }
 @media (pointer: coarse) {
-  .touch-only { display: block; }
-  #start .keys.touch-only { display: grid; }
-  .desk-only, #start .keys.desk-only { display: none; }
-  #map { width: 150px; height: 90px; bottom: calc(250px + env(safe-area-inset-bottom, 0px)); }
-  .toggles { top: calc(66px + env(safe-area-inset-top, 0px)); bottom: auto; flex-wrap: wrap; max-width: calc(100vw - 32px); }
+  .desk-only { display: none !important; }
+  #map { left: var(--l); top: calc(var(--t) + 56px); bottom: auto; width: 132px; height: 92px; }
+  #zone { bottom: auto; top: calc(var(--t) + 128px); font-size: 32px; } #speedo { bottom: 45%; } #speedo b { font-size: 60px; }
+  #caption { bottom: calc(196px + env(safe-area-inset-bottom, 0px)); width: calc(100vw - 48px); } #caption > * { font-size: 17px; } #timer { font-size: 46px; top: calc(var(--t) + 6px); }
+  #cash { font-size: 36px; } #clock { font-size: 26px; }
 }
-@media (max-width: 640px) {
-  .places { width: 150px; }
-  .title { max-width: calc(100vw - 196px); padding: 9px 12px; }
-  .title b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .places kbd { display: none; }
-  .title span { display: none; }
-  #stick { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+@media (max-width: 1000px) and (pointer: fine) { #map { width: 200px; height: 128px; } #caption { bottom: calc(var(--b) + 150px); width: calc(100vw - 48px); } #zone { font-size: 36px; } }
+@media (max-width: 760px) {
+  #menu > .board { padding: 16px 20px 20px; } #tabs { gap: 2px 18px; flex-wrap: wrap; } #tabs button { font-size: 27px; }
+  #page-map { grid-template-columns: 1fr; grid-template-rows: minmax(180px, 45%) 1fr; } #page-keys .rows { grid-template-columns: 1fr; }
+  #banner b { font-size: 58px; } #gantry h1 { font-size: 84px; } .plank { font-size: 29px; }
 }
-@media (max-width: 1240px) and (pointer: fine) { #speedo { left: max(16px, env(safe-area-inset-left, 0px)); transform: none; bottom: calc(66px + env(safe-area-inset-bottom, 0px)); } #garage:not([hidden]) ~ #speedo { left: calc(356px + env(safe-area-inset-left, 0px)); } }
-@media (max-width: 900px) and (pointer: fine) {
-  #map { width: 180px; height: 102px; bottom: calc(66px + env(safe-area-inset-bottom, 0px)); }
-}
-@media (max-width: 900px) and (pointer: fine) { .toggles { flex-wrap: wrap; max-width: calc(100vw - 32px); } .toggles button { white-space: nowrap; } #map { bottom: calc(112px + env(safe-area-inset-bottom, 0px)); } }
-@media (max-width: 560px) and (pointer: fine) { .toggles { gap: 6px; } .toggles button { padding: 6px 10px; font-size: 12px; } #map { width: 140px; height: 80px; bottom: calc(104px + env(safe-area-inset-bottom, 0px)); } }
+@media (max-height: 620px) { #gantry { gap: 6px; } #gantry .name { padding: 14px 26px 10px; } #gantry h1 { font-size: 66px; } #gantry h1 + p, #gantry .name p:last-child { font-size: 17px; } .plank { padding: 9px 24px 5px; font-size: 26px; } .plank .arrow { font-size: 20px; } #banner { top: 12%; } #banner b { font-size: 54px; } }
+@media (max-height: 460px) { #map { width: 150px; height: 96px; } #gantry .name p { display: none; } #gantry .name { padding: 6px 26px 4px; } #gantry h1 { font-size: 48px; padding-top: 10px; } #cash { font-size: 32px; } #clock { font-size: 24px; } #zone { font-size: 30px; } #speedo { bottom: calc(var(--b) + 34px); } #speedo b { font-size: 48px; } }
+body:has(#banner:not([hidden])) :is(#mission, #timer, #arms, #goal) { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { #zone, #bar i { transition: none; } #stars.fading { animation: none; } }
 </style>
 
 <style>html,body{margin:0}</style>
 </head>
 <body>
 <div id="view"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="up" viewBox="0 0 24 24"><path d="M12 1 3 10.5h5.6V23h6.8V10.5H21z"/></symbol></svg>
 <div class="cross" id="crosshair" aria-hidden="true" hidden></div>
 
-<div class="title chip">
-  <span class="here" id="here">Loading campus…</span>
-  <b>KNIT CSA Walkabout</b>
-  <span class="desk-only">Esc frees the mouse, click to look again</span>
+<div id="hud" hidden>
+  <div id="status"><span id="clock" class="out">08:30</span><span id="cash" class="out">₹0</span><span id="pop" class="out" role="status" hidden></span><span id="stars" class="out" hidden></span><span id="arms" class="out" hidden></span></div>
+  <div id="timer" class="out" hidden></div>
+  <div id="map"><canvas width="500" height="320" aria-label="Map of the campus around you"></canvas></div>
+  <div id="zone" class="out" aria-live="polite"></div>
+  <div id="speedo" class="out" hidden><b>0</b> km/h</div>
+  <div id="caption"><p id="goal" hidden></p><p id="tip" role="status" hidden></p></div>
+  <button id="btn-menu" class="board touch-only" type="button">Menu</button>
+  <div id="stick" class="touch-only" aria-hidden="true"><i></i></div>
+  <button id="jump" class="thumb touch-only" type="button">Jump</button>
+  <button id="btn-car" class="thumb touch-only" type="button">Car</button>
+  <button id="btn-horn" class="thumb touch-only" type="button" hidden>Horn</button>
 </div>
+<div id="banner" role="status" hidden><b></b><span></span></div>
 
-<details class="places">
-  <summary>Go to a place</summary>
-  <div class="list">
-    <button type="button" data-place="maingate"><kbd>K</kbd>KNIT main gate</button>
-    <button type="button" data-place="road"><kbd>1</kbd>Main road</button>
-    <button type="button" data-place="gate"><kbd>2</kbd>CSA gate</button>
-    <button type="button" data-place="colonnade"><kbd>3</kbd>CSA colonnade</button>
-    <button type="button" data-place="hall"><kbd>I</kbd>Inside the CSA hall</button>
-    <button type="button" data-place="gap"><kbd>4</kbd>The gap</button>
-    <button type="button" data-place="bank"><kbd>5</kbd>Bank of Baroda</button>
-    <button type="button" data-place="roof"><kbd>6</kbd>CSA rooftop</button>
-    <button type="button" data-place="cross"><kbd>7</kbd>Crossroads</button>
-    <button type="button" data-place="park"><kbd>8</kbd>Alumni Park</button>
-    <button type="button" data-place="admin"><kbd>9</kbd>Admin Block</button>
-    <button type="button" data-place="ground"><kbd>0</kbd>Sports ground</button>
-    <button type="button" data-place="guest"><kbd>G</kbd>Guest house</button>
-    <button type="button" data-place="bhabha"><kbd>B</kbd>Bhabha Hostel</button>
-    <button type="button" data-place="ramanujan"><kbd>R</kbd>Ramanujan Hostel</button>
-    <button type="button" data-place="vs"><kbd>V</kbd>VS Hostel</button>
-    <button type="button" data-place="khosla"><kbd>L</kbd>Khosla Hostel</button>
-    <button type="button" data-place="maitreyi"><kbd>Y</kbd>Maitreyi Hostel</button>
-    <button type="button" data-place="aryabhatta"><kbd>U</kbd>Aryabhatta Hostel</button>
-    <button type="button" data-place="gargi"><kbd>O</kbd>Gargi Hostel</button>
-    <button type="button" data-place="kalam"><kbd>-</kbd>Kalam Hostel</button>
-    <button type="button" data-place="raman"><kbd>=</kbd>Raman Hostel</button>
+<div id="menu" role="dialog" aria-modal="true" aria-label="Menu" hidden><div class="board">
+  <div id="tabs" role="tablist"><button type="button" role="tab" data-tab="map">Map</button><button type="button" role="tab" data-tab="jobs">Jobs</button><button type="button" role="tab" data-tab="garage">Garage</button><button type="button" role="tab" data-tab="set">Settings</button><button type="button" role="tab" data-tab="keys">Controls</button><span id="purse"></span><button type="button" class="shut">Back to game</button></div>
+  <div class="page" id="page-map"><div id="big"><canvas aria-label="Campus map"></canvas><div id="go-bar" hidden><b></b><button type="button" class="tag" id="go-pin">Set GPS</button><button type="button" class="tag" id="go-now">Go there now</button></div></div><div id="list" class="rows"></div></div>
+  <div class="page" id="page-jobs" hidden><div class="rows"></div></div>
+  <section class="page" id="garage" aria-label="Garage" hidden><div class="cars rows"></div><div class="paints" role="group" aria-label="Paint colour"></div><p class="credit"></p></section>
+  <div class="page" id="page-set" hidden><div class="rows">
+    <div><span class="grow">Graphics<p>Auto picks for your PC. Potato is the fastest.</p></span><button type="button" class="tag" id="btn-gfx">Auto</button></div>
+    <div><span class="grow">Sound</span><button type="button" class="tag" id="btn-sound">On</button></div>
+    <div><span class="grow">Camera</span><button type="button" class="tag" id="btn-view">Behind you</button></div>
+    <div><span class="grow">Small map</span><button type="button" class="tag" id="btn-map" aria-pressed="true">Shown</button></div>
+    <div><span class="grow">Time of day<p>An hour passes every 50 seconds.</p></span><button type="button" class="tag" id="btn-night">Make it night</button></div>
+    <div><span class="grow">Start over<p>Money, cars and chai glasses go back to zero.</p></span><button type="button" class="tag" id="btn-reset">Erase progress</button></div>
   </div>
-</details>
-
-<div class="toggles">
-  <button type="button" id="btn-night" aria-pressed="false">Night</button>
-  <button type="button" id="btn-map" aria-pressed="true">Map</button>
-  <button type="button" id="btn-view">First person</button>
-  <button type="button" id="btn-car">Get car</button>
-  <button type="button" id="btn-garage" aria-pressed="false">Garage</button>
-  <button type="button" id="btn-mission" aria-pressed="false">Mission</button>
-  <button type="button" id="btn-gfx">Graphics: Auto</button>
-  <button type="button" id="btn-sound">Sound on</button>
-  <button type="button" id="btn-horn" hidden>Horn</button>
-</div>
-<section id="garage" class="chip" aria-label="Garage" hidden>
-  <header><b>Pick a car</b><button type="button" class="close" aria-label="Close garage">Close</button></header>
-  <div class="cars"></div>
-  <div class="paints" role="group" aria-label="Paint colour"></div>
-  <p class="credit"></p>
-</section>
-<div id="tip" class="chip" role="status" hidden></div>
-<div id="speedo" class="chip" hidden><b>0</b> km/h</div>
-<div id="map" class="chip"><canvas width="460" height="260" aria-label="Minimap"></canvas></div>
-
-<div id="stick" class="touch-only" aria-hidden="true"><i></i></div>
-<button id="jump" class="touch-only" type="button">Jump</button>
-
-<div id="start">
-  <div class="card">
-    <h1>Walk around <em>KNIT</em> Sultanpur</h1>
-    <p>The CSA and academic blocks, Administrative Block, Alumni Park, sports ground, guest house, all the hostels, and the inside of the CSA hall. Start at the main gate and follow the road in. Modelled in Blender from Street View and satellite views.</p>
-    <div class="keys desk-only">
-      <kbd>W A S D</kbd><span>walk</span>
-      <kbd>Mouse</kbd><span>look around</span>
-      <kbd>Shift</kbd><span>run</span>
-      <kbd>Space</kbd><span>jump</span>
-      <kbd>0 to 9</kbd><span>jump to a place (more in the menu, top right)</span>
-      <kbd>E</kbd><span>call the car, get in, get out (W A S D to drive, Space to brake)</span>
-      <kbd>F</kbd><span>garage: pick a car and its colour</span>
-      <kbd>T</kbd><span>start the mission. In it: click or J hits, Q hides the weapon, Z changes it</span>
-      <kbd>H</kbd><span>horn</span>
-      <kbd>X</kbd><span>sound on / off</span>
-      <kbd>C</kbd><span>third person / first person</span>
-      <kbd>Scroll</kbd><span>move the camera closer or further</span>
-      <kbd>N</kbd><span>day / night</span>
-      <kbd>P</kbd><span>graphics: Auto, High, Medium or Potato (for slow PCs)</span>
-    </div>
-    <div class="keys touch-only">
-      <span>Left pad</span><span>walk, or drive the car</span>
-      <span>Drag right side</span><span>look around</span>
-      <span>Garage</span><span>pick a car, then tap Drive</span>
-      <span>Mission</span><span>find a weapon, then tap Hit next to HOD's car</span>
-    </div>
-    <div id="bar"><i></i></div>
-    <button class="go" id="go" type="button" disabled>Loading model…</button>
-    <button class="go second" id="go-mission" type="button" disabled>Play the mission: smash HOD's car, don't get caught</button>
+  <p class="credit">People: <a href="https://github.com/microsoft/Microsoft-Rocketbox" target="_blank" rel="noopener">Microsoft Rocketbox</a>, MIT. Sledgehammer, crowbar and wrench: <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a>, CC0. <a href="https://sketchfab.com/3d-models/53cb75998a984454bedfa05fed23020b" target="_blank" rel="noopener">Brick</a> by Jane_korbut and <a href="https://sketchfab.com/3d-models/d2d8e37424cb433a8f16c7f51ac5765f" target="_blank" rel="noopener">Cricket Bat</a> by Rohit Pawar, CC BY 4.0, simplified for the web. Car makers are named in the Garage. Roads: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors.</p></div>
+  <div class="page" id="page-keys" hidden>
+    <div class="rows desk-only"><div><kbd>W A S D</kbd>Walk or drive</div><div><kbd>Mouse</kbd>Look around</div><div><kbd>Shift</kbd>Run</div><div><kbd>Space</kbd>Jump, or brake in a car</div><div><kbd>E</kbd>Start a job, get in or out, call your car</div><div><kbd>M or Esc</kbd>Map and menu</div><div><kbd>F</kbd>Garage</div><div><kbd>T</kbd>HOD ki gaadi, straight away</div><div><kbd>Click or J</kbd>Hit with a weapon</div><div><kbd>Q and Z</kbd>Hide weapon, change weapon</div><div><kbd>K</kbd>Quit the job</div><div><kbd>H</kbd>Horn</div><div><kbd>C and scroll</kbd>Camera</div><div><kbd>N</kbd>Switch day and night</div><div><kbd>X</kbd>Sound</div><div><kbd>P</kbd>Graphics</div></div>
+    <div class="rows touch-only"><div><kbd>Left pad</kbd>Walk or drive</div><div><kbd>Right side</kbd>Drag to look around</div><div><kbd>Car</kbd>Call your car, drive, start a job</div><div><kbd>Hit</kbd>Shows up once you hold a weapon</div></div>
   </div>
-</div>
+</div></div>
+
+<div id="start"><div id="gantry">
+  <div class="board name"><h1>KNIT</h1><p lang="hi">कमला नेहरू प्रौद्योगिकी संस्थान</p><p>Sultanpur campus, open world</p></div>
+  <button class="board plank" id="go" type="button" disabled><svg class="arrow"><use href="#up"/></svg><span>Loading</span><small></small></button>
+  <button class="board plank" id="go-mission" type="button" disabled><svg class="arrow" style="transform:rotate(45deg)"><use href="#up"/></svg><span>Smash HOD's car</span></button>
+  <button class="board plank" id="go-keys" type="button"><svg class="arrow" style="transform:rotate(90deg)"><use href="#up"/></svg><span>Controls</span></button>
+  <button class="board plank" id="go-set" type="button"><svg class="arrow" style="transform:rotate(90deg)"><use href="#up"/></svg><span>Settings</span></button>
+  <div id="bar"><i></i></div>
+</div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script>
@@ -289,10 +224,10 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
 
   // The Potato level lights everything per corner instead of per pixel, without shadows. dual() keeps both looks of a mesh.
   const lit = { uSun: { value: new THREE.Color() }, uSky: { value: new THREE.Color() }, uGnd: { value: new THREE.Color() }, uDir: { value: SUN_DIR } }, plainLook = new Map(), duals = [];
-  function lightCheap(night) {
-    lit.uSun.value.copy(sun.color).multiplyScalar(night ? 0.3 : 1.85); lit.uSky.value.copy(hemi.color).multiplyScalar(night ? 0.3 : 0.85); lit.uGnd.value.copy(hemi.groundColor).multiplyScalar(night ? 0.3 : 0.95);
+  function lightCheap() {
+    const day = Math.max(0, Math.min(1, (sun.intensity - 0.25) / 2.05)), k = 0.3 + 1.55 * day; lit.uSun.value.copy(sun.color).multiplyScalar(k); lit.uSky.value.copy(hemi.color).multiplyScalar(0.3 + 0.55 * day); lit.uGnd.value.copy(hemi.groundColor).multiplyScalar(0.3 + 0.65 * day);
   }
-  lightCheap(false);
+  lightCheap();
   function cheapOf(m) {
     let c = plainLook.get(m); if (c) return c;
     const o = { color: m.color, map: m.map, vertexColors: m.vertexColors, alphaTest: m.alphaTest, side: m.side, depthWrite: m.depthWrite, polygonOffset: m.polygonOffset, polygonOffsetFactor: m.polygonOffsetFactor, polygonOffsetUnits: m.polygonOffsetUnits };
@@ -667,43 +602,37 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     gargi:     { b: [181.5, 243, 0],     look: [163, 283, 3.6],  name: 'Gargi Hostel gate' },
     maitreyi:  { b: [-9.5, -176.5, 0],   look: [10, -190, 4],    name: 'Maitreyi Hostel' }
   };
-  let crowd = null, game = null;                                            // people.js and mission.js, once they are loaded
+  const NAMES = { road: 'Bank of Baroda corner', gate: 'CSA', colonnade: 'CSA colonnade', gap: 'CSA back gate', bank: 'Academic Block', roof: 'CSA roof', cross: 'Effulgence Chauraha', park: 'Alumni Park', admin: 'Administrative Block', ground: 'Sports ground', maingate: 'KNIT main gate', guest: 'Guest House', bhabha: 'Bhabha Hostel', ramanujan: 'Ramanujan Hostel', vs: 'VS Hostel', khosla: 'Khosla Hostel', hall: 'CSA hall', raman: 'Raman Hostel', kalam: 'Kalam Hostel', aryabhatta: 'Aryabhatta Hostel', gargi: 'Gargi Hostel', maitreyi: 'Maitreyi Hostel' };
+  let crowd = null, game = null, world = null, cast = null, paused = false;                                            // people.js and mission.js, once they are loaded
   const player = { p: new THREE.Vector3(), feet: 0, vy: 0, yaw: 0, pitch: 0, grounded: true };
   let onPlace = null;
   function goPlace(key, own) {
-    if (game && game.on && !own) { say('No shortcuts during the mission'); return; }
+    if (!own && world && (world.busy || world.level)) { say(world.level ? 'Lose the guards first' : 'Finish or quit the job first'); return false; }
     const s = PLACES[key];
     player.p.set(s.b[0], 0, -s.b[1]); player.feet = s.b[2]; player.vy = 0;
     const tx = s.look[0], tz = -s.look[1], ty = s.look[2];
     player.yaw = Math.atan2(-(tx - player.p.x), -(tz - player.p.z));
     const horiz = Math.hypot(tx - player.p.x, tz - player.p.z);
     player.pitch = Math.atan2(ty - (player.feet + EYE), horiz) * 0.6;
-    hereEl.textContent = s.name;
     if (onPlace) { onPlace(); wake(); }
-    if (started) hallStep();
+    if (started) hallStep(); return true;
   }
 
   // ---------- input ----------
   const keys = {};
-  const hereEl = document.getElementById('here');
-  const startEl = document.getElementById('start'), goBtn = document.getElementById('go');
+  const startEl = document.getElementById('start'), goBtn = document.getElementById('go'), goMission = document.getElementById('go-mission');
   let started = false, locked = false;
   const coarse = window.matchMedia('(pointer: coarse)').matches;
 
   addEventListener('keydown', e => {
+    if (paused) { if (!e.repeat && (e.code === 'Escape' || e.code === 'KeyM' && started)) closeMenu(); return; }
     if (!started) return;
     keys[e.code] = true;
     if (e.code === 'Space') { e.preventDefault(); jump(); }
-    if (e.code === 'KeyN') toggleNight();
-    if (e.code === 'KeyM') toggleMap();
-    if (e.code === 'KeyC') toggleView();
-    if (e.code === 'KeyE' && !e.repeat) useCar();
-    if (e.code === 'KeyF' && !e.repeat) toggleGarage();
-    if (e.code === 'KeyX' && !e.repeat) toggleSound();
-    if (e.code === 'KeyH' && driving) sound.horn(true);
-    const hot = { Digit1: 'road', Digit2: 'gate', Digit3: 'colonnade', Digit4: 'gap', Digit5: 'bank', Digit6: 'roof', Digit7: 'cross', Digit8: 'park', Digit9: 'admin',
-                  Digit0: 'ground', KeyK: 'maingate', KeyG: 'guest', KeyB: 'bhabha', KeyR: 'ramanujan', KeyV: 'vs', KeyL: 'khosla', KeyY: 'maitreyi', KeyI: 'hall', KeyU: 'aryabhatta', KeyO: 'gargi', Minus: 'kalam', Equal: 'raman' }[e.code];
-    if (hot) goPlace(hot);
+    if (e.repeat) return;
+    if (e.code === 'KeyH') { if (driving) sound.horn(true); return; }
+    const does = { KeyN: toggleNight, KeyC: toggleView, KeyE: act, KeyF: () => openMenu('garage'), KeyM: () => openMenu('map'), Escape: () => openMenu('map'), KeyX: toggleSound, KeyP: nextGfx, KeyT: toggleMission, KeyK: quitJob }[e.code];
+    if (does) does();
   });
   addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'KeyH') sound.horn(false); });
   addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
@@ -720,7 +649,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     if (coarse || !canvas.requestPointerLock) return;
     try { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (_) {}
   }
-  document.addEventListener('pointerlockchange', () => { locked = document.pointerLockElement === canvas; });
+  document.addEventListener('pointerlockchange', () => { const was = locked; locked = document.pointerLockElement === canvas; if (was && !locked && started && !paused) openMenu('map'); });   // Esc lets go of the mouse and opens the menu
   document.addEventListener('mousemove', e => { if (locked) look(e.movementX, e.movementY, 0.0022); });
   // drag-to-look fallback (when pointer lock is unavailable), and touch look on the right side
   let drag = null;
@@ -755,24 +684,24 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
   btnJump.addEventListener('pointerdown', e => { e.preventDefault(); keys.Space = true; jump(); });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => btnJump.addEventListener(t, () => { keys.Space = false; }));
 
-  document.querySelectorAll('[data-place]').forEach(b => b.addEventListener('click', () => { goPlace(b.dataset.place); b.blur(); document.querySelector('.places').open = false; }));
-
   // ---------- night / map ----------
-  let night = false, nightMats = [];
+  let night = false, nightMats = [], hour = (() => { try { return JSON.parse(store.get('knit-save')).hour || 8.5; } catch (_) { return 8.5; } })();
+  // the look of the sky and light over a day: [hour, sky top, sky bottom, sun colour, sun, sky light]
+  const DAY = [[0, 0x060b18, 0x1b2236, 0x9fb4e8, 0.25, 0.12], [5.2, 0x060b18, 0x1b2236, 0x9fb4e8, 0.25, 0.12], [6.2, 0x54709f, 0xf0bd90, 0xffb87a, 1.3, 0.5], [7.8, 0x4f86c6, 0xdfe7ea, 0xfff2de, 2.3, 0.85], [16.4, 0x4f86c6, 0xdfe7ea, 0xfff2de, 2.3, 0.85], [17.9, 0x4d6390, 0xf0ab78, 0xffa663, 1.5, 0.55], [18.9, 0x101a35, 0x4a4560, 0xb0a0c8, 0.35, 0.18], [19.6, 0x060b18, 0x1b2236, 0x9fb4e8, 0.25, 0.12], [24, 0x060b18, 0x1b2236, 0x9fb4e8, 0.25, 0.12]], tint = new THREE.Color();
   const btnNight = document.getElementById('btn-night'), btnMap = document.getElementById('btn-map');
-  function toggleNight() {
-    wake(); night = !night; btnNight.setAttribute('aria-pressed', String(night));
-    skyU.top.value.set(night ? 0x060b18 : 0x4f86c6); skyU.bottom.value.set(night ? 0x1b2236 : 0xdfe7ea);
-    scene.fog.color.set(night ? 0x1b2236 : 0xdfe7ea);
-    hemi.intensity = night ? 0.12 : 0.85; sun.intensity = night ? 0.25 : 2.3;
-    sun.color.set(night ? 0x9fb4e8 : 0xfff2de); lightCheap(night);
-    torch.intensity = night ? 1.4 : 0; torch.visible = night; jungle.night(night); car.night(night); if (game) game.night(night);
-    nightMats.forEach(([m, col, k]) => { m.emissive.set(night ? col : 0x000000); m.emissiveIntensity = night ? k : 1; });
+  function setHour(h) {
+    hour = h; let i = 1; while (i < DAY.length - 1 && DAY[i][0] < h) i++; const a = DAY[i - 1], b = DAY[i], k = (h - a[0]) / (b[0] - a[0]), mix = (c, j) => c.set(a[j]).lerp(tint.set(b[j]), k);
+    mix(skyU.top.value, 1); mix(skyU.bottom.value, 2); scene.fog.color.copy(skyU.bottom.value); mix(sun.color, 3); sun.intensity = a[4] + (b[4] - a[4]) * k; hemi.intensity = a[5] + (b[5] - a[5]) * k; lightCheap();
+    const u = (h - 5.8) / 12.8, dark = h < 5.5 || h > 18.7; if (u < 0 || u > 1) SUN_DIR.set(-0.45, 0.9, 0.75); else SUN_DIR.set(Math.cos(Math.PI * u), 0.28 + 0.85 * Math.sin(Math.PI * u), 0.72); SUN_DIR.normalize(); shadowAt.x = 1e9;
+    if (dark === night) return; night = dark; btnNight.textContent = night ? 'Make it day' : 'Make it night'; torch.intensity = night ? 1.4 : 0; torch.visible = night;
+    jungle.night(night); car.night(night); if (game) game.night(night); if (world) world.night(night); nightMats.forEach(([m, col, q]) => { m.emissive.set(night ? col : 0x000000); m.emissiveIntensity = night ? q : 1; });
   }
-  btnNight.addEventListener('click', () => { toggleNight(); btnNight.blur(); });
-  const mapEl = document.getElementById('map');
-  function toggleMap() { mapEl.hidden = !mapEl.hidden; seen = ''; btnMap.setAttribute('aria-pressed', String(!mapEl.hidden)); }
-  btnMap.addEventListener('click', () => { toggleMap(); btnMap.blur(); });
+  function toggleNight() { const h = night ? 9 : 20.5; if (world) world.hour = h; setHour(h); wake(); }
+  btnNight.addEventListener('click', toggleNight);
+  const mapEl = document.getElementById('map'); let mapOn = store.get('knit-map') !== '0';
+  function toggleMap() { mapOn = !mapOn; store.set('knit-map', mapOn ? '1' : '0'); paintMapBtn(); }
+  function paintMapBtn() { mapEl.hidden = !mapOn; seen = ''; btnMap.textContent = mapOn ? 'Shown' : 'Hidden'; btnMap.setAttribute('aria-pressed', String(mapOn)); }
+  btnMap.addEventListener('click', toggleMap);
 
   // ---------- minimap: north-up, centred on the player (Blender plan coords) ----------
   // road centrelines in metres, © OpenStreetMap contributors
@@ -788,60 +717,94 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
   function drawPlan() {
     plan = document.createElement('canvas'); plan.width = PLAN.w * MPX; plan.height = PLAN.h * MPX;
     mg = plan.getContext('2d'); mW = plan.width; mH = plan.height; camBX = PLAN.cx; camBY = PLAN.cy;
-    mg.fillStyle = '#26231e'; mg.fillRect(0, 0, mW, mH);
-    SITE.boxes.forEach(b => rect(b[0], b[1], b[2], b[3], '#3a352d'));
-    FOREST.forEach(([den, P]) => { mg.fillStyle = `rgba(62,92,44,${0.35 + den * 0.5})`; mg.beginPath(); P.forEach(([x, y], i) => i ? mg.lineTo(mx(x), my(y)) : mg.moveTo(mx(x), my(y))); mg.closePath(); mg.fill(); });
-    mg.fillStyle = '#b89a6c'; mg.beginPath(); SITE.field.forEach(([x, y], i) => i ? mg.lineTo(mx(x), my(y)) : mg.moveTo(mx(x), my(y))); mg.closePath(); mg.fill();
-    rect(-100, 75, -24, -9.4, '#8d8576');
-    rect(-86, -71.4, -9.4, 14, '#8d8576');
+    mg.fillStyle = '#2b3029'; mg.fillRect(0, 0, mW, mH);
+    SITE.boxes.forEach(b => rect(b[0], b[1], b[2], b[3], '#3f463b'));
+    FOREST.forEach(([den, P]) => { mg.fillStyle = `rgba(52,84,50,${0.35 + den * 0.5})`; mg.beginPath(); P.forEach(([x, y], i) => i ? mg.lineTo(mx(x), my(y)) : mg.moveTo(mx(x), my(y))); mg.closePath(); mg.fill(); });
+    mg.fillStyle = '#8f8465'; mg.beginPath(); SITE.field.forEach(([x, y], i) => i ? mg.lineTo(mx(x), my(y)) : mg.moveTo(mx(x), my(y))); mg.closePath(); mg.fill();
+    rect(-100, 75, -24, -9.4, '#8f938e');
+    rect(-86, -71.4, -9.4, 14, '#8f938e');
     mg.fillStyle = '#4f7f36'; mg.beginPath();
     PARK.poly.forEach(([x, y], i) => i ? mg.lineTo(mx(x), my(y)) : mg.moveTo(mx(x), my(y))); mg.closePath(); mg.fill();
     mg.fillStyle = '#f6efe8'; mg.beginPath(); mg.arc(mx(PARK.flag[0]), my(PARK.flag[1]), 3.2 * MPX, 0, Math.PI * 2); mg.fill();
     mg.lineCap = 'round'; mg.lineJoin = 'round';
     for (const k in ROADS) {
       const r = ROADS[k];
-      mg.strokeStyle = { paver: '#8d8576', dirt: '#8a7350', road: '#6b6e72' }[r.t]; mg.lineWidth = r.w * MPX;
+      mg.strokeStyle = { paver: '#8f938e', dirt: '#77705a', road: '#c9ccc6' }[r.t]; mg.lineWidth = r.w * MPX;
       mg.beginPath(); r.pts.forEach(([x, y], i) => i ? mg.lineTo(mx(x), my(y)) : mg.moveTo(mx(x), my(y))); mg.stroke();
     }
-    rect(-27, 27, -7, 8, '#cf8a83'); rect(-71, -35, -7, 8, '#cf8a83'); rect(-35, -27, -1.5, 7.5, '#a8706a');
-    rect(-27.6, 27.6, -9.2, -7.1, '#e0362c');
-    mg.fillStyle = '#f6efe8'; mg.font = '600 17px "Public Sans", sans-serif'; mg.textAlign = 'center';
-    mg.fillText('CSA', mx(0), my(-1) + 6); mg.fillText('Academic', mx(-53), my(-1) + 6);
-    mg.fillStyle = 'rgba(246,239,232,0.7)'; mg.font = '600 13px "Public Sans", sans-serif';
-    mg.fillText('KNIT Rd', mx(-170), my(-14));
-    mg.fillText('Alumni Park', mx(-84), my(-100));
+    rect(-27, 27, -7, 8, '#d9ddd5'); rect(-71, -35, -7, 8, '#d9ddd5'); rect(-35, -27, -1.5, 7.5, '#b9beb5'); rect(-27.6, 27.6, -9.2, -7.1, '#d7261e');
     // CSA neighbours
     NEIGH.forEach(([name, cx, cy, w, d, a]) => {
       mg.save(); mg.translate(mx(cx), my(cy)); mg.rotate(-a * Math.PI / 180);
-      mg.fillStyle = name === 'Solar array' ? '#1c2a44' : name === 'Shops' ? '#c9a27e' : name === 'PNB' ? '#9e1f28' : '#e3c39a';
+      mg.fillStyle = name === 'Solar array' ? '#1c2a44' : '#d9ddd5';
       mg.fillRect(-w / 2 * MPX, -d / 2 * MPX, w * MPX, d * MPX);
       mg.restore();
     });
     { const [cx, cy, w, d, a] = SITE.court; mg.save(); mg.translate(mx(cx), my(cy)); mg.rotate(-a * Math.PI / 180); mg.fillStyle = '#2b4f9e'; mg.fillRect(-w / 2 * MPX, -d / 2 * MPX, w * MPX, d * MPX); mg.restore(); }
-    mg.fillStyle = '#2a2624'; mg.fillText('Main building', mx(-44.7), my(34)); mg.fillText('Sports ground', mx(-150), my(88));
-    mg.fillText('Bhabha', mx(-252), my(-208)); mg.fillText('Ramanujan', mx(-124), my(-330)); mg.fillText('VS', mx(-303), my(-418)); mg.fillText('Khosla', mx(-236), my(-333)); mg.fillText('Maitreyi', mx(36), my(-234)); mg.fillText('Raman', mx(-148), my(-288)); mg.fillText('Kalam', mx(-120), my(-300)); mg.fillText('Aryabhatta', mx(-317), my(-208)); mg.fillText('Gargi', mx(141), my(288)); mg.fillText('Guest', mx(127), my(112)); mg.fillStyle = '#f6efe8'; mg.fillText('Main gate', mx(-334), my(54));
     // admin block (rotated ring around a courtyard)
     mg.save(); mg.translate(mx(ADMIN.cx), my(ADMIN.cy)); mg.rotate(-ADMIN.ang);
-    mg.fillStyle = '#e3c39a'; mg.fillRect(-26.4 * MPX, -12.5 * MPX, 52.8 * MPX, 25 * MPX);
-    mg.fillStyle = '#8d8576'; mg.fillRect(-19.4 * MPX, -5 * MPX, 38.8 * MPX, 9.5 * MPX);
+    mg.fillStyle = '#d9ddd5'; mg.fillRect(-26.4 * MPX, -12.5 * MPX, 52.8 * MPX, 25 * MPX);
+    mg.fillStyle = '#8f938e'; mg.fillRect(-19.4 * MPX, -5 * MPX, 38.8 * MPX, 9.5 * MPX);
     mg.fillStyle = '#9e1f28'; mg.fillRect(-4.4 * MPX, 12.5 * MPX, 30.8 * MPX, 0.9 * MPX);
-    mg.fillStyle = '#2a2624'; mg.fillText('Admin', 0, -7 * MPX);
     mg.restore();
     mg = live;
   }
-  function drawMap() {
-    if (!plan) drawPlan();
-    mg.fillStyle = '#26231e'; mg.fillRect(0, 0, mc.width, mc.height);
-    mg.drawImage(plan, Math.round(mc.width / 2 - plan.width / 2 - (player.p.x - PLAN.cx) * MPX), Math.round(mc.height / 2 - plan.height / 2 + (-player.p.z - PLAN.cy) * MPX));
-    mg.fillStyle = 'rgba(246,239,232,0.7)'; mg.font = '600 13px "Public Sans", sans-serif'; mg.textAlign = 'center'; mg.fillText('N', mc.width - 14, 20);
-    const fx = -Math.sin(heading), fy = Math.cos(heading);   // the arrow shows where the man faces
-    if (!driving) { const cx = mc.width / 2 + (car.st.x - player.p.x) * MPX, cy = mc.height / 2 + (car.st.z - player.p.z) * MPX; mg.save(); mg.translate(cx, cy); mg.rotate(-car.st.a); mg.fillStyle = '#ff5a4f'; mg.fillRect(-4, -8, 8, 16); mg.restore(); }
-    if (game) game.mapDots(mg, mc, MPX);
-    const px = mc.width / 2, py = mc.height / 2, a = Math.atan2(-fy, fx);
-    mg.save(); mg.translate(px, py); mg.rotate(a);
-    mg.fillStyle = '#efdc98'; mg.beginPath(); mg.moveTo(13, 0); mg.lineTo(-8, 8); mg.lineTo(-4, 0); mg.lineTo(-8, -8); mg.closePath(); mg.fill();
-    mg.restore();
+  function arrowAt(g, x, y, r) {                                             // you, pointing where you face
+    g.save(); g.translate(x, y); g.rotate(-heading); g.beginPath(); g.moveTo(0, -r); g.lineTo(r * 0.72, r * 0.8); g.lineTo(0, r * 0.42); g.lineTo(-r * 0.72, r * 0.8); g.closePath(); g.lineWidth = r * 0.45; g.lineJoin = 'round'; g.strokeStyle = '#15171a'; g.stroke(); g.fillStyle = '#fff'; g.fill(); g.restore();
   }
+  function carAt(g, x, y, k) { g.save(); g.translate(x, y); g.rotate(-car.st.a); g.fillStyle = '#d7261e'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.fillRect(-4 * k, -8 * k, 8 * k, 16 * k); g.strokeRect(-4 * k, -8 * k, 8 * k, 16 * k); g.restore(); }
+  function drawMap() {
+    if (!plan) drawPlan(); const W = mc.width, H = mc.height, X = x => W / 2 + (x - player.p.x) * MPX, Y = y => H / 2 + (-y - player.p.z) * MPX;
+    mg.fillStyle = '#2b3029'; mg.fillRect(0, 0, W, H); mg.drawImage(plan, Math.round(X(PLAN.cx) - plan.width / 2), Math.round(Y(PLAN.cy) - plan.height / 2));
+    if (!driving && car.ready) carAt(mg, X(car.st.x), Y(-car.st.z), 1.2); if (world) world.mapDots(mg, X, Y, false); if (game) game.mapDots(mg, X, Y, false); arrowAt(mg, W / 2, H / 2, 17);
+  }
+
+  // ---------- the big map in the menu: drag, zoom, tap a place ----------
+  const bigEl = document.querySelector('#big canvas'), listEl = document.getElementById('list'), goBar = document.getElementById('go-bar'), look2 = { x: -90, y: -60, s: 1.4 }; let chosen = null;
+  function drawBig() {
+    if (menuEl.hidden || document.getElementById('page-map').hidden) return; if (!plan) { drawPlan(); } const q = Math.min(2, window.devicePixelRatio || 1), w = bigEl.clientWidth, h = bigEl.clientHeight; if (!w) return; if (bigEl.width !== Math.round(w * q)) bigEl.width = Math.round(w * q); if (bigEl.height !== Math.round(h * q)) bigEl.height = Math.round(h * q);
+    const g = bigEl.getContext('2d'), W = bigEl.width, H = bigEl.height, k = look2.s * q, X = x => W / 2 + (x - look2.x) * k, Y = y => H / 2 - (y - look2.y) * k; g.fillStyle = '#2b3029'; g.fillRect(0, 0, W, H); g.imageSmoothingQuality = 'high'; g.drawImage(plan, X(PLAN.cx - PLAN.w / 2), Y(PLAN.cy + PLAN.h / 2), PLAN.w * k, PLAN.h * k);
+    if (!driving && car.ready) carAt(g, X(car.st.x), Y(-car.st.z), q); if (world) world.mapDots(g, X, Y, true); if (game) game.mapDots(g, X, Y, true);
+    g.font = `500 ${Math.round(19 * q)}px Teko, "Arial Narrow", sans-serif`; g.textAlign = 'center'; g.lineJoin = 'round'; const used = [];
+    for (const key of [chosen && chosen.key, ...Object.keys(PLACES)]) { if (!key || ['colonnade', 'gap', 'roof', 'hall', 'road'].includes(key) && key !== (chosen && chosen.key)) continue; const b = PLACES[key].b, x = X(b[0]), y = Y(b[1]) - 9 * q, tw = g.measureText(NAMES[key]).width / 2 + 5 * q; if (used.some(u => Math.abs(u[0] - x) < u[2] + tw && Math.abs(u[1] - y) < 18 * q)) continue; used.push([x, y, tw]); g.strokeStyle = '#15171a'; g.lineWidth = 4.5 * q; g.strokeText(NAMES[key], x, y); g.fillStyle = chosen && chosen.key === key ? '#ffc20e' : '#fff'; g.fillText(NAMES[key], x, y); g.beginPath(); g.arc(x, y + 9 * q, 3.4 * q, 0, 6.3); g.stroke(); g.fill(); }
+    if (chosen && !chosen.key) { g.beginPath(); g.arc(X(chosen.x), Y(chosen.y), 6 * q, 0, 6.3); g.fillStyle = '#ffc20e'; g.strokeStyle = '#15171a'; g.lineWidth = 3 * q; g.stroke(); g.fill(); } arrowAt(g, X(player.p.x), Y(-player.p.z), 13 * q);
+  }
+  function choose(c) { chosen = c; goBar.hidden = !c; if (c) { goBar.querySelector('b').textContent = c.name; document.getElementById('go-now').hidden = !c.key; } listEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(!!c && b.dataset.key === c.key))); drawBig(); }
+  function fillList() {
+    listEl.textContent = ''; const px = player.p.x, py = -player.p.z; Object.keys(PLACES).map(k => [k, Math.hypot(PLACES[k].b[0] - px, PLACES[k].b[1] - py)]).sort((a, b) => a[1] - b[1]).forEach(([k, d]) => {
+      const b = document.createElement('button'), p = PLACES[k].b; b.type = 'button'; b.className = 'row'; b.dataset.key = k; b.innerHTML = '<svg class="arrow" aria-hidden="true"><use href="#up"/></svg><span class="big grow"></span><span class="num"></span>'; b.firstChild.style.transform = `rotate(${Math.atan2(p[0] - px, p[1] - py)}rad)`; b.children[1].textContent = NAMES[k]; b.lastChild.textContent = Math.round(d) + ' m';
+      b.addEventListener('click', () => { look2.x = p[0]; look2.y = p[1]; choose({ key: k, x: p[0], y: p[1], name: NAMES[k] }); }); listEl.append(b);
+    });
+  }
+  { let grab = null, two = null; const pts = new Map(), at = e => { const r = bigEl.getBoundingClientRect(); return [look2.x + (e.clientX - r.left - r.width / 2) / look2.s, look2.y - (e.clientY - r.top - r.height / 2) / look2.s]; }, zoom = k => { look2.s = Math.max(0.45, Math.min(6, look2.s * k)); };
+    bigEl.addEventListener('pointerdown', e => { bigEl.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); grab = { x: e.clientX, y: e.clientY, far: 0 }; two = null; });
+    bigEl.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; const o = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); const P = [...pts.values()]; if (P.length > 1) { const d = Math.hypot(P[0][0] - P[1][0], P[0][1] - P[1][1]); if (two) zoom(d / two); two = d; grab.far = 99; } else { look2.x -= (e.clientX - o[0]) / look2.s; look2.y += (e.clientY - o[1]) / look2.s; grab.far += Math.abs(e.clientX - o[0]) + Math.abs(e.clientY - o[1]); } drawBig(); });
+    const up = e => { if (!pts.delete(e.pointerId) || pts.size || e.type !== 'pointerup' || grab.far > 6) return; const [x, y] = at(e); let best = null, m = 26 / look2.s; for (const k in PLACES) { const d = Math.hypot(PLACES[k].b[0] - x, PLACES[k].b[1] - y); if (d < m) { m = d; best = k; } } choose(best ? { key: best, x: PLACES[best].b[0], y: PLACES[best].b[1], name: NAMES[best] } : { key: null, x, y, name: 'Point on the map' }); };
+    bigEl.addEventListener('pointerup', up); bigEl.addEventListener('pointercancel', up); bigEl.addEventListener('wheel', e => { e.preventDefault(); const [x, y] = at(e); zoom(Math.exp(-e.deltaY * 0.0013)); const [u, v] = at(e); look2.x += x - u; look2.y += y - v; drawBig(); }, { passive: false }); }
+  document.getElementById('go-pin').addEventListener('click', () => { if (!world || !chosen) return; if (world.busy) { say('The job already has a target'); } else { world.setPin(chosen.x, chosen.y, chosen.name); say('GPS set: ' + chosen.name); } closeMenu(true); });
+  document.getElementById('go-now').addEventListener('click', () => { if (chosen && chosen.key) { goPlace(chosen.key); closeMenu(true); } });
+
+  // ---------- the menu: everything stops while it is open ----------
+  const menuEl = document.getElementById('menu'), hudEl = document.getElementById('hud'), tabs = [...document.querySelectorAll('#tabs [data-tab]')], PAGE = { map: 'page-map', jobs: 'page-jobs', garage: 'garage', set: 'page-set', keys: 'page-keys' };
+  function openMenu(name) {
+    if (!started && !['set', 'keys'].includes(name)) name = 'keys'; paused = true; for (const k in keys) keys[k] = false; if (document.pointerLockElement) document.exitPointerLock(); sound.horn(false); sound.hush(true); menuEl.hidden = false; hudEl.hidden = true;
+    tabs.forEach(t => { const on = t.dataset.tab === name; t.setAttribute('aria-selected', String(on)); t.hidden = !started && !['set', 'keys'].includes(t.dataset.tab); document.getElementById(PAGE[t.dataset.tab]).hidden = !on; if (on) t.focus({ preventScroll: true }); });
+    document.getElementById('purse').textContent = world ? world.rupee(world.save.cash) : ''; document.querySelector('#tabs .shut').textContent = started ? 'Back to game' : 'Back'; if (name === 'map') { choose(null); fillList(); look2.x = player.p.x; look2.y = -player.p.z; drawBig(); } if (name === 'jobs') fillJobs(); if (name === 'garage') paintGarage(); wake();
+  }
+  function closeMenu(click) { menuEl.hidden = true; paused = false; hudEl.hidden = !started; sound.hush(false); clock.getDelta(); if (started && click) requestLock(); seen = ''; wake(); }
+  tabs.forEach(t => t.addEventListener('click', () => openMenu(t.dataset.tab))); document.querySelector('#tabs .shut').addEventListener('click', () => closeMenu(true)); document.getElementById('btn-menu').addEventListener('click', () => openMenu('map'));
+  addEventListener('resize', () => drawBig());
+  function fillJobs() {
+    const box = document.querySelector('#page-jobs .rows'); box.textContent = ''; const row = (name, text, pay, label, run) => { const d = document.createElement('div'); d.innerHTML = '<span class="grow"><span class="big"></span><p></p></span><span class="num"></span><button type="button" class="tag"></button>'; d.querySelector('.big').textContent = name; d.querySelector('p').textContent = text; d.querySelector('.num').textContent = pay; const b = d.querySelector('.tag'); b.textContent = label; b.addEventListener('click', run); box.append(d); };
+    if (!world) { row('Loading', 'The jobs are still loading. Try again in a moment.', '', 'Back', () => closeMenu(true)); return; } const here = [player.p.x, -player.p.z];
+    if (world.busy) row(world.job ? world.job.name : 'HOD ki gaadi', 'You are on this job now.', '', 'Quit it', () => { closeMenu(true); quitJob(); });
+    world.JOBS.forEach(j => { const n = world.save.done[j.id]; row(j.name, j.about + (n ? ` Done ${n} ${n === 1 ? 'time' : 'times'}.` : ''), j.pay ? world.rupee(j.pay) : 'Per ride', 'Set GPS', () => { if (world.busy) { say('Finish or quit the job first'); } else { world.setPin(j.at[0], j.at[1], j.name); say('GPS set: ' + j.name); } closeMenu(true); }); });
+    row('Chai hunt', 'Glasses of chai are hidden near every place on campus. Find them all for a bonus.', `${world.save.chai.length} of ${world.CUPS.length}`, 'Look around', () => closeMenu(true));
+  }
+  const banner = document.getElementById('banner'); let bannerOff = 0;
+  function showBanner(title, text, tone, ms = 3500) { banner.firstElementChild.textContent = title; banner.lastElementChild.textContent = text; banner.dataset.tone = tone; banner.hidden = false; const id = ++bannerOff; setTimeout(() => { if (id === bannerOff) banner.hidden = true; }, ms); }
+  document.getElementById('go-keys').addEventListener('click', () => openMenu('keys')); document.getElementById('go-set').addEventListener('click', () => openMenu('set'));
+  { const b = document.getElementById('btn-reset'); let sure = false; b.addEventListener('click', () => { if (!sure) { sure = true; b.textContent = 'Tap again to erase'; setTimeout(() => { sure = false; b.textContent = 'Erase progress'; }, 4000); return; } if (world) world.wipe(); store.set('knit-save', ''); location.reload(); }); }
 
   // ---------- make the model cheap to draw ----------
   // Everything plain-coloured is baked into one mesh per 110 m tile (colour stored per vertex) with a simple light model;
@@ -880,7 +843,10 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     for (const rd = res.body.getReader(); ;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; barEl.style.width = Math.min(97, got / total * 97) + '%'; }
     const all = new Uint8Array(got); let o = 0; parts.forEach(q => { all.set(q, o); o += q.length; }); return all.buffer;
   }
+  const goText = t => { goBtn.querySelector('span').textContent = t; };
   (async () => {
+    await breathe();                                                        // the rest of the page is set up first
+    const people = part('cast').then(make => make(G)).then(c => { cast = c; wake(); }).catch(e => { console.error(e); });
     const buf = await fetchWithBar('campus.bin?v=bb5e5a91'), hl = new DataView(buf).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl))), at = 4 + hl;
     const dirt = dirtTexture(), lam = o => new THREE.MeshLambertMaterial(o), glass = lam({ color: 0x0c1417 }), lamp = lam({ color: 0xf5e6c4 });
     const mats = { plain, fine: plain, paver: lam({ map: paverTexture() }), dirt: lam({ map: dirt }), sand: lam({ map: sandTexture(), color: 0xd6c8b0 }), glass, lamp }, TILE = { paver: 2, dirt: 14, sand: 30 };
@@ -901,12 +867,14 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     const horizon = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), mats.dirt);
     horizon.renderOrder = 3; horizon.rotation.x = -Math.PI / 2; horizon.position.set(-80, -0.12, 140); planarUV(horizon, 14.0); scene.add(dual(horizon));
     renderer.shadowMap.needsUpdate = true; barEl.style.width = '100%'; wake();
-    goBtn.disabled = goMission.disabled = false; goBtn.textContent = coarse ? 'Tap to start walking' : 'Click to start walking'; hereEl.textContent = 'Ready';
-  })().catch(err => { goBtn.textContent = 'The model failed to load. Reload the page to try again.'; console.error(err); });
+    await people; document.getElementById('bar').hidden = true; goBtn.disabled = goMission.disabled = false; goText(kept ? 'Continue' : 'Start'); wake();
+  })().catch(err => { goText('Did not load. Reload the page'); console.error(err); });
 
+  const kept = (() => { try { return JSON.parse(store.get('knit-save')).pos || null; } catch (_) { return null; } })();   // where you were last time
   goBtn.addEventListener('click', () => {
-    started = true; startEl.hidden = true; requestLock(); sound.start();
-    if (!placed) { goPlace('maingate'); placed = true; }
+    started = true; startEl.hidden = true; hudEl.hidden = false; resize(); requestLock(); sound.start();
+    if (!placed && kept) { player.p.set(kept[0], 0, kept[1]); player.feet = kept[2]; player.yaw = kept[3]; player.pitch = 0; onPlace(); }
+    placed = true;
   });
   let placed = false;
 
@@ -925,78 +893,20 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
   // ---------- loop ----------
   function resize() {
     const w = view.clientWidth, h = view.clientHeight;
-    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false); camera.aspect = w / h; if (!started && w > 900) camera.setViewOffset(w, h, -w * 0.17, 0, w, h); else camera.clearViewOffset(); camera.updateProjectionMatrix();
   }
   addEventListener('resize', resize); resize();
 
 
-  // ---------- the walking man (built from simple shapes, faces -Z) ----------
+  // ---------- you: how fast and where in the step; cast.js draws the body ----------
   const man = (() => {
-    let swing = 0, armed = false;
-    const mat = (c, r = 0.8) => new THREE.MeshStandardMaterial({ color: new THREE.Color(c).convertSRGBToLinear(), roughness: r });
-    const skin = mat(0xa8744f, 0.65), hair = mat(0x1a1412, 0.9), shirt = mat(0x3f78b5), jeans = mat(0x27324a, 0.9), shoe = mat(0xe9e6df, 0.6), sole = mat(0x3a3a3a), bag = mat(0x9c2f27, 0.75), belt = mat(0x2b1d14);
-    const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
-    const add = (parent, geo, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; parent.add(o); return o; };
-    const joint = (parent, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); return g; };
-    const hips = joint(body, 0, 0.92, 0);
-    add(hips, new THREE.CapsuleGeometry(0.135, 0.1, 6, 14), jeans, 0, 0.0, 0).scale.set(1.18, 1, 0.82);
-    const chest = joint(hips, 0, 0.08, 0);
-    add(chest, new THREE.CylinderGeometry(0.152, 0.152, 0.045, 18), belt, 0, 0.02, 0).scale.z = 0.8;
-    add(chest, new THREE.CapsuleGeometry(0.16, 0.27, 8, 18), shirt, 0, 0.27, 0).scale.set(1.2, 1, 0.78);
-    add(chest, new THREE.CylinderGeometry(0.052, 0.06, 0.12, 12), skin, 0, 0.55, 0);
-    const head = joint(chest, 0, 0.68, 0);
-    add(head, new THREE.SphereGeometry(0.108, 22, 18), skin).scale.set(0.92, 1.14, 1);
-    add(head, new THREE.SphereGeometry(0.115, 22, 14, 0, Math.PI * 2, 0, Math.PI * 0.52), hair, 0, 0.026, 0.014).scale.set(0.97, 1.1, 1.04);
-    add(head, new THREE.SphereGeometry(0.018, 8, 8), skin, 0, -0.01, -0.108);
-    [-1, 1].forEach(q => { add(head, new THREE.SphereGeometry(0.012, 8, 8), hair, q * 0.037, 0.018, -0.096); add(head, new THREE.SphereGeometry(0.022, 8, 8), skin, q * 0.1, 0, 0.005); });
-    const pack = add(chest, new THREE.BoxGeometry(0.29, 0.38, 0.14), bag, 0, 0.29, 0.185); add(chest, new THREE.BoxGeometry(0.22, 0.16, 0.05), bag, 0, 0.2, 0.27);
-    [-1, 1].forEach(q => add(chest, new THREE.BoxGeometry(0.04, 0.34, 0.02), bag, q * 0.1, 0.33, -0.127));
-    const leg = q => {
-      const hip = joint(hips, q * 0.092, -0.04, 0); add(hip, new THREE.CapsuleGeometry(0.076, 0.32, 6, 12), jeans, 0, -0.21, 0);
-      const knee = joint(hip, 0, -0.42, 0); add(knee, new THREE.CapsuleGeometry(0.058, 0.3, 6, 12), jeans, 0, -0.19, 0);
-      const foot = joint(knee, 0, -0.4, 0); add(foot, new THREE.BoxGeometry(0.095, 0.07, 0.25), shoe, 0, -0.015, -0.055); add(foot, new THREE.BoxGeometry(0.1, 0.022, 0.26), sole, 0, -0.05, -0.055);
-      return { hip, knee, foot };
-    };
-    const arm = q => {
-      const sh = joint(chest, q * 0.225, 0.46, 0); sh.rotation.z = q * 0.09; add(sh, new THREE.CapsuleGeometry(0.055, 0.2, 6, 12), shirt, 0, -0.12, 0);
-      const el = joint(sh, 0, -0.27, 0); add(el, new THREE.CapsuleGeometry(0.04, 0.19, 6, 12), skin, 0, -0.11, 0); add(el, new THREE.SphereGeometry(0.047, 10, 10), skin, 0, -0.26, 0);
-      return { sh, el };
-    };
-    const L = leg(-1), Rr = leg(1), aL = arm(-1), aR = arm(1);
-    const joints = []; root.traverse(o => { if (o.isGroup) joints.push(o); });
-    joints.forEach(j => {
-      const parts = j.children.filter(o => o.isMesh); if (!parts.length) return;
-      parts.forEach(o => { o.updateMatrix(); j.remove(o); });
-      const one = new THREE.Mesh(bake(parts.map(o => ({ g: o.geometry, m: o.matrix, c: o.material.color }))), plain); one.receiveShadow = true; j.add(dual(one));
-    });
-    const bc = document.createElement('canvas'); bc.width = bc.height = 64; const bg = bc.getContext('2d'), gr = bg.createRadialGradient(32, 32, 4, 32, 32, 31);
-    gr.addColorStop(0, 'rgba(0,0,0,0.5)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); bg.fillStyle = gr; bg.fillRect(0, 0, 64, 64);
-    const blob = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 1.05), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(bc), transparent: true, depthWrite: false }));
-    blob.rotation.x = -Math.PI / 2; blob.position.y = 0.09; root.add(blob);
-    let phase = 0, spd = 0, air = 0, time = 0; const ease = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
-    return {
-      root, hand: aR.el, set swing(v) { swing = v; }, set armed(v) { armed = v; }, get speed() { return spd; }, get phase() { return phase; },
-      update(dt, speed, grounded) {
-        time += dt; spd = ease(spd, speed, 10, dt); air = ease(air, grounded ? 0 : 1, 12, dt);
-        const go = Math.min(1, spd / 2.2), run = Math.max(0, Math.min(1, (spd - 4) / 3.5));
-        phase += spd * dt * Math.PI * 2 / (1.75 + 1.75 * run);            // one full cycle = two steps
-        const A = go * (0.52 + 0.42 * run) * (1 - air), sw = Math.sin(phase), cw = Math.cos(phase);
-        const setLeg = (l, s1, c1, tuck) => { l.hip.rotation.x = A * s1 + run * 0.12 + air * tuck; l.knee.rotation.x = -(0.06 + go * (1 - air) * (0.75 + 0.75 * run) * Math.max(0, c1) + air * (0.5 + tuck)); l.foot.rotation.x = -(l.hip.rotation.x + l.knee.rotation.x) * 0.55; };
-        setLeg(L, sw, cw, 0.7); setLeg(Rr, -sw, -cw, 0.25);
-        const B = go * (0.45 + 0.5 * run) * (1 - air), bend = 0.18 + go * 0.2 + run * 1.05 + air * 0.5;
-        aL.sh.rotation.x = -B * sw + air * 0.5; aR.sh.rotation.x = B * sw + air * 0.5; aL.el.rotation.x = aR.el.rotation.x = bend;
-        if (armed) { aR.sh.rotation.x = aR.sh.rotation.x * 0.4 + 0.25; aR.el.rotation.x = 0.75 + run * 0.4; }
-        if (swing > 0) { const k = swing > 0.62 ? (1 - swing) / 0.38 : swing > 0.45 ? 1 - (0.62 - swing) / 0.17 * 1.35 : -0.35 + (0.45 - swing) / 0.45 * 0.35; aR.sh.rotation.x = 1.0 + k * 1.75; aR.el.rotation.x = 0.35 + Math.max(0, k) * 0.7; }
-        hips.position.y = 0.92 - 0.03 * run + Math.abs(cw) * go * (0.025 + 0.035 * run) - 0.02 * go; hips.rotation.y = 0.1 * go * sw; chest.rotation.y = -0.18 * go * sw;
-        chest.rotation.x = -(0.03 * go + 0.17 * run); chest.scale.y = 1 + (1 - go) * 0.006 * Math.sin(time * 2.1); head.rotation.x = 0.1 * run;
-      }
-    };
+    const you = { kind: 'you', x: 0, y: 0, feet: 0, a: 0, spd: 0, phase: 0, phase0: 0, size: 1, air: false, armed: false, swing: 0, tool: null, ground: 0 };
+    return { you, visible: true, get speed() { return you.spd; }, get phase() { return you.phase; }, update(dt, speed, grounded) { you.spd += (speed - you.spd) * (1 - Math.exp(-10 * dt)); you.air = !grounded; you.phase += you.spd * dt * Math.PI * 2 / (cast ? cast.stride(you.spd) : 2); } };
   })();
-  scene.add(man.root);
   let third = true, camDist = 3.8, camNow = 3.8, heading = 0, camFeet = null;
   const btnView = document.getElementById('btn-view'), crosshair = document.getElementById('crosshair');
-  function toggleView() { third = !third; btnView.textContent = third ? 'First person' : 'Third person'; crosshair.hidden = third; }
-  btnView.addEventListener('click', () => { toggleView(); btnView.blur(); });
+  function toggleView() { third = !third; btnView.textContent = third ? 'Behind you' : 'Through your eyes'; crosshair.hidden = third; }
+  btnView.addEventListener('click', toggleView);
   canvas.addEventListener('wheel', e => { e.preventDefault(); camDist = Math.max(1.8, Math.min(9, camDist * Math.exp(e.deltaY * 0.0011))); }, { passive: false });
   function solidAt(x, y, z, m) {                                            // is this point inside (or within m of) anything solid?
     if (y < 0.18) return true; const near = wallsNear(x, z);
@@ -1255,7 +1165,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
 
   // ---------- sound: everything is made in the browser, there are no sound files ----------
   const sound = (() => {
-    let ac = null, out, on = true, eng = null, noise, nextBird = 0, stepAt = 0, wasAir = false, rpm = 800, gear = 1, amb = null, hornN = null;
+    let ac = null, out, on = true, eng = null, noise, nextBird = 0, stepAt = 0, wasAir = false, rpm = 800, gear = 1, amb = null, hornN = null, quiet = false;
     const now = () => ac.currentTime, ease = (p, v, t = 0.06) => p.setTargetAtTime(v, now(), t);
     const gain = (v, to) => { const g = ac.createGain(); g.gain.value = v; g.connect(to || out); return g; };
     const filt = (type, f, q, to) => { const b = ac.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.connect(to || out); return b; };
@@ -1274,7 +1184,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     }
     function start() {
       if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
-      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ac = new AC(); const lim = ac.createDynamicsCompressor(); lim.connect(ac.destination); out = ac.createGain(); out.gain.value = on ? 0.8 : 0; out.connect(lim);
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ac = new AC(); const lim = ac.createDynamicsCompressor(); lim.connect(ac.destination); out = ac.createGain(); out.gain.value = on && !quiet ? 0.8 : 0; out.connect(lim);
       noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       amb = { g: gain(0.02) }; loop(noise, filt('lowpass', 420, 0.3, amb.g), 0.6);   // a soft breeze
     }
@@ -1315,13 +1225,14 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
       else if (!down && hornN) { const h = hornN; hornN = null; ease(h.g.gain, 0, 0.025); h.o.forEach(o => o.stop(now() + 0.2)); setTimeout(() => h.g.disconnect(), 400); }
     }
     document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
-    return { tone: (...a) => { if (ac) tone(...a); }, burst: (...a) => { if (ac) burst(...a); }, near(x, z, f) { const v = 1 - Math.hypot(x - player.p.x, z - player.p.z) / 110; if (ac && v > 0.04) f(v); }, start, drive, walk, nature, door, horn, engineOn, engineOff, get ctx() { return ac; }, get out() { return out; }, get on() { return on; }, get rpm() { return rpm; }, get gear() { return gear; }, get running() { return !!eng; }, toggle() { on = !on; if (ac) ease(out.gain, on ? 0.8 : 0, 0.03); return on; } };
+    return { tone: (...a) => { if (ac) tone(...a); }, burst: (...a) => { if (ac) burst(...a); }, near(x, z, f) { const v = 1 - Math.hypot(x - player.p.x, z - player.p.z) / 110; if (ac && v > 0.04) f(v); }, start, drive, walk, nature, door, horn, engineOn, engineOff, get ctx() { return ac; }, get out() { return out; }, get on() { return on; }, get rpm() { return rpm; }, get gear() { return gear; }, get running() { return !!eng; }, toggle() { on = !on; if (ac) ease(out.gain, on && !quiet ? 0.8 : 0, 0.03); return on; }, hush(v) { quiet = v; if (ac) ease(out.gain, on && !quiet ? 0.8 : 0, 0.05); } };
   })();
 
   let driving = false; const btnCar = document.getElementById('btn-car'), tip = document.getElementById('tip'), speedo = document.getElementById('speedo');
   car.put(-344.84, -39.50, -1.8088);
   const carGap = () => Math.hypot(player.p.x - car.st.x, player.p.z - car.st.z); let tipUntil = 0;
-  function say(t) { tip.textContent = t; tip.hidden = false; tipUntil = performance.now() + 2600; }
+  function prompt(text, key) { const id = (key || '') + text; if (tip.dataset.id === id) return; tip.dataset.id = id; tip.textContent = ''; if (key) { const k = document.createElement('kbd'); k.textContent = key; tip.append(k); } tip.append(text); }
+  function say(t) { prompt(t); tip.hidden = false; tipUntil = performance.now() + 2600; }
   function bringCar() {                                                      // park it beside you if there is room
     if (player.feet > 1) { say('Come down to the ground first'); return false; }
     for (const r of [3.8, 5, 6.5, 8.5, 11.5]) for (let i = 0; i < 12; i++) { const b = player.yaw + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * Math.PI / 6, x = player.p.x - Math.sin(b) * r, z = player.p.z - Math.cos(b) * r; if (groundAt(x, z, 0.3) < 0.1 && car.free(x, z, player.yaw)) { car.put(x, z, player.yaw); return true; } }
@@ -1335,40 +1246,41 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
       }
       s.v = 0; s.steer = 0; s.slip = s.gas = 0; car.lights(false, false); car.show(); sound.engineOff(); sound.horn(false); sound.door(); player.feet = groundAt(player.p.x, player.p.z, s.y); player.vy = 0; heading = s.a; driving = false; camFeet = null;
     } else if (!car.ready) { say('The car is still loading'); return; }
-    else if (carGap() < 5) { driving = true; camFeet = null; lastLook = 0; tipUntil = 0; tip.hidden = true; sound.door(); sound.engineOn(); }
-    else if (bringCar()) say('Car is here. Press E or tap Drive');
+    else if (carGap() < 5) { enterCar(); return; }
+    else bringCar();
     speedo.hidden = !driving;
   }
-  btnCar.addEventListener('click', () => { useCar(); btnCar.blur(); });
+  function enterCar() { driving = true; camFeet = null; lastLook = 0; tipUntil = 0; tip.hidden = true; sound.door(); sound.engineOn(); speedo.hidden = false; }
+  function act() { if (driving || carGap() < 3.2 && !(world && world.prompt() && world.prompt()[1] === 'Start')) useCar(); else if (!(world && world.act())) useCar(); }   // the E key
+  function quitJob() { if (game && game.on) game.quit(); else if (world && world.job) world.quitJob(); }
+  btnCar.addEventListener('click', act);
   function carHud() {
-    btnHorn.hidden = !driving; const near = !driving && car.ready && carGap() < 5, label = driving ? 'Get out' : near ? 'Drive' : 'Get car'; if (btnCar.textContent !== label) btnCar.textContent = label;
+    btnHorn.hidden = !driving; const near = !driving && car.ready && carGap() < 5, ask = !driving && world ? world.prompt() : null, label = driving ? 'Get out' : ask && !(near && ask[1] !== 'Start') ? ask[1] : near ? 'Drive' : 'Get car'; if (btnCar.textContent !== label) btnCar.textContent = label;
     const jl = driving ? 'Brake' : 'Jump'; if (btnJump.textContent !== jl) btnJump.textContent = jl;
     if (driving) speedo.firstElementChild.textContent = Math.round(Math.abs(car.st.v) * 3.6);
-    if (performance.now() > tipUntil) { tip.hidden = !(near && started); if (near) tip.textContent = coarse ? 'Tap Drive to get in' : 'Press E to drive'; }
+    if (performance.now() > tipUntil) { const t = ask && !(near && ask[1] !== 'Start') ? ask[0] : near ? 'Drive' : null; tip.hidden = !(t && started); if (t) prompt(t, coarse ? null : 'E'); }
   }
 
   // ---------- garage panel ----------
-  const garage = document.getElementById('garage'), btnGarage = document.getElementById('btn-garage'), btnSound = document.getElementById('btn-sound'), btnHorn = document.getElementById('btn-horn');
+  const garage = document.getElementById('garage'), btnSound = document.getElementById('btn-sound'), btnHorn = document.getElementById('btn-horn');
   const cards = garage.querySelector('.cars'), dots = garage.querySelector('.paints'), credit = garage.querySelector('.credit');
-  CARS.forEach(c => { const b = document.createElement('button'); b.type = 'button'; b.dataset.car = c.id; b.innerHTML = '<b></b><span></span>'; b.firstChild.textContent = c.name; b.lastChild.textContent = c.kind + ', ' + Math.round(c.top * 3.6) + ' km/h'; b.addEventListener('click', () => { pickCar(c.id); b.blur(); }); cards.append(b); });
-  PAINTS.forEach(p => { const b = document.createElement('button'); b.type = 'button'; b.style.background = '#' + p.toString(16).padStart(6, '0'); b.dataset.paint = p; b.setAttribute('aria-label', 'Paint ' + ['white', 'silver', 'black', 'red', 'yellow', 'blue', 'green', 'orange'][PAINTS.indexOf(p)]); b.addEventListener('click', () => { car.setPaint(p); paintGarage(); wake(); b.blur(); }); dots.append(b); });
+  CARS.forEach(c => { const b = document.createElement('button'); b.type = 'button'; b.className = 'row'; b.dataset.car = c.id; b.innerHTML = '<span class="grow"><span class="big"></span><p></p></span><span class="num"></span>'; b.querySelector('.big').textContent = c.name; b.querySelector('p').textContent = c.kind + ', ' + Math.round(c.top * 3.6) + ' km/h'; b.addEventListener('click', () => { if (world && !world.buy(c.id)) { b.querySelector('p').textContent = `You have ${world.rupee(world.save.cash)}. Do some jobs first`; return; } pickCar(c.id); }); cards.append(b); });
+  PAINTS.forEach(p => { const b = document.createElement('button'); b.type = 'button'; b.style.background = '#' + p.toString(16).padStart(6, '0'); b.dataset.paint = p; b.setAttribute('aria-label', 'Paint ' + ['white', 'silver', 'black', 'red', 'yellow', 'blue', 'green', 'orange'][PAINTS.indexOf(p)]); b.addEventListener('click', () => { car.setPaint(p); paintGarage(); wake(); }); dots.append(b); });
   function paintGarage() {
-    cards.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.car === car.spec.id && car.ready))); dots.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.paint === car.paint)));
+    cards.querySelectorAll('button').forEach(b => { const mine = b.dataset.car === car.spec.id && car.ready; b.setAttribute('aria-pressed', String(mine)); b.querySelector('.num').textContent = mine ? 'This one' : !world || world.owns(b.dataset.car) ? 'Yours' : world.rupee(world.price[b.dataset.car]); }); dots.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.paint === car.paint)));
     credit.textContent = ''; const a = document.createElement('a'); a.href = car.spec.src; a.target = '_blank'; a.rel = 'noopener'; a.textContent = car.spec.name + ' model by ' + car.spec.by; credit.append(a, ', CC BY 4.0, simplified for the web');
   }
   async function pickCar(id) {
     const b = cards.querySelector(`[data-car="${id}"]`); b.classList.add('busy');
     try {
       if (!await car.use(id)) return; if (driving) { sound.engineOff(); sound.engineOn(); if (!car.free(car.st.x, car.st.z, car.st.a)) nudge(); }
-      else if (started && carGap() > 5) { if (bringCar()) say(coarse ? 'Tap Drive to get in' : 'Press E to drive'); }
+      else if (started && carGap() > 5) bringCar(); document.getElementById('purse').textContent = world ? world.rupee(world.save.cash) : '';
     } catch (e) { console.error(e); say('That car did not load. Check your connection and try again'); }
     finally { b.classList.remove('busy'); paintGarage(); wake(); }
   }
   function nudge() { for (const r of [0.5, 1, 1.6, 2.4, 3.4]) for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, x = car.st.x + Math.cos(a) * r, z = car.st.z + Math.sin(a) * r; if (car.free(x, z, car.st.a)) { car.put(x, z, car.st.a); return; } } }   // a longer car may not fit where a short one stood
-  function toggleGarage(open = garage.hidden) { garage.hidden = !open; btnGarage.setAttribute('aria-pressed', String(open)); if (open && document.pointerLockElement) document.exitPointerLock(); paintGarage(); wake(); }
-  btnGarage.addEventListener('click', () => { toggleGarage(); btnGarage.blur(); }); garage.querySelector('.close').addEventListener('click', () => toggleGarage(false));
-  function toggleSound() { sound.start(); btnSound.textContent = sound.toggle() ? 'Sound on' : 'Sound off'; }
-  btnSound.addEventListener('click', () => { toggleSound(); btnSound.blur(); });
+  function toggleSound() { sound.start(); const on = sound.toggle(); btnSound.textContent = on ? 'On' : 'Off'; say(on ? 'Sound on' : 'Sound off'); }
+  btnSound.addEventListener('click', toggleSound);
   btnHorn.addEventListener('pointerdown', e => { e.preventDefault(); sound.horn(true); }); ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => btnHorn.addEventListener(t, () => sound.horn(false)));
   addEventListener('blur', () => sound.horn(false));
 
@@ -1377,9 +1289,9 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
 
   const clock = new THREE.Clock(); let mapTick = 0;
   function drive(dt) {
-    const gas = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) + joy.y, turn = (keys.KeyA || keys.ArrowLeft ? 1 : 0) - (keys.KeyD || keys.ArrowRight ? 1 : 0) - joy.x;
-    car.drive(dt, Math.max(-1, Math.min(1, gas)), Math.max(-1, Math.min(1, turn)), !!keys.Space);
-    sound.drive(dt); player.p.set(car.st.x, 0, car.st.z); player.feet = car.st.y; heading = car.st.a; man.root.visible = false;
+    const gas = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) + joy.y, held = world && world.frozen, turn = (keys.KeyA || keys.ArrowLeft ? 1 : 0) - (keys.KeyD || keys.ArrowRight ? 1 : 0) - joy.x;
+    car.drive(dt, held ? 0 : Math.max(-1, Math.min(1, gas)), Math.max(-1, Math.min(1, turn)), held || !!keys.Space);
+    sound.drive(dt); player.p.set(car.st.x, 0, car.st.z); player.feet = car.st.y; heading = car.st.a; man.visible = false;
     if (performance.now() - lastLook > 1100) {                               // the view swings back behind the car when the mouse is left alone
       const back = car.st.v < -1.5 ? 0 : 1; let d = (car.st.a - player.yaw) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2;
       player.yaw += d * (1 - Math.exp(-3.2 * dt)) * back; player.pitch += (-0.06 - player.pitch) * (1 - Math.exp(-3 * dt));
@@ -1388,7 +1300,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
   function step(dt) {
     if (driving) { drive(dt); return; }
     let moved = 0;
-    if (started && !(game && game.frozen)) {
+    if (started && !(game && game.frozen) && !(world && world.frozen)) {
       let fx = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + joy.x;
       let fz = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) + joy.y;
       const l = Math.hypot(fx, fz); if (l > 1) { fx /= l; fz /= l; }
@@ -1414,7 +1326,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
       else player.grounded = false;
     }
     man.update(dt, moved, player.grounded); sound.walk(man.phase, moved, player.grounded);
-    man.root.position.set(player.p.x, player.feet, player.p.z); man.root.rotation.y = heading; man.root.visible = third;
+    man.visible = third;
   }
   function placeCamera(dt) {
     if (camFeet === null || Math.abs(camFeet - player.feet) > 3) camFeet = player.feet;
@@ -1429,7 +1341,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     for (let d = 0.35; d <= reach; d += 0.12) if (solidAt(px + bx * d, py + by * d, pz + bz * d, 0.16)) { free = Math.max(0.45, d - 0.12); break; }
     camNow = free < camNow ? free : camNow + (free - camNow) * (1 - Math.exp(-5 * dt));
     camera.position.set(px + bx * camNow, py + by * camNow, pz + bz * camNow); camera.rotation.set(pitch, player.yaw, 0);
-    man.root.visible = !driving && camNow > 0.75;                                        // squeezed against a wall: do not show the inside of his head
+    man.visible = !driving && camNow > 0.75;                                        // squeezed against a wall: do not show the inside of his head
   }
   const shadowAt = new THREE.Vector3(1e9, 0, 0); let slow = 0, fast = 0, avg = 16, ceiling = topRatio(), cap = 60, warm = 0; const fell = {};
   function setRatio(r) { ratio = r; renderer.setPixelRatio(ratio); resize(); jungle.setDetail(!GFX.cheap && ratio < 0.8 ? 0.6 : 1); shadowAt.x = 1e9; }
@@ -1440,12 +1352,12 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     duals.forEach(([m, full]) => { m.material = GFX.cheap ? cheapOf(full) : full; });
     setRatio(Math.min(topRatio(), 1.25)); paintGfx(); wake();
   }
-  const btnGfx = document.getElementById('btn-gfx'), paintGfx = () => { btnGfx.textContent = 'Graphics: ' + (choice === 'auto' ? 'Auto (' + GFX.label + ')' : GFX.label); };
+  const btnGfx = document.getElementById('btn-gfx'), paintGfx = () => { btnGfx.textContent = choice === 'auto' ? 'Auto (' + GFX.label + ')' : GFX.label; };
   function nextGfx() {
     const all = ['auto', ...STEPS]; choice = all[(all.indexOf(choice) + 1) % all.length]; store.set('knit-gfx', choice); for (const k in fell) delete fell[k]; setLevel(choice === 'auto' ? guess : choice);
     say(choice === 'potato' ? 'Potato graphics: the fastest, for slow PCs' : choice === 'auto' ? 'The game picks the graphics for this PC' : GFX.label + ' graphics');
   }
-  btnGfx.addEventListener('click', () => { nextGfx(); btnGfx.blur(); }); addEventListener('keydown', e => { if (started && e.code === 'KeyP' && !e.repeat) nextGfx(); });
+  btnGfx.addEventListener('click', nextGfx);
   function tuneQuality(raw) {                                               // sharper when there is headroom, softer when there is not
     if (raw > 0.8 || document.hidden || !started || (warm += raw) < 2.5) return;   // tab was in the background, or things are still loading (all in seconds)
     const goal = 1000 / cap; avg += (raw * 1000 - avg) * Math.min(0.5, Math.max(0.08, raw * 3));
@@ -1463,14 +1375,16 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
   ['resize', 'focus', 'pointerdown', 'keydown', 'wheel'].forEach(t => addEventListener(t, () => wake(), { passive: true }));
   function frame(now) {
     requestAnimationFrame(frame);
-    const moving = started && (driving || !player.grounded || man.speed > 0.05 || joy.x || joy.y || keys.KeyW || keys.KeyA || keys.KeyS || keys.KeyD || keys.ArrowUp || keys.ArrowDown || keys.ArrowLeft || keys.ArrowRight || now - lastLook < 300), parked = driving && Math.abs(car.st.v) < 0.02 && now - lastLook > 1500 && !(keys.KeyW || keys.KeyS || keys.ArrowUp || keys.ArrowDown || joy.y);
-    const busy = (moving && !parked) || now < busyUntil || !!(game && game.on), focus = document.hasFocus();
-    const gap = busy ? 1000 / cap - 4 : !focus ? 500 : !started ? 200 : 1000 / 20;   // 60, 2, 5 or 20 pictures a second
+    const moving = started && !paused && (driving || !player.grounded || man.speed > 0.05 || joy.x || joy.y || keys.KeyW || keys.KeyA || keys.KeyS || keys.KeyD || keys.ArrowUp || keys.ArrowDown || keys.ArrowLeft || keys.ArrowRight || now - lastLook < 300), parked = driving && Math.abs(car.st.v) < 0.02 && now - lastLook > 1500 && !(keys.KeyW || keys.KeyS || keys.ArrowUp || keys.ArrowDown || joy.y);
+    const busy = (moving && !parked) || now < busyUntil || !paused && !!(world && (world.busy || world.level)), focus = document.hasFocus();
+    const gap = busy ? 1000 / cap - 4 : !focus ? 500 : paused ? 200 : !started ? (cast && !GFX.cheap ? 1000 / 24 : 200) : 1000 / 20;   // 60, 2, 5 or 20 pictures a second
     if (now - lastDraw < gap) return;
     lastDraw = now;
     const raw = clock.getDelta(), dt = Math.min(raw, 0.05);
     if (busy && wasBusy) tuneQuality(raw); wasBusy = busy;
-    jungle.time.value += dt; step(dt); placeCamera(dt); if (crowd && started) { crowd.step(dt); if (game) game.step(dt); crowd.draw(); }
+    if (!paused) { jungle.time.value += dt; step(dt); if (crowd && started) { crowd.step(dt); if (world) world.step(dt); if (game) game.step(dt); } }
+    placeCamera(dt); const you = man.you; you.x = player.p.x; you.y = -player.p.z; you.feet = player.feet; you.a = heading; you.ground = you.air ? groundAt(player.p.x, player.p.z, player.feet) : player.feet;
+    if (cast) { const show = man.visible && third ? you : null; if (crowd && started) crowd.draw(show); else cast.draw([], show); }
     sky.position.copy(camera.position);
     if (Math.hypot(player.p.x - shadowAt.x, player.p.z - shadowAt.z) > 9) {    // trees are re-sorted and shadows redrawn only every few steps
       jungle.sort(player.p.x, -player.p.z); sortFine(player.p.x, player.p.z);
@@ -1480,22 +1394,23 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     if (night) torch.position.set(player.p.x, player.feet + 2.4, player.p.z);
     renderer.render(scene, camera); drawn++;
     if (mapTick++ % (GFX.cheap ? 12 : 6) === 0 || !busy) {
-      carHud(); sound.nature(); const key = [player.p.x.toFixed(1), player.p.z.toFixed(1), heading.toFixed(2), driving, car.st.x.toFixed(1), car.st.z.toFixed(1), game ? game.mapKey : ''].join();
-      if (!mapEl.hidden && key !== seen) { seen = key; drawMap(); }
+      carHud(); sound.nature(); const key = [player.p.x.toFixed(1), player.p.z.toFixed(1), heading.toFixed(2), driving, car.st.x.toFixed(1), car.st.z.toFixed(1), game ? game.mapKey : '', world ? world.mapKey : ''].join();
+      if (started && !paused && mapOn && key !== seen) { seen = key; drawMap(); }
     }
   }
   let drawn = 0;
 
   // ---------- extra files, fetched only when they are needed ----------
   const parts = {}, part = name => parts[name] || (parts[name] = new Promise((ok, no) => {
-    const e = document.createElement('script'); e.src = name + '.js?v=f50b1e6f'; e.onload = () => ok(window.KNIT[name]); e.onerror = () => { delete parts[name]; e.remove(); no(new Error(name + '.js did not load')); }; document.head.append(e);
+    const e = document.createElement('script'); e.src = name + '.js?v=79810c5d'; e.onload = () => ok(window.KNIT[name]); e.onerror = () => { delete parts[name]; e.remove(); no(new Error(name + '.js did not load')); }; document.head.append(e);
   }));
   const G = {                                                                // what those files may use
-    THREE, hallVersion: 'f8d19302', gfx: GFX, scene, renderer, camera, player, ROADS, SITE, resolve, groundAt, solidAt, jungle, bake, car, man, sound, keys, coarse, wake, say, useCar, goPlace, requestLock,
+    THREE, hallVersion: 'f8d19302', castVersion: 'ad04b9fd', store, PLACES, CARS, placeNames: NAMES, banner: showBanner, setHour, enterCar, startMission: () => toggleMission(), get hour() { return hour; }, get game() { return game; }, get world() { return world; }, get cast() { return cast; }, get paused() { return paused; }, get inHall() { return Math.abs(player.p.x) < 27 && player.p.z < 4.2 && player.p.z > -8 && player.feet < 3; }, gfx: GFX, scene, renderer, camera, player, ROADS, SITE, resolve, groundAt, solidAt, jungle, bake, car, man, sound, keys, coarse, wake, say, useCar, goPlace, requestLock,
     addWall(...a) { OBW(...a); const b = OBB[OBB.length - 1]; wallGrid = null; return () => { OBB.splice(OBB.indexOf(b), 1); wallGrid = null; }; },
     get driving() { return driving; }, get third() { return third; }, get night() { return night; }, get started() { return started; }, get locked() { return locked; }, get heading() { return heading; }, set heading(v) { heading = v; }, set tipUntil(v) { tipUntil = v; }
   };
-  const loadPeople = async () => { const make = await part('people'); if (!crowd) { crowd = make(G); wake(); } return crowd; };
+  const loadPeople = async () => { const make = await part('people'); if (!cast) cast = await (await part('cast'))(G); if (!crowd) { crowd = make(G); wake(); } return crowd; };
+  const loadWorld = async () => { const [P, make] = await Promise.all([loadPeople(), part('world')]); if (!world) { world = make(G, P); world.night(night); paintGarage(); wake(); } return world; };
   const firstCar = () => car.use(CARS[0].id).then(() => { paintGarage(); wake(); }).catch(e => console.error(e));
   let hall = null;                                                          // the CSA hall's inside: fetched near it, drawn only when it can be seen
   function hallStep() {
@@ -1503,16 +1418,15 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     if (!hall && dx < 45 && y > -60 && y < 40) { hall = {}; part('hall').then(make => make(G)).then(r => { hall = r; hallStep(); wake(); }).catch(e => { console.error(e); setTimeout(() => { hall = null; }, 5000); }); }
     else if (hall && hall.isObject3D && hall.visible !== near) { hall.visible = near; wake(); }
   }
-  const btnMission = document.getElementById('btn-mission'), goMission = document.getElementById('go-mission');
+  let getting = false;
   async function toggleMission() {
-    if (game && game.on) { game.quit(); return; } if (btnMission.disabled) return; btnMission.disabled = true; const was = btnMission.textContent; btnMission.textContent = 'Loading…';
-    try { const [P, make] = await Promise.all([loadPeople(), part('mission')]); if (!game) game = make(G, P); btnMission.textContent = was; game.begin(); } catch (e) { console.error(e); btnMission.textContent = was; say('The mission did not load. Check your connection and try again'); } finally { btnMission.disabled = false; wake(); }
+    if (game && game.on) { game.quit(); return; } if (getting) return; if (world && world.job) { say('Finish or quit the job first'); return; } getting = true;
+    try { const [, P, make] = await Promise.all([loadWorld(), loadPeople(), part('mission')]); if (!game) { game = make(G, P); game.night(night); } world.calm(); world.setPin(null); game.begin(); } catch (e) { console.error(e); say('The mission did not load. Check your connection and try again'); } finally { getting = false; wake(); }
   }
-  btnMission.addEventListener('click', () => { toggleMission(); btnMission.blur(); }); goMission.addEventListener('click', () => { goBtn.click(); toggleMission(); });
-  addEventListener('keydown', e => { if (started && e.code === 'KeyT' && !e.repeat && !(game && game.on)) toggleMission(); });
-  goBtn.addEventListener('click', () => { setTimeout(() => loadPeople().catch(e => console.error(e)), 1200); setTimeout(() => { if (!car.ready) firstCar(); }, 300); }, { once: true });
-  paintGfx();
-  window.knitWalk = { G, GFX, setLevel, sortFine, chip, guess, get gfx() { return { choice, level: GFX.level, ratio, avg, cap }; }, get hall() { return hall; }, get crowd() { return crowd; }, get game() { return game; }, toggleMission, frame, solidAt, resolve, groundAt, PLACES, sound, pickCar, toggleGarage, CARS, get drawn() { return drawn; }, wake, car, useCar, isDriving: () => driving, jungle, renderer, scene, player, step, placeCamera, camera, keys, man, goPlace };   // handy for testing from the console
+  goMission.addEventListener('click', () => { goBtn.click(); toggleMission(); });
+  goBtn.addEventListener('click', () => { setTimeout(() => loadWorld().catch(e => { console.error(e); say('Some of the game did not load. Reload the page'); }), 500); setTimeout(() => { if (!car.ready) firstCar(); }, 300); }, { once: true });
+  paintGfx(); paintMapBtn(); paintGarage(); setHour(hour); if (document.fonts) document.fonts.load('500 20px Teko').then(() => { seen = ''; drawBig(); });
+  window.knitWalk = { G, GFX, setLevel, sortFine, chip, guess, get gfx() { return { choice, level: GFX.level, ratio, avg, cap }; }, get hall() { return hall; }, get crowd() { return crowd; }, get game() { return game; }, toggleMission, frame, solidAt, resolve, groundAt, PLACES, sound, pickCar, openMenu, closeMenu, setHour, act, CARS, get world() { return world; }, get cast() { return cast; }, get paused() { return paused; }, get drawn() { return drawn; }, wake, car, useCar, isDriving: () => driving, jungle, renderer, scene, player, step, placeCamera, camera, keys, man, goPlace };   // handy for testing from the console
   frame(performance.now());
 })();
 </script>
