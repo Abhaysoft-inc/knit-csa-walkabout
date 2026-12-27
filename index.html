@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Walk around KNIT Sultanpur in 3D: academic blocks, Administrative Block, Alumni Park, sports ground, guest house and hostels.">
+<meta name="description" content="Walk around KNIT Sultanpur in 3D: academic blocks, Administrative Block, Alumni Park, the CSA hall, sports ground, guest house and hostels.">
 <title>KNIT CSA Walkabout</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -154,6 +154,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     <button type="button" data-place="road"><kbd>1</kbd>Main road</button>
     <button type="button" data-place="gate"><kbd>2</kbd>CSA gate</button>
     <button type="button" data-place="colonnade"><kbd>3</kbd>CSA colonnade</button>
+    <button type="button" data-place="hall"><kbd>I</kbd>Inside the CSA hall</button>
     <button type="button" data-place="gap"><kbd>4</kbd>The gap</button>
     <button type="button" data-place="bank"><kbd>5</kbd>Bank of Baroda</button>
     <button type="button" data-place="roof"><kbd>6</kbd>CSA rooftop</button>
@@ -167,6 +168,10 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     <button type="button" data-place="vs"><kbd>V</kbd>VS Hostel</button>
     <button type="button" data-place="khosla"><kbd>L</kbd>Khosla Hostel</button>
     <button type="button" data-place="maitreyi"><kbd>Y</kbd>Maitreyi Hostel</button>
+    <button type="button" data-place="aryabhatta"><kbd>U</kbd>Aryabhatta Hostel</button>
+    <button type="button" data-place="gargi"><kbd>O</kbd>Gargi Hostel</button>
+    <button type="button" data-place="kalam"><kbd>-</kbd>Kalam Hostel</button>
+    <button type="button" data-place="raman"><kbd>=</kbd>Raman Hostel</button>
   </div>
 </details>
 
@@ -177,6 +182,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
   <button type="button" id="btn-car">Get car</button>
   <button type="button" id="btn-garage" aria-pressed="false">Garage</button>
   <button type="button" id="btn-mission" aria-pressed="false">Mission</button>
+  <button type="button" id="btn-gfx">Graphics: Auto</button>
   <button type="button" id="btn-sound">Sound on</button>
   <button type="button" id="btn-horn" hidden>Horn</button>
 </div>
@@ -196,7 +202,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
 <div id="start">
   <div class="card">
     <h1>Walk around <em>KNIT</em> Sultanpur</h1>
-    <p>The CSA and academic blocks, Administrative Block, Alumni Park, sports ground, guest house, and the Bhabha, Khosla, Maitreyi, Ramanujan and VS hostels. Start at the main gate and follow the road in. Modelled in Blender from Street View and satellite views.</p>
+    <p>The CSA and academic blocks, Administrative Block, Alumni Park, sports ground, guest house, all the hostels, and the inside of the CSA hall. Start at the main gate and follow the road in. Modelled in Blender from Street View and satellite views.</p>
     <div class="keys desk-only">
       <kbd>W A S D</kbd><span>walk</span>
       <kbd>Mouse</kbd><span>look around</span>
@@ -211,16 +217,17 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
       <kbd>C</kbd><span>third person / first person</span>
       <kbd>Scroll</kbd><span>move the camera closer or further</span>
       <kbd>N</kbd><span>day / night</span>
+      <kbd>P</kbd><span>graphics: Auto, High, Medium or Potato (for slow PCs)</span>
     </div>
     <div class="keys touch-only">
       <span>Left pad</span><span>walk, or drive the car</span>
       <span>Drag right side</span><span>look around</span>
       <span>Garage</span><span>pick a car, then tap Drive</span>
-      <span>Mission</span><span>find a weapon, then tap Hit next to SMT's car</span>
+      <span>Mission</span><span>find a weapon, then tap Hit next to HOD's car</span>
     </div>
     <div id="bar"><i></i></div>
     <button class="go" id="go" type="button" disabled>Loading model…</button>
-    <button class="go second" id="go-mission" type="button" disabled>Play the mission: smash SMT's car, don't get caught</button>
+    <button class="go second" id="go-mission" type="button" disabled>Play the mission: smash HOD's car, don't get caught</button>
   </div>
 </div>
 
@@ -229,9 +236,21 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
 (function () {
   // ---------- renderer / scene ----------
   const view = document.getElementById('view');
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  const MAX_RATIO = Math.min(window.devicePixelRatio, 1.5);
-  let ratio = Math.min(MAX_RATIO, 1.25);                    // adjusted while running to keep the frame rate up
+  // graphics levels: Auto picks one from the graphics chip and moves down (or once back up) by measuring the frame rate
+  const LEVEL = {
+    high:   { label: 'High',   ratio: [0.9, 1.5],  shadow: 2048, cheap: false, detail: 260, near: 1,   bush: 1,   tree: 900, fog: [140, 700], far: 1000, hall: 45, crowd: 110 },
+    medium: { label: 'Medium', ratio: [0.75, 1],   shadow: 1024, cheap: false, detail: 110, near: 0.6, bush: 0.7, tree: 460, fog: [110, 460], far: 480,  hall: 35, crowd: 80 },
+    potato: { label: 'Potato', ratio: [0.5, 0.75], shadow: 0,    cheap: true,  detail: 38,  near: 0.3, bush: 0.4, tree: 215, fog: [60, 215],  far: 225,  hall: 24, crowd: 45 }
+  }, STEPS = ['high', 'medium', 'potato'];
+  const store = { get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} } };
+  const chip = (() => { try { const c = document.createElement('canvas').getContext('webgl'), e = c.getExtension('WEBGL_debug_renderer_info'), n = String(c.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : c.RENDERER)), x = c.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return n; } catch (_) { return ''; } })();
+  const guess = /swiftshader|llvmpipe|basic render|GMA|\bHD Graphics|Mali-[34T]|Adreno \(TM\) [2-5]\d\d|PowerVR/i.test(chip) || navigator.deviceMemory <= 2 || navigator.hardwareConcurrency <= 2 ? 'potato'
+    : /UHD|Iris|Vega|Radeon\(TM\) Graphics|Mali|Adreno/i.test(chip) || navigator.deviceMemory <= 4 ? 'medium' : 'high';
+  let choice = new URLSearchParams(location.search).get('gfx') || store.get('knit-gfx') || 'auto'; if (choice !== 'auto' && !LEVEL[choice]) choice = 'auto';
+  const GFX = Object.assign({ level: choice === 'auto' ? guess : choice }, LEVEL[choice === 'auto' ? guess : choice]);
+  const renderer = new THREE.WebGLRenderer({ antialias: !GFX.cheap, powerPreference: 'high-performance' });
+  const topRatio = () => Math.min(window.devicePixelRatio, GFX.ratio[1]);
+  let ratio = Math.min(topRatio(), 1.25);                   // adjusted while running to keep the frame rate up
   renderer.setPixelRatio(ratio);
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -241,7 +260,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
   view.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(70, 1, 0.2, 1000);
+  const camera = new THREE.PerspectiveCamera(70, 1, 0.2, GFX.far);
   camera.rotation.order = 'YXZ';
 
   // sky dome
@@ -254,17 +273,36 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
       fragmentShader: 'uniform vec3 top; uniform vec3 bottom; varying vec3 vW; void main(){ float h = normalize(vW - cameraPosition).y; gl_FragColor = vec4(mix(bottom, top, pow(clamp(h,0.0,1.0),0.55)), 1.0); }'
     })
   );
-  sky.renderOrder = -1; scene.add(sky);
-  scene.fog = new THREE.Fog(0xdfe7ea, 140, 700);
+  sky.renderOrder = 5; sky.scale.setScalar(GFX.far / 1000); scene.add(sky);     // drawn last, so only where nothing covers it
+  scene.fog = new THREE.Fog(0xdfe7ea, ...GFX.fog);
 
   const hemi = new THREE.HemisphereLight(0xe6f0ff, 0x7a6a50, 0.85); scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xfff2de, 2.3);
-  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+  sun.castShadow = GFX.shadow > 0; sun.shadow.mapSize.setScalar(GFX.shadow || 512);
   Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 70, bottom: -70, near: 1, far: 300 });
   sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.04;
   scene.add(sun); scene.add(sun.target);
   const SUN_DIR = new THREE.Vector3(-0.45, 0.9, 0.75).normalize();   // from the front-left, high (Blender sun)
   const torch = new THREE.PointLight(0xffd9a0, 0, 22, 1.6); torch.visible = false; scene.add(torch);
+
+  // The Potato level lights everything per corner instead of per pixel, without shadows. dual() keeps both looks of a mesh.
+  const lit = { uSun: { value: new THREE.Color() }, uSky: { value: new THREE.Color() }, uGnd: { value: new THREE.Color() }, uDir: { value: SUN_DIR } }, plainLook = new Map(), duals = [];
+  function lightCheap(night) {
+    lit.uSun.value.copy(sun.color).multiplyScalar(night ? 0.3 : 1.85); lit.uSky.value.copy(hemi.color).multiplyScalar(night ? 0.3 : 0.85); lit.uGnd.value.copy(hemi.groundColor).multiplyScalar(night ? 0.3 : 0.95);
+  }
+  lightCheap(false);
+  function cheapOf(m) {
+    let c = plainLook.get(m); if (c) return c;
+    const o = { color: m.color, map: m.map, vertexColors: m.vertexColors, alphaTest: m.alphaTest, side: m.side, depthWrite: m.depthWrite, polygonOffset: m.polygonOffset, polygonOffsetFactor: m.polygonOffsetFactor, polygonOffsetUnits: m.polygonOffsetUnits };
+    c = new THREE.MeshBasicMaterial(o);
+    c.onBeforeCompile = s => {
+      Object.assign(s.uniforms, lit);
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform vec3 uSun, uSky, uGnd, uDir; varying vec3 vLit;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvec3 nn = normal;\n#ifdef USE_INSTANCING\nnn = mat3(instanceMatrix) * nn;\n#endif\nnn = normalize(mat3(modelMatrix) * nn); vLit = mix(uGnd, uSky, nn.y * 0.5 + 0.5) + uSun * max(dot(nn, uDir), 0.0);');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLit;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= vLit;');
+    };
+    plainLook.set(m, c); return c;
+  }
+  const dual = mesh => { duals.push([mesh, mesh.material]); if (GFX.cheap) mesh.material = cheapOf(mesh.material); return mesh; };
 
   // ---------- procedural ground textures (the Blender ones are node-based) ----------
   function paverTexture() {
@@ -322,7 +360,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
   const ROOF = 18.65, PARA = 19.6;
   // CSA block (x -27..27) and Academic block (x -71..-35)
   [[-27, 27], [-71, -35]].forEach(([a, b]) => {
-    C(a, b, -4, 8, 0, 4.6);                 // ground floor (behind the verandah)
+    if (a !== -27) C(a, b, -4, 8, 0, 4.6);  // ground floor (behind the verandah); the CSA one is a real hall, below
     C(a, b, -7, 8, 4.6, ROOF);              // upper floors; their top is the roof you can walk on
     C(a - 0.1, b + 0.1, -7.25, -6.85, ROOF, PARA);   // parapets
     C(a - 0.1, b + 0.1, 7.7, 8.1, ROOF, PARA);
@@ -337,7 +375,13 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
   for (let j = 0; j <= 12; j++) { const x = -27 + 4.5 * j; C(x - 0.42, x + 0.42, -8.02, -7.18, 0, 4.6); }   // CSA columns
   for (let j = 0; j <= 8; j++)  { const x = -71 + 4.5 * j; C(x - 0.32, x + 0.32, -7.92, -7.28, 0, 4.6); }   // Academic columns
   C(-27.3, -3.85, -9.3, -9.2, 0, 1.25); C(3.85, 27.3, -9.3, -9.2, 0, 1.25);    // CSA steel railing
-  C(-3.85, 3.85, -9.3, -9.2, 0, 1.75);                                          // main gate (closed in the model)
+  // CSA hall: walls with two doorways, floor, ceiling, pillars, blocks of chairs and the stage (3 steps)
+  C(-27, 27, -4, 8, 0, 0.3); C(-27, 27, -4, 8, 3.95, 4.6); C(-27, 27, 7.7, 8, 0, 4); C(-27, -26.7, -4, 8, 0, 4); C(26.7, 27, -4, 8, 0, 4);
+  C(-27, -3.55, -4, -3.7, 0, 4); C(-0.95, 0.95, -4, -3.7, 0, 4); C(3.55, 27, -4, -3.7, 0, 4); C(-3.55, 3.55, -4, -3.7, 3.1, 4);
+  [-3.52, -0.98, 0.98, 3.52].forEach(x => C(x - 0.04, x + 0.04, -5.25, -4, 0.3, 3)); [-3.85, 3.85].forEach(x => C(x - 0.04, x + 0.04, -9.2, -5.6, 0.3, 1.7));
+  C(21.4, 26.7, -3.7, 7.7, 0, 1.2); C(20.85, 21.4, -3.7, -2.6, 0, 0.75); C(20.85, 21.4, 6.6, 7.7, 0, 0.75); C(23, 23.6, 5.6, 6.3, 1.2, 2.4); C(23.4, 24.2, 0.6, 3.4, 1.2, 2); C(22.2, 22.8, 6.6, 7.2, 1.2, 2.3); C(22.2, 22.8, -3.3, -2.7, 1.2, 2.3);
+  for (let i = 0; i < 10; i++) C(-22.77 + 4.5 * i, -22.23 + 4.5 * i, 5.05, 5.59, 0.3, 4);
+  C(-23.75, -4.2, -2.75, 0.85, 0.3, 1.35); C(-0.75, 17.85, -2.75, 0.85, 0.3, 1.35); C(-23.75, 17.85, 2.15, 5.15, 0.3, 1.35); C(-23.75, 17.85, 6.55, 7.7, 0.3, 1.35);
   [[-71.4, -60.95], [-58.55, -47.45], [-45.05, -34.6]].forEach(([a, b]) => C(a, b, -9.45, -9.05, 0, 1.35));  // Academic low wall
   for (let x = -71; x <= -35; x += 2.25) C(x - 0.08, x + 0.08, -9.99, -9.83, 0, 3.4);                      // awning posts
   C(-72.8, -72.6, -3.3, -3.1, 0, 3.2); C(-72.8, -72.6, 4.1, 4.3, 0, 3.2);                                   // bank awning posts
@@ -407,8 +451,6 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     ["Bhabha_Entrance", -260.94, -231.23, 7, 6, -3.4, 3.4],
     ["VS_Main", -302.87, -417.01, 50.0, 18.7, -8.9, 7.7],
     ["VS_East", -265.18, -418.53, 25.0, 13.0, -8.9, 7.7],
-    ["Ramanujan_NW", -148.59, -286.8, 20.0, 33.0, -3.4, 10.8],
-    ["Ramanujan_NE", -120.23, -298.31, 32.0, 21.0, -3.4, 10.8],
     ["Ramanujan_Hall", -166.02, -323.73, 45.0, 27.0, -3.4, 5.5],
     ["Ramanujan_Mid", -171.18, -349.33, 45.0, 11.0, -3.4, 7.5],
     ["Ramanujan_South", -171.79, -390.04, 54.0, 12.5, -3.4, 7.5],
@@ -440,6 +482,80 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     ["Khosla_Gate", -283.24, -357.78, 2.2, 0.12, 27, 1.9],
     ["Khosla_Gate", -286.55, -354.81, 0.4, 6.2, 27, 1.75],
     ["Khosla_Gate", -280.83, -366.04, 0.4, 5.4, 27, 1.75],
+    ["Raman", -148.3, -287.3, 15.4, 31.0, -4.4, 7.0],
+    ["Raman", -141.76, -289.61, 5.0, 5.6, -4.4, 10.2],
+    ["Raman", -157.05, -292.14, 1.3, 8.0, -4.4, 7.8],
+    ["Raman", -156.05, -279.18, 1.3, 7, -4.4, 7.8],
+    ["Raman", -137.81, -281.99, 4.7, 5.8, -4.4, 0.3],
+    ["Raman", -136.15, -284.52, 0.4, 0.4, -4.4, 3.3],
+    ["Raman", -135.78, -279.74, 0.4, 0.4, -4.4, 3.3],
+    ["Kalam", -119.9, -299.4, 31.0, 23.0, -4.0, 6.8],
+    ["Kalam", -119.9, -299.4, 31.8, 23.8, -4.0, 0.35],
+    ["Kalam", -105.39, -283.22, 0.3, 0.3, -4.0, 4.1],
+    ["Aryabhatta_N", -345.0, -169.9, 18.7, 25.0, -3.4, 6.7],
+    ["Aryabhatta_S", -319.4, -207.7, 19.6, 26.5, -3.4, 6.7],
+    ["Aryabhatta_Mess", -342.0, -197.1, 14, 11.0, -3.4, 3.7],
+    ["Aryabhatta_Link", -326.0, -184.6, 13.0, 9.0, -3.4, 3.6],
+    ["Aryabhatta_Board", -333.0, -216.5, 5.0, 0.16, -60, 2.9],
+    ["Gargi", 141.59, 290.48, 51, 11.0, 67.0, 7.6],
+    ["Gargi", 133.3, 296.17, 11, 8.7, 67.0, 7.6],
+    ["Gargi", 153.65, 283.19, 12.0, 16.9, 67.0, 7.6],
+    ["Gargi", 129.31, 278.31, 9, 2.1, 67.0, 7.6],
+    ["Gargi", 141.31, 306.35, 8, 1.9, 67.0, 7.6],
+    ["Gargi", 154.07, 303.65, 9, 1.7, 67.0, 7.6],
+    ["Gargi", 162.8, 279.3, 5.4, 3.0, 67.0, 0.25],
+    ["Gargi", 162.93, 276.64, 0.32, 0.3, 67.0, 3],
+    ["Gargi", 164.8, 281.06, 0.32, 0.3, 67.0, 3],
+    ["Gargi_Gate", 165.92, 254.53, 16.85, 0.3, 25.0, 2],
+    ["Gargi_Gate", 185.08, 263.47, 16.85, 0.3, 25.0, 2],
+    ["Gargi_Gate", 173.14, 257.9, 1.0, 1.0, 25.0, 2.9],
+    ["Gargi_Gate", 177.86, 260.1, 1.0, 1.0, 25.0, 2.9],
+    ["Gargi_Gate", 172.99, 259.4, 0.12, 1.95, 25.0, 2],
+    ["Gargi_Gate", 176.8, 261.18, 0.12, 1.95, 25.0, 2],
+    ["Colony", 187.84, 372.46, 13.0, 11.0, -21.4, 4.1],
+    ["Colony", 185.91, 365.48, 0.2, 0.2, -21.4, 2.7],
+    ["Colony", 188.98, 364.28, 0.2, 0.2, -21.4, 2.7],
+    ["Colony", 206.35, 364.44, 13.0, 11.0, -21.4, 4.1],
+    ["Colony", 204.42, 357.46, 0.2, 0.2, -21.4, 2.7],
+    ["Colony", 207.49, 356.26, 0.2, 0.2, -21.4, 2.7],
+    ["Colony", 224.71, 315.23, 13.0, 11.0, -21.4, 4.1],
+    ["Colony", 222.78, 308.25, 0.2, 0.2, -21.4, 2.7],
+    ["Colony", 225.85, 307.05, 0.2, 0.2, -21.4, 2.7],
+    ["Colony", 232.24, 351.06, 13.0, 11.0, -21.4, 4.1],
+    ["Colony", 230.31, 344.08, 0.2, 0.2, -21.4, 2.7],
+    ["Colony", 233.38, 342.88, 0.2, 0.2, -21.4, 2.7],
+    ["Colony", 200.09, 320.2, 13.0, 11.0, -21.4, 4.1],
+    ["Colony", 198.16, 313.22, 0.2, 0.2, -21.4, 2.7],
+    ["Colony", 201.23, 312.02, 0.2, 0.2, -21.4, 2.7],
+    ["Colony", 266.61, 352.51, 13.0, 11.0, -21.4, 4.1],
+    ["Colony", 264.68, 345.53, 0.2, 0.2, -21.4, 2.7],
+    ["Colony", 267.75, 344.33, 0.2, 0.2, -21.4, 2.7],
+    ["Colony", 300.76, 327.34, 13.0, 11.0, -21.4, 4.1],
+    ["Colony", 298.83, 320.36, 0.2, 0.2, -21.4, 2.7],
+    ["Colony", 301.9, 319.16, 0.2, 0.2, -21.4, 2.7],
+    ["Lamp", -37.9, 179.7, 0.2, 0.2, 0, 6],
+    ["Lamp", -15.0, 210.0, 0.2, 0.2, 0, 6],
+    ["Lamp", 8.1, 240.2, 0.2, 0.2, 0, 6],
+    ["Lamp", 31.2, 270.3, 0.2, 0.2, 0, 6],
+    ["Lamp", 54.8, 300.7, 0.2, 0.2, 0, 6],
+    ["Lamp", 83.6, 326.3, 0.2, 0.2, 0, 6],
+    ["Lamp", 113.6, 349.7, 0.2, 0.2, 0, 6],
+    ["Lamp", 143.6, 373.1, 0.2, 0.2, 0, 6],
+    ["Lamp", 199.3, 121.2, 0.2, 0.2, 0, 6],
+    ["Lamp", 222.9, 151.0, 0.2, 0.2, 0, 6],
+    ["Lamp", 246.3, 180.9, 0.2, 0.2, 0, 6],
+    ["Lamp", 269.9, 210.7, 0.2, 0.2, 0, 6],
+    ["Lamp", 293.5, 240.4, 0.2, 0.2, 0, 6],
+    ["Lamp", 317.3, 270.2, 0.2, 0.2, 0, 6],
+    ["Lamp", 176.1, 362.2, 0.2, 0.2, 0, 6],
+    ["Lamp", 206.9, 341.2, 0.2, 0.2, 0, 6],
+    ["Lamp", 241.0, 324.7, 0.2, 0.2, 0, 6],
+    ["Lamp", 275.2, 308.1, 0.2, 0.2, 0, 6],
+    ["Lamp", 308.0, 287.3, 0.2, 0.2, 0, 6],
+    ["Lamp", 200.4, 148.2, 0.2, 0.2, 0, 6],
+    ["Lamp", 193.8, 183.4, 0.2, 0.2, 0, 6],
+    ["Lamp", 185.1, 218.1, 0.2, 0.2, 0, 6],
+    ["Lamp", 174.5, 252.3, 0.2, 0.2, 0, 6],
     ['PNB', -122.0, -27.5, 19.2, 9.7, -14.4, 3.85],          // PNB + shop units, one single-storey building
     ['Shops', -118.0, -52.0, 13.0, 7.0, 80, 4.0],            // red-tile stall with blue canopy
     ['Selfie wall', -86.83, -31.26, 0.4, 5.8, 160.6, 2.3],   // I love KNIT wall
@@ -448,7 +564,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     ['Selfie step 3', -89.0, -30.5, 3.4, 3.4, 160.6, 0.66]
   ];
   NEIGH.forEach(([, cx, cy, w, d, a, h]) => OBW(cx, cy, w, d, a, 0, h));
-  const SITE = {"field":[[-191.1,117.8],[-189.4,124.3],[-181.3,128.5],[-162.1,131.2],[-147.2,129.8],[-135.1,125.7],[-122.2,122.3],[-109.7,119.2],[-97.9,116.5],[-90.2,110.2],[-85.8,100.5],[-82.9,87.0],[-82.9,74.3],[-86.2,64.3],[-91.6,55.4],[-98.5,48.2],[-104.8,44.1],[-114.7,43.4],[-130.0,46.3],[-144.3,48.9],[-158.6,51.5],[-175.4,54.1],[-192.3,55.6],[-208.8,55.1],[-212.7,61.3],[-208.3,72.9],[-205.1,88.0],[-200.3,102.5],[-193.1,114.6]],"goals":[[-96.71,89.23],[-168.13,110.79]],"goalAng":-106.8,"net":[-190.28,103.39,163.2],"benches":[[-189.1,124.7,59.3],[-183.7,134.3,40.0],[-175.4,138.2,8.9],[-165.6,135.3,-14.8],[-152.0,131.7,-14.8],[-138.5,128.2,-14.8],[-125.0,124.6,-14.8],[-111.4,121.0,-14.8],[-97.9,117.4,-14.8],[-84.4,113.8,-14.8],[-70.8,110.3,-14.8]],"court":[-180.9,-368.4,28,15,-3.4],"boxes":[[-240.0,80.0,-130.0,165.0],[-345.0,-85.0,-440.0,-130.0],[80.0,185.0,5.0,145.0],[-375.0,-240.0,-20.0,95.0],[-85.0,85.0,-300.0,-130.0]]};
+  const SITE = {"field":[[-191.1,117.8],[-189.4,124.3],[-181.3,128.5],[-162.1,131.2],[-147.2,129.8],[-135.1,125.7],[-122.2,122.3],[-109.7,119.2],[-97.9,116.5],[-90.2,110.2],[-85.8,100.5],[-82.9,87.0],[-82.9,74.3],[-86.2,64.3],[-91.6,55.4],[-98.5,48.2],[-104.8,44.1],[-114.7,43.4],[-130.0,46.3],[-144.3,48.9],[-158.6,51.5],[-175.4,54.1],[-192.3,55.6],[-208.8,55.1],[-212.7,61.3],[-208.3,72.9],[-205.1,88.0],[-200.3,102.5],[-193.1,114.6]],"goals":[[-96.71,89.23],[-168.13,110.79]],"goalAng":-106.8,"net":[-190.28,103.39,163.2],"benches":[[-189.1,124.7,59.3],[-183.7,134.3,40.0],[-175.4,138.2,8.9],[-165.6,135.3,-14.8],[-152.0,131.7,-14.8],[-138.5,128.2,-14.8],[-125.0,124.6,-14.8],[-111.4,121.0,-14.8],[-97.9,117.4,-14.8],[-84.4,113.8,-14.8],[-70.8,110.3,-14.8]],"court":[-180.9,-368.4,28,15,-3.4],"boxes":[[-240.0,80.0,-130.0,165.0],[-345.0,-85.0,-440.0,-130.0],[80.0,185.0,5.0,145.0],[-375.0,-240.0,-20.0,95.0],[-85.0,85.0,-300.0,-130.0],[-374,-300,-262,-130],[-62,80,165,395],[80,362,145,395],[185,362,84,145]]};
   {
     const ga = SITE.goalAng * Math.PI / 180;                      // goalposts, practice net and benches
     SITE.goals.forEach(([x, y]) => [-3.66, 3.66].forEach(q => OBW(x + Math.cos(ga) * q, y + Math.sin(ga) * q, 0.14, 0.14, 0, 0, 2.5)));
@@ -542,6 +658,11 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     ramanujan: { b: [-92, -326, 0],      look: [-108, -330.6, 3], name: 'Ramanujan Hostel' },
     vs:        { b: [-287, -388, 0],     look: [-276, -412, 4], name: 'VS Hostel' },
     khosla:    { b: [-289.0, -363.6, 0],  look: [-240, -337, 5],  name: 'Khosla Hostel gate' },
+    hall:      { b: [-22.4, 1.5, 0.3],   look: [24, 1.5, 1.9],   name: 'Inside the CSA hall' },
+    raman:     { b: [-122, -280.5, 0],   look: [-141, -286, 4],  name: 'Raman Hostel' },
+    kalam:     { b: [-90, -275, 0],      look: [-112, -291, 3.4], name: 'Kalam Hostel' },
+    aryabhatta: { b: [-359.5, -147, 0],  look: [-346, -172, 3.4], name: 'Aryabhatta Hostel' },
+    gargi:     { b: [181.5, 243, 0],     look: [163, 283, 3.6],  name: 'Gargi Hostel gate' },
     maitreyi:  { b: [-9.5, -176.5, 0],   look: [10, -190, 4],    name: 'Maitreyi Hostel' }
   };
   let crowd = null, game = null;                                            // people.js and mission.js, once they are loaded
@@ -557,6 +678,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     player.pitch = Math.atan2(ty - (player.feet + EYE), horiz) * 0.6;
     hereEl.textContent = s.name;
     if (onPlace) { onPlace(); wake(); }
+    if (started) hallStep();
   }
 
   // ---------- input ----------
@@ -578,7 +700,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     if (e.code === 'KeyX' && !e.repeat) toggleSound();
     if (e.code === 'KeyH' && driving) sound.horn(true);
     const hot = { Digit1: 'road', Digit2: 'gate', Digit3: 'colonnade', Digit4: 'gap', Digit5: 'bank', Digit6: 'roof', Digit7: 'cross', Digit8: 'park', Digit9: 'admin',
-                  Digit0: 'ground', KeyK: 'maingate', KeyG: 'guest', KeyB: 'bhabha', KeyR: 'ramanujan', KeyV: 'vs', KeyL: 'khosla', KeyY: 'maitreyi' }[e.code];
+                  Digit0: 'ground', KeyK: 'maingate', KeyG: 'guest', KeyB: 'bhabha', KeyR: 'ramanujan', KeyV: 'vs', KeyL: 'khosla', KeyY: 'maitreyi', KeyI: 'hall', KeyU: 'aryabhatta', KeyO: 'gargi', Minus: 'kalam', Equal: 'raman' }[e.code];
     if (hot) goPlace(hot);
   });
   addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'KeyH') sound.horn(false); });
@@ -641,7 +763,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     skyU.top.value.set(night ? 0x060b18 : 0x4f86c6); skyU.bottom.value.set(night ? 0x1b2236 : 0xdfe7ea);
     scene.fog.color.set(night ? 0x1b2236 : 0xdfe7ea);
     hemi.intensity = night ? 0.12 : 0.85; sun.intensity = night ? 0.25 : 2.3;
-    sun.color.set(night ? 0x9fb4e8 : 0xfff2de);
+    sun.color.set(night ? 0x9fb4e8 : 0xfff2de); lightCheap(night);
     torch.intensity = night ? 1.4 : 0; torch.visible = night; jungle.night(night); car.night(night); if (game) game.night(night);
     nightMats.forEach(([m, col, k]) => { m.emissive.set(night ? col : 0x000000); m.emissiveIntensity = night ? k : 1; });
   }
@@ -652,7 +774,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
 
   // ---------- minimap: north-up, centred on the player (Blender plan coords) ----------
   // road centrelines in metres, © OpenStreetMap contributors
-  const ROADS = {"khosla_0":{"w":3.6,"t":"road","pts":[[-289.3,-363.9],[-289.2,-363.8],[-289.0,-363.7],[-288.8,-363.6],[-288.4,-363.4],[-288.0,-363.1],[-287.4,-362.8],[-286.8,-362.5],[-286.1,-362.0],[-285.2,-361.6],[-284.3,-361.1],[-283.1,-360.5],[-281.9,-359.9],[-280.4,-359.2],[-278.9,-358.5],[-277.2,-357.7],[-275.4,-356.9],[-273.6,-356.0],[-271.7,-355.2],[-269.9,-354.3],[-268.0,-353.4],[-266.2,-352.4],[-264.3,-351.5],[-262.4,-350.5],[-260.6,-349.5],[-258.8,-348.5],[-257.0,-347.6],[-255.3,-346.8],[-253.7,-345.9],[-252.1,-345.2],[-250.6,-344.4],[-249.2,-343.7],[-247.8,-343.1],[-246.6,-342.5],[-245.4,-341.9],[-244.4,-341.4],[-243.5,-340.9],[-242.8,-340.4],[-242.2,-340.0],[-241.6,-339.7],[-241.3,-339.3],[-240.9,-339.1],[-240.6,-338.8],[-240.4,-338.6],[-240.2,-338.4],[-240.0,-338.3],[-239.9,-338.2]]},"maitreyi_0":{"w":3.4,"t":"dirt","pts":[[-112.6,-219.5],[-112.4,-219.5],[-112.0,-219.5],[-111.4,-219.6],[-110.6,-219.7],[-109.6,-219.7],[-108.4,-219.8],[-106.9,-219.9],[-105.3,-220.1],[-103.6,-220.2],[-101.8,-220.3],[-100.0,-220.5],[-98.1,-220.6],[-96.1,-220.8],[-94.0,-221.0],[-91.9,-221.2],[-89.7,-221.3],[-87.5,-221.5],[-85.2,-221.6],[-82.9,-221.8],[-80.5,-221.9],[-78.1,-221.9],[-75.7,-222.0],[-73.2,-222.0],[-70.8,-222.0],[-68.3,-221.9],[-65.9,-221.6],[-63.6,-221.2],[-61.4,-220.8],[-59.2,-220.1],[-57.1,-219.4],[-55.0,-218.5],[-53.0,-217.5],[-51.0,-216.4],[-49.0,-215.2],[-47.0,-213.9],[-45.0,-212.6],[-43.0,-211.1],[-41.0,-209.5],[-39.0,-207.9],[-37.0,-206.1],[-35.0,-204.4],[-33.0,-202.7],[-31.0,-201.1],[-29.0,-199.4],[-27.0,-197.8],[-25.0,-196.3],[-23.0,-194.8],[-21.0,-193.2],[-19.1,-191.9],[-17.2,-190.6],[-15.4,-189.4],[-13.6,-188.3],[-11.9,-187.4],[-10.3,-186.5],[-8.8,-185.8],[-7.2,-185.2],[-5.8,-184.7],[-4.4,-184.3],[-3.1,-184.0],[-1.8,-183.9],[-0.6,-183.8],[0.5,-183.9],[1.6,-184.1],[2.7,-184.4],[3.7,-184.7],[4.5,-185.0],[5.3,-185.2],[6.1,-185.4],[6.7,-185.6],[7.3,-185.7],[7.8,-185.8],[8.2,-185.9],[8.6,-186.0],[8.9,-186.0],[9.2,-186.1],[9.4,-186.1],[9.6,-186.1],[9.7,-186.2]]},"maitreyi_1":{"w":3.0,"t":"dirt","pts":[[-90.3,-288],[-90.1,-287.9],[-89.6,-287.8],[-89.0,-287.6],[-88.1,-287.4],[-86.9,-287.1],[-85.6,-286.7],[-84.0,-286.2],[-82.3,-285.8],[-80.4,-285.2],[-78.6,-284.7],[-76.7,-284.2],[-74.8,-283.6],[-72.9,-283.0],[-71.0,-282.4],[-69.0,-281.8],[-67.0,-281.2],[-65.2,-280.4],[-63.5,-279.4],[-61.9,-278.2],[-60.6,-276.8],[-59.3,-275.2],[-58.3,-273.5],[-57.4,-271.6],[-56.6,-269.4],[-55.9,-267.2],[-55.3,-265.0],[-54.8,-262.6],[-54.3,-260.2],[-53.9,-257.6],[-53.6,-255.0],[-53.3,-252.4],[-53.2,-249.6],[-52.9,-246.8],[-52.5,-243.9],[-52.1,-241.0],[-51.6,-238.0],[-51.0,-234.9],[-50.4,-231.8],[-49.7,-228.6],[-48.8,-225.4],[-48.1,-222.5],[-47.5,-220.1],[-47.0,-218.1],[-46.6,-216.4],[-46.3,-215.2],[-46.1,-214.4],[-46,-214]]},"965546904_0":{"w":6.4,"t":"road","pts":[[-94.4,-422.9],[-94.5,-387.5],[-92.3,-317.1],[-92.3,-310.2],[-92.7,-305.2],[-93.4,-301.2],[-94.5,-296.6],[-111.1,-235.8],[-128.8,-173.5],[-129.8,-169.1],[-130.3,-165.2],[-130.4,-161.3],[-130.1,-156.4],[-125.6,-119.0],[-124.6,-112.6],[-123.7,-107.8],[-90.8,20.4],[-63.3,120.5],[-58.7,135.3],[-56.4,141.6],[-53.5,148.0],[-50.8,153.0],[-43.7,165.0]]},"965837363_0":{"w":6.2,"t":"road","pts":[[-361.3,42.0],[-101.5,-21.1]]},"965837364_0":{"w":4.6,"t":"road","pts":[[-230.2,10.2],[-210.8,93.4],[-208.8,100.5],[-207.3,104.0],[-204.7,109.0],[-190.1,133.5],[-186.5,138.6],[-184.9,140.4],[-183.2,141.6],[-180.7,142.7],[-178.4,143.2],[-175.2,143.1],[-171.1,142.3],[-65.0,114.3]]},"965845499_0":{"w":4.4,"t":"road","pts":[[-247.7,-146.2],[-128.6,-143.9]]},"south_0":{"w":7.0,"t":"road","pts":[[-85.0,-420.5],[-108.2,-426.5],[-119.8,-429.8],[-130.6,-433.9],[-144.0,-440.0]]},"river_0":{"w":7.0,"t":"road","pts":[[185.0,96.8],[177.9,88.2],[170.7,78.6],[168.8,75.5],[165.3,67.7],[162.6,59.7],[160.4,51.4],[149.9,5.0]]},"kadipur_0":{"w":10.0,"t":"road","pts":[[-375.0,8.3],[-372.6,16.2],[-369.9,23.1],[-356.3,53.0],[-350.7,64.7],[-335.2,95.0]]},"965838557_0":{"w":5.0,"t":"dirt","pts":[[-94.6,-403.6],[-126.4,-403.5],[-136.0,-403.2],[-278.6,-391.8],[-281.7,-391.4],[-285.0,-390.5],[-287.5,-389.3],[-289.3,-387.8],[-290.3,-386.5],[-291.2,-384.9],[-291.5,-383.6],[-291.7,-381.0],[-291.7,-327.6],[-291.9,-323.4],[-292.2,-319.5],[-292.9,-316.0],[-294.7,-308.8],[-303.4,-279.7],[-304.7,-274.1],[-305.3,-269.7],[-305.6,-262.0],[-305.2,-218.8],[-305.3,-210.1],[-305.5,-206.5],[-306.1,-202.6],[-308.5,-190.4],[-310.1,-184.6],[-310.8,-182.8],[-311.9,-180.9],[-319.5,-170.2],[-322.7,-166.2],[-325.9,-162.5],[-327.9,-160.6],[-329.3,-159.6],[-345.0,-151.4]]},"admin_0":{"w":6.2,"t":"road","pts":[[-125.5,-118.5],[-120.5,-116.3],[-117.1,-115.3],[-113.1,-114.7],[-108.5,-114.6],[-96.3,-115.1],[-80.8,-116.1],[-46.8,-119.2],[-41.0,-119.4],[-35.2,-119.2],[-27.2,-118.5],[-18.7,-117.2],[-9.1,-115.2],[4.3,-111.9],[15.0,-110.0]]},"965542999_0":{"w":6.6,"t":"paver","pts":[[-100.9,-19.0],[-76.2,-19.6],[-40.4,-20.0],[-6.6,-20.0],[3.0,-19.8],[13.9,-19.3],[21.8,-18.4],[28.9,-17.1],[35.6,-15.1],[41.3,-12.9],[45.9,-10.6],[50.2,-7.8],[55.5,-3.7],[60.7,1.0],[64.7,5.1],[70.0,11.4],[75.1,17.8],[79.4,23.8],[82.6,29.0],[114.6,90.5],[116.2,93.0],[118.4,94.9],[120.9,96.0],[123.8,96.4],[130.1,96.4],[132.5,96.1],[134.1,95.7],[136.0,94.6],[137.6,93.4],[144.2,86.3],[147.1,83.6],[153.4,79.9],[167.4,72.3]]},"park_path_0":{"w":3.2,"t":"dirt","pts":[[-88.0,-35.5],[-80.0,-47.4],[-72.3,-57.2],[-67.0,-63.1],[-61.6,-68.8],[-56.9,-73.5],[-51.0,-79.0]]}};
+  const ROADS = {"khosla_0":{"w":3.6,"t":"road","pts":[[-289.3,-363.9],[-289.2,-363.8],[-289.0,-363.7],[-288.8,-363.6],[-288.4,-363.4],[-288.0,-363.1],[-287.4,-362.8],[-286.8,-362.5],[-286.1,-362.0],[-285.2,-361.6],[-284.3,-361.1],[-283.1,-360.5],[-281.9,-359.9],[-280.4,-359.2],[-278.9,-358.5],[-277.2,-357.7],[-275.4,-356.9],[-273.6,-356.0],[-271.7,-355.2],[-269.9,-354.3],[-268.0,-353.4],[-266.2,-352.4],[-264.3,-351.5],[-262.4,-350.5],[-260.6,-349.5],[-258.8,-348.5],[-257.0,-347.6],[-255.3,-346.8],[-253.7,-345.9],[-252.1,-345.2],[-250.6,-344.4],[-249.2,-343.7],[-247.8,-343.1],[-246.6,-342.5],[-245.4,-341.9],[-244.4,-341.4],[-243.5,-340.9],[-242.8,-340.4],[-242.2,-340.0],[-241.6,-339.7],[-241.3,-339.3],[-240.9,-339.1],[-240.6,-338.8],[-240.4,-338.6],[-240.2,-338.4],[-240.0,-338.3],[-239.9,-338.2]]},"maitreyi_0":{"w":3.4,"t":"dirt","pts":[[-112.6,-219.5],[-112.4,-219.5],[-112.0,-219.5],[-111.4,-219.6],[-110.6,-219.7],[-109.6,-219.7],[-108.4,-219.8],[-106.9,-219.9],[-105.3,-220.1],[-103.6,-220.2],[-101.8,-220.3],[-100.0,-220.5],[-98.1,-220.6],[-96.1,-220.8],[-94.0,-221.0],[-91.9,-221.2],[-89.7,-221.3],[-87.5,-221.5],[-85.2,-221.6],[-82.9,-221.8],[-80.5,-221.9],[-78.1,-221.9],[-75.7,-222.0],[-73.2,-222.0],[-70.8,-222.0],[-68.3,-221.9],[-65.9,-221.6],[-63.6,-221.2],[-61.4,-220.8],[-59.2,-220.1],[-57.1,-219.4],[-55.0,-218.5],[-53.0,-217.5],[-51.0,-216.4],[-49.0,-215.2],[-47.0,-213.9],[-45.0,-212.6],[-43.0,-211.1],[-41.0,-209.5],[-39.0,-207.9],[-37.0,-206.1],[-35.0,-204.4],[-33.0,-202.7],[-31.0,-201.1],[-29.0,-199.4],[-27.0,-197.8],[-25.0,-196.3],[-23.0,-194.8],[-21.0,-193.2],[-19.1,-191.9],[-17.2,-190.6],[-15.4,-189.4],[-13.6,-188.3],[-11.9,-187.4],[-10.3,-186.5],[-8.8,-185.8],[-7.2,-185.2],[-5.8,-184.7],[-4.4,-184.3],[-3.1,-184.0],[-1.8,-183.9],[-0.6,-183.8],[0.5,-183.9],[1.6,-184.1],[2.7,-184.4],[3.7,-184.7],[4.5,-185.0],[5.3,-185.2],[6.1,-185.4],[6.7,-185.6],[7.3,-185.7],[7.8,-185.8],[8.2,-185.9],[8.6,-186.0],[8.9,-186.0],[9.2,-186.1],[9.4,-186.1],[9.6,-186.1],[9.7,-186.2]]},"maitreyi_1":{"w":3.0,"t":"dirt","pts":[[-90.3,-288],[-90.1,-287.9],[-89.6,-287.8],[-89.0,-287.6],[-88.1,-287.4],[-86.9,-287.1],[-85.6,-286.7],[-84.0,-286.2],[-82.3,-285.8],[-80.4,-285.2],[-78.6,-284.7],[-76.7,-284.2],[-74.8,-283.6],[-72.9,-283.0],[-71.0,-282.4],[-69.0,-281.8],[-67.0,-281.2],[-65.2,-280.4],[-63.5,-279.4],[-61.9,-278.2],[-60.6,-276.8],[-59.3,-275.2],[-58.3,-273.5],[-57.4,-271.6],[-56.6,-269.4],[-55.9,-267.2],[-55.3,-265.0],[-54.8,-262.6],[-54.3,-260.2],[-53.9,-257.6],[-53.6,-255.0],[-53.3,-252.4],[-53.2,-249.6],[-52.9,-246.8],[-52.5,-243.9],[-52.1,-241.0],[-51.6,-238.0],[-51.0,-234.9],[-50.4,-231.8],[-49.7,-228.6],[-48.8,-225.4],[-48.1,-222.5],[-47.5,-220.1],[-47.0,-218.1],[-46.6,-216.4],[-46.3,-215.2],[-46.1,-214.4],[-46,-214]]},"965546904_0":{"w":6.4,"t":"road","pts":[[-94.4,-422.9],[-94.5,-387.5],[-92.3,-317.1],[-92.3,-310.2],[-92.7,-305.2],[-93.4,-301.2],[-94.5,-296.6],[-111.1,-235.8],[-128.8,-173.5],[-129.8,-169.1],[-130.3,-165.2],[-130.4,-161.3],[-130.1,-156.4],[-125.6,-119.0],[-124.6,-112.6],[-123.7,-107.8],[-90.8,20.4],[-63.3,120.5],[-58.7,135.3],[-56.4,141.6],[-53.5,148.0],[-50.8,153.0],[-43.7,165.0]]},"965837363_0":{"w":6.2,"t":"road","pts":[[-361.3,42.0],[-101.5,-21.1]]},"965837364_0":{"w":4.6,"t":"road","pts":[[-230.2,10.2],[-210.8,93.4],[-208.8,100.5],[-207.3,104.0],[-204.7,109.0],[-190.1,133.5],[-186.5,138.6],[-184.9,140.4],[-183.2,141.6],[-180.7,142.7],[-178.4,143.2],[-175.2,143.1],[-171.1,142.3],[-65.0,114.3]]},"965845499_0":{"w":4.4,"t":"road","pts":[[-247.7,-146.2],[-128.6,-143.9]]},"south_0":{"w":7.0,"t":"road","pts":[[-85.0,-420.5],[-108.2,-426.5],[-119.8,-429.8],[-130.6,-433.9],[-144.0,-440.0]]},"river_0":{"w":7.0,"t":"road","pts":[[185.0,96.8],[177.9,88.2],[170.7,78.6],[168.8,75.5],[165.3,67.7],[162.6,59.7],[160.4,51.4],[149.9,5.0]]},"kadipur_0":{"w":10.0,"t":"road","pts":[[-375.0,8.3],[-372.6,16.2],[-369.9,23.1],[-356.3,53.0],[-350.7,64.7],[-335.2,95.0]]},"965838557_0":{"w":5.0,"t":"dirt","pts":[[-94.6,-403.6],[-126.4,-403.5],[-136.0,-403.2],[-278.6,-391.8],[-281.7,-391.4],[-285.0,-390.5],[-287.5,-389.3],[-289.3,-387.8],[-290.3,-386.5],[-291.2,-384.9],[-291.5,-383.6],[-291.7,-381.0],[-291.7,-327.6],[-291.9,-323.4],[-292.2,-319.5],[-292.9,-316.0],[-294.7,-308.8],[-303.4,-279.7],[-304.7,-274.1],[-305.3,-269.7],[-305.6,-262.0],[-305.2,-218.8],[-305.3,-210.1],[-305.5,-206.5],[-306.1,-202.6],[-308.5,-190.4],[-310.1,-184.6],[-310.8,-182.8],[-311.9,-180.9],[-319.5,-170.2],[-322.7,-166.2],[-325.9,-162.5],[-327.9,-160.6],[-329.3,-159.6],[-345.0,-151.4]]},"admin_0":{"w":6.2,"t":"road","pts":[[-125.5,-118.5],[-120.5,-116.3],[-117.1,-115.3],[-113.1,-114.7],[-108.5,-114.6],[-96.3,-115.1],[-80.8,-116.1],[-46.8,-119.2],[-41.0,-119.4],[-35.2,-119.2],[-27.2,-118.5],[-18.7,-117.2],[-9.1,-115.2],[4.3,-111.9],[15.0,-110.0]]},"965542999_0":{"w":6.6,"t":"paver","pts":[[-100.9,-19.0],[-76.2,-19.6],[-40.4,-20.0],[-6.6,-20.0],[3.0,-19.8],[13.9,-19.3],[21.8,-18.4],[28.9,-17.1],[35.6,-15.1],[41.3,-12.9],[45.9,-10.6],[50.2,-7.8],[55.5,-3.7],[60.7,1.0],[64.7,5.1],[70.0,11.4],[75.1,17.8],[79.4,23.8],[82.6,29.0],[114.6,90.5],[116.2,93.0],[118.4,94.9],[120.9,96.0],[123.8,96.4],[130.1,96.4],[132.5,96.1],[134.1,95.7],[136.0,94.6],[137.6,93.4],[144.2,86.3],[147.1,83.6],[153.4,79.9],[167.4,72.3]]},"park_path_0":{"w":3.2,"t":"dirt","pts":[[-88.0,-35.5],[-80.0,-47.4],[-72.3,-57.2],[-67.0,-63.1],[-61.6,-68.8],[-56.9,-73.5],[-51.0,-79.0]]},"river_1":{"w":7.0,"t":"road","pts":[[177.4,87.5],[184.6,96.3],[201.1,116.1],[209.3,126.2],[264.4,196.5],[317.9,263.6],[321.6,268.2],[325.1,272.2],[327.7,275.2],[333.0,281.0]]},"gargi_0":{"w":4.0,"t":"dirt","pts":[[207.5,124.0],[204.9,138.8],[203.7,146.5],[202.4,155.3],[201.6,160.0],[200.4,166.7],[198.9,173.9],[197.7,179.5],[196.4,185.4],[192.9,199.8],[189.0,215.1],[187.2,221.7],[185.4,227.9],[183.7,233.8],[182.0,239.4],[180.3,244.7],[178.6,249.6],[177.0,254.1],[175.5,258.2],[174.0,261.8],[172.7,265.0],[171.8,267.0],[170.5,269.6],[169.2,271.8],[168.0,273.8],[167.3,274.9],[166.1,276.2],[162.6,279.6]]},"arya_0":{"w":3.0,"t":"dirt","pts":[[-357.5,-139.0],[-357.6,-141.0],[-357.7,-143.7],[-357.8,-146.9],[-357.9,-150.4],[-358.0,-154.2],[-358.1,-158.0],[-358.1,-161.6],[-358.0,-165.0],[-357.8,-168.2],[-357.6,-171.3],[-357.3,-174.5],[-356.9,-177.6],[-356.6,-180.7],[-356.2,-183.8],[-355.8,-186.9],[-355.5,-190.0],[-355.2,-193.1],[-355.1,-196.4],[-354.9,-199.7],[-354.7,-203.0],[-354.5,-206.1],[-354.2,-209.0],[-353.7,-211.7],[-353.0,-214.0],[-352.1,-215.9],[-351.1,-217.6],[-349.9,-219.0],[-348.6,-220.2],[-347.2,-221.2],[-345.8,-222.1],[-344.4,-222.8],[-343.0,-223.5],[-341.6,-224.0],[-340.2,-224.4],[-338.7,-224.5],[-337.2,-224.6],[-335.7,-224.5],[-334.1,-224.5],[-332.6,-224.5],[-331.0,-224.5],[-329.4,-224.6],[-327.8,-224.7],[-326.1,-224.8],[-324.5,-224.8],[-322.8,-224.9],[-321.2,-224.9],[-319.6,-224.9],[-318.0,-224.8],[-316.4,-224.7],[-314.8,-224.5],[-313.1,-224.2],[-311.4,-223.9],[-309.9,-223.6],[-308.5,-223.4],[-307.4,-223.2],[-306.5,-223]]},"kalam_0":{"w":3.4,"t":"paver","pts":[[-97.8,-285.2],[-98.6,-285.3],[-99.5,-285.5],[-100.7,-285.7],[-102.1,-285.9],[-103.7,-286.1],[-105.6,-286.1],[-107.8,-286.0],[-110.4,-285.9],[-113.2,-285.8],[-116.1,-285.5],[-118.9,-285.3],[-121.5,-285.0],[-124.0,-284.6],[-126.5,-284.2],[-128.9,-283.7],[-131.1,-283.3],[-132.9,-282.9],[-134.3,-282.6]]},"main_n":{"w":6.4,"t":"road","pts":[[-57.5,138.5],[-50.2,152.6],[-46.8,158.8],[-44.3,163.0],[-42.7,165.6],[-40.3,169.2],[-38.8,171.4],[-5.4,215.5],[30.9,262.7],[37.3,271.3],[47.4,285.0],[49.8,288.0],[52.1,290.8],[54.3,293.5],[57.6,297.4],[59.8,299.7],[62.0,302.0],[66.2,306.1],[68.3,308.1],[71.4,310.9],[73.4,312.6],[76.4,315.2],[78.4,316.8],[153.0,375.0]]},"colony":{"w":5.6,"t":"road","pts":[[112.0,343.0],[145.6,369.2],[146.6,369.9],[147.7,370.4],[148.7,370.9],[149.8,371.2],[150.9,371.4],[152.0,371.4],[153.2,371.4],[154.4,371.3],[155.6,371.0],[156.8,370.6],[158.1,370.1],[159.3,369.5],[160.6,368.8],[162.0,368.0],[163.3,367.0],[170.2,361.7],[178.7,355.3],[188.6,347.9],[192.8,345.0],[195.4,343.3],[198.0,341.6],[201.7,339.4],[204.1,338.1],[206.4,336.9],[250.0,315.9],[274.6,304.0],[276.8,302.9],[281.1,300.6],[283.2,299.4],[287.5,296.9],[289.6,295.5],[293.8,292.8],[297.9,290.0],[302.0,287.0],[306.0,283.8],[323.0,270.0]]}};
   const mc = mapEl.querySelector('canvas'), live = mc.getContext('2d'); let mg = live;
   const MPX = 2.4;   // canvas px per metre (about 190 m across)
   let camBX = 0, camBY = 0;
@@ -660,7 +782,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
   const mx = x => mW / 2 + (x - camBX) * MPX;
   const my = y => mH / 2 - (y - camBY) * MPX;
   function rect(x0, x1, y0, y1, fill) { mg.fillStyle = fill; mg.fillRect(mx(x0), my(y1), mx(x1) - mx(x0), my(y0) - my(y1)); }
-  const PLAN = { cx: -95, cy: -137.5, w: 640, h: 690 }; let plan = null;
+  const PLAN = { cx: -7, cy: -22, w: 770, h: 860 }; let plan = null;
   function drawPlan() {
     plan = document.createElement('canvas'); plan.width = PLAN.w * MPX; plan.height = PLAN.h * MPX;
     mg = plan.getContext('2d'); mW = plan.width; mH = plan.height; camBX = PLAN.cx; camBY = PLAN.cy;
@@ -695,7 +817,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     });
     { const [cx, cy, w, d, a] = SITE.court; mg.save(); mg.translate(mx(cx), my(cy)); mg.rotate(-a * Math.PI / 180); mg.fillStyle = '#2b4f9e'; mg.fillRect(-w / 2 * MPX, -d / 2 * MPX, w * MPX, d * MPX); mg.restore(); }
     mg.fillStyle = '#2a2624'; mg.fillText('Main building', mx(-44.7), my(34)); mg.fillText('Sports ground', mx(-150), my(88));
-    mg.fillText('Bhabha', mx(-252), my(-208)); mg.fillText('Ramanujan', mx(-124), my(-330)); mg.fillText('VS', mx(-303), my(-418)); mg.fillText('Khosla', mx(-236), my(-333)); mg.fillText('Maitreyi', mx(36), my(-234)); mg.fillText('Guest', mx(127), my(112)); mg.fillStyle = '#f6efe8'; mg.fillText('Main gate', mx(-334), my(54));
+    mg.fillText('Bhabha', mx(-252), my(-208)); mg.fillText('Ramanujan', mx(-124), my(-330)); mg.fillText('VS', mx(-303), my(-418)); mg.fillText('Khosla', mx(-236), my(-333)); mg.fillText('Maitreyi', mx(36), my(-234)); mg.fillText('Raman', mx(-148), my(-288)); mg.fillText('Kalam', mx(-120), my(-300)); mg.fillText('Aryabhatta', mx(-317), my(-208)); mg.fillText('Gargi', mx(141), my(288)); mg.fillText('Guest', mx(127), my(112)); mg.fillStyle = '#f6efe8'; mg.fillText('Main gate', mx(-334), my(54));
     // admin block (rotated ring around a courtyard)
     mg.save(); mg.translate(mx(ADMIN.cx), my(ADMIN.cy)); mg.rotate(-ADMIN.ang);
     mg.fillStyle = '#e3c39a'; mg.fillRect(-26.4 * MPX, -12.5 * MPX, 52.8 * MPX, 25 * MPX);
@@ -743,6 +865,8 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     out.computeBoundingSphere(); return out;
   }
   const plain = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const fine = [];                                                          // tiles of thin bars, grilles and lettering: hidden when too far to notice
+  function sortFine(x, z) { for (const [o, b] of fine) o.visible = Math.hypot(Math.max(b.min.x - x, 0, x - b.max.x), Math.max(b.min.z - z, 0, z - b.max.z)) < GFX.detail; }
 
   // ---------- load the campus (merged ahead of time by bake_model.py) ----------
   const barEl = document.querySelector('#bar i');
@@ -755,9 +879,9 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     const all = new Uint8Array(got); let o = 0; parts.forEach(q => { all.set(q, o); o += q.length; }); return all.buffer;
   }
   (async () => {
-    const buf = await fetchWithBar('campus.bin?v=3d2aaa42'), hl = new DataView(buf).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl))), at = 4 + hl;
+    const buf = await fetchWithBar('campus.bin?v=bb5e5a91'), hl = new DataView(buf).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl))), at = 4 + hl;
     const dirt = dirtTexture(), lam = o => new THREE.MeshLambertMaterial(o), glass = lam({ color: 0x0c1417 }), lamp = lam({ color: 0xf5e6c4 });
-    const mats = { plain, paver: lam({ map: paverTexture() }), dirt: lam({ map: dirt }), sand: lam({ map: sandTexture(), color: 0xd6c8b0 }), glass, lamp }, TILE = { paver: 2, dirt: 14, sand: 30 };
+    const mats = { plain, fine: plain, paver: lam({ map: paverTexture() }), dirt: lam({ map: dirt }), sand: lam({ map: sandTexture(), color: 0xd6c8b0 }), glass, lamp }, TILE = { paver: 2, dirt: 14, sand: 30 };
     nightMats.push([glass, 0xffd28a, 1.3], [lamp, 0xffe2a8, 2.5]);
     let count = 0;
     for (const m of head.m) {
@@ -766,14 +890,14 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
       g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(buf, at + m.q, m.n * 4), 4, true));
       g.setIndex(new THREE.BufferAttribute(m.b ? new Uint32Array(buf, at + m.x, m.i) : new Uint16Array(buf, at + m.x, m.i), 1));
       let mat = mats[m.k];
-      if (m.k === 'plain') { const c = new Uint8Array(buf, at + m.c, m.n), K = new Float32Array(m.n * 3); for (let i = 0, b = 0; i < m.n; i++, b += 3) { const v = head.pal[c[i]]; K[b] = v[0]; K[b + 1] = v[1]; K[b + 2] = v[2]; } g.setAttribute('color', new THREE.BufferAttribute(K, 3)); }
+      if (m.k === 'plain' || m.k === 'fine') { const c = new Uint8Array(buf, at + m.c, m.n), K = new Float32Array(m.n * 3); for (let i = 0, b = 0; i < m.n; i++, b += 3) { const v = head.pal[c[i]]; K[b] = v[0]; K[b + 1] = v[1]; K[b + 2] = v[2]; } g.setAttribute('color', new THREE.BufferAttribute(K, 3)); }
       else if (!mat) { const [, c, a] = m.k.split(':'); mat = mats[m.k] = lam({ color: new THREE.Color(...head.pal[+c]), transparent: true, opacity: +a, side: THREE.DoubleSide }); }
       const o = new THREE.Mesh(g, mat); if (TILE[m.k]) planarUV(o, TILE[m.k]);
-      if (m.k === 'dirt') o.renderOrder = -3; o.castShadow = !!m.s; o.receiveShadow = true; o.matrixAutoUpdate = false; scene.add(o);
+      if (m.k === 'dirt') o.renderOrder = 1; if (m.k === 'fine') { g.computeBoundingBox(); fine.push([o, g.boundingBox]); } o.castShadow = !!m.s; o.receiveShadow = true; o.matrixAutoUpdate = false; scene.add(o); if (/^(plain|fine|paver|dirt|sand)$/.test(m.k)) dual(o);
       if (++count % 8 === 0) await breathe();
     }
     const horizon = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), mats.dirt);
-    horizon.renderOrder = -4; horizon.rotation.x = -Math.PI / 2; horizon.position.set(-80, -0.12, 140); planarUV(horizon, 14.0); scene.add(horizon);
+    horizon.renderOrder = 3; horizon.rotation.x = -Math.PI / 2; horizon.position.set(-80, -0.12, 140); planarUV(horizon, 14.0); scene.add(dual(horizon));
     renderer.shadowMap.needsUpdate = true; barEl.style.width = '100%'; wake();
     goBtn.disabled = goMission.disabled = false; goBtn.textContent = coarse ? 'Tap to start walking' : 'Click to start walking'; hereEl.textContent = 'Ready';
   })().catch(err => { goBtn.textContent = 'The model failed to load. Reload the page to try again.'; console.error(err); });
@@ -841,7 +965,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     joints.forEach(j => {
       const parts = j.children.filter(o => o.isMesh); if (!parts.length) return;
       parts.forEach(o => { o.updateMatrix(); j.remove(o); });
-      const one = new THREE.Mesh(bake(parts.map(o => ({ g: o.geometry, m: o.matrix, c: o.material.color }))), plain); one.receiveShadow = true; j.add(one);
+      const one = new THREE.Mesh(bake(parts.map(o => ({ g: o.geometry, m: o.matrix, c: o.material.color }))), plain); one.receiveShadow = true; j.add(dual(one));
     });
     const bc = document.createElement('canvas'); bc.width = bc.height = 64; const bg = bc.getContext('2d'), gr = bg.createRadialGradient(32, 32, 4, 32, 32, 31);
     gr.addColorStop(0, 'rgba(0,0,0,0.5)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); bg.fillStyle = gr; bg.fillRect(0, 0, 64, 64);
@@ -895,9 +1019,14 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     [0.4, [[-343,-168],[-314,-192],[-312,-262],[-298,-322],[-298,-384],[-343,-404]]],
     [0.9, [[-84,-131],[84,-131],[84,-172],[10,-166],[-12,-176],[-34,-192],[-60,-212],[-84,-214]]],                                      // between the Admin Block and Maitreyi
     [0.4, [[-84,-230],[-58,-230],[-42,-216],[-10,-236],[58,-254],[70,-190],[84,-186],[84,-299],[-84,-299]]],
+    [0.8, [[-60,168],[-14,168],[-12,216],[30,274],[62,312],[104,346],[146,378],[140,393],[-60,393]]],                                 // the way to Gargi: left of the road
+    [0.6, [[2,168],[78,168],[120,150],[176,148],[190,160],[188,200],[176,238],[150,250],[120,262],[112,300],[118,330],[108,330],[76,304],[40,262],[2,212]]],
+    [0.5, [[206,140],[214,142],[262,204],[314,266],[290,286],[250,306],[215,305],[192,290],[190,245],[200,200],[205,165]]],
+    [0.6, [[165,378],[210,380],[360,330],[360,392],[165,392]]],
+    [0.9, [[222,126],[272,194],[330,262],[360,280],[360,90],[225,90]]],                                                                // river side
     [0.4, [[-338,-436],[-150,-436],[-112,-414],[-250,-404],[-262,-430]]]
   ];
-  const CLEAR = [[-100,-78,-26,11],[-264,-206,-350,-334],[-292,-262,-366,-348],[-12,8,-196,-176],[-140,-100,-64,-10],[-100,-72,-44,-8],[-54,18,-122,-64],[-111,-86,-352,-296],[-312,-262,-246,-218],[-322,-244,-408,-384],[112,150,86,132],[-90,78,-34,14],[-82,24,26,118],[-352,-322,20,50],[-24,30,-34,-22]];
+  const CLEAR = [[158,186,254,292],[-100,-78,-26,11],[-264,-206,-350,-334],[-292,-262,-366,-348],[-12,8,-196,-176],[-140,-100,-64,-10],[-100,-72,-44,-8],[-54,18,-122,-64],[-111,-86,-352,-296],[-312,-262,-246,-218],[-322,-244,-408,-384],[112,150,86,132],[-90,78,-34,14],[-82,24,26,118],[-352,-322,20,50],[-24,30,-34,-22]];
   const jungle = (() => {
     let seed = 20261227; const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
     const lin = h => new THREE.Color(h).convertSRGBToLinear(), mix = (a, b, t) => a + (b - a) * t;
@@ -991,7 +1120,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     const put = (sp, x, y, s, band) => { const t = { x, y, s, r: rnd() * 6.28, h: s * (0.9 + rnd() * 0.22) }; all[sp].push(t); if (sp < 4) { const k = cell(x, y); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(t); } if (band) bands.push(t); };
     const near = (x, y, m) => { const cx = Math.floor(x / 8), cy = Math.floor(y / 8); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const t of grid.get((cx + i) + ',' + (cy + j)) || []) if (Math.hypot(t.x - x, t.y - y) < m) return true; return false; };
     // roadside trees with the red-and-white painted trunks seen all over the campus
-    [['965546904_0', 1], ['965546904_0', -1], ['965837363_0', 1], ['965837363_0', -1], ['965837363_1', 1], ['965837363_1', -1], ['965837364_0', -1], ['965837364_0', 1], ['965546904_1', 1], ['965546904_1', -1]].forEach(([k, side]) => {
+    [['965546904_0', 1], ['965546904_0', -1], ['965837363_0', 1], ['965837363_0', -1], ['965837363_1', 1], ['965837363_1', -1], ['965837364_0', -1], ['965837364_0', 1], ['965546904_1', 1], ['965546904_1', -1], ['main_n', 1], ['main_n', -1], ['colony', 1], ['colony', -1], ['river_1', 1], ['river_1', -1]].forEach(([k, side]) => {
       const R = ROADS[k]; if (!R) return; let carry = 5;
       R.pts.forEach((p, i, a) => { if (!i) return; const q = a[i - 1], L = Math.hypot(p[0] - q[0], p[1] - q[1]), dx = (p[0] - q[0]) / L, dy = (p[1] - q[1]) / L; let u = carry;
         for (; u < L; u += 10 + rnd() * 5) { const o = R.w / 2 + 2.7 + rnd() * 0.8, x = q[0] + dx * u - dy * o * side, y = q[1] + dy * u + dx * o * side; if (!kept(x, y) && !built(x, y, 3.2) && roadGap(x, y) > 2 && !near(x, y, 6)) put([0, 0, 1, 2, 3][rnd() * 5 | 0], x, y, 0.72 + rnd() * 0.35, true); }
@@ -1004,25 +1133,25 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     });
 
     // darker leaf-litter floor under the trees
-    const floor = new THREE.MeshLambertMaterial({ map: dirtTexture(), color: new THREE.Color(0.5, 0.47, 0.32), depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
-    FOREST.forEach(([den, P]) => { if (den < 0.6) return; const g = new THREE.ShapeGeometry(new THREE.Shape(P.map(p => new THREE.Vector2(p[0], p[1])))); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, floor); m.position.y = 0.02; planarUV(m, 9); m.receiveShadow = true; m.renderOrder = -2; scene.add(m); });
+    const floor = new THREE.MeshLambertMaterial({ map: dirtTexture(), color: new THREE.Color(0.5, 0.47, 0.32), depthWrite: false });
+    FOREST.forEach(([den, P]) => { if (den < 0.6) return; const g = new THREE.ShapeGeometry(new THREE.Shape(P.map(p => new THREE.Vector2(p[0], p[1])))); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, floor); m.position.y = 0.02; planarUV(m, 9); m.receiveShadow = true; m.renderOrder = 2; scene.add(dual(m)); });
 
-    const NEAR = [44, 44, 48, 44, 34, 30], FAR = [900, 900, 900, 900, 150, 110];
+    const NEAR = [44, 44, 48, 44, 34, 30], FAR = [0, 0, 0, 0, 150, 110];
     const mk = (g, m, n, cast) => { const o = new THREE.InstancedMesh(g, m, Math.max(1, n)); o.frustumCulled = false; o.castShadow = cast; o.receiveShadow = false; o.count = 0; scene.add(o); return o; };
-    const nearM = SP.map((g, i) => mk(g, leafMat, Math.min(all[i].length, 420), i < 4)), farM = cards.map((c, i) => mk(c.g, c.m, all[i].length, false));
+    const nearM = SP.map((g, i) => mk(g, leafMat, Math.min(all[i].length, 420), i < 4)), farM = cards.map((c, i) => mk(c.g, c.m, all[i].length, false)); nearM.forEach(dual);
     const bandG = (() => { const parts = [[0xf2efe8, 0.95], [0x9c2a22, 1.25], [0xf2efe8, 1.55]].map(([c, y]) => { const g = new THREE.CylinderGeometry(0.27, 0.29, 0.3, 9, 1, true); g.translate(0, y - 0.3, 0); return { g, m: new THREE.Matrix4(), c: lin(c) }; }); return bake(parts); })();
-    const bandM = mk(bandG, plain, bands.length, false); { const M4 = new THREE.Matrix4(); bands.forEach((t, i) => { M4.makeScale(t.s * 1.12, 1, t.s * 1.12).setPosition(t.x, 0, -t.y); bandM.setMatrixAt(i, M4); }); bandM.count = bands.length; }
+    const bandM = dual(mk(bandG, plain, bands.length, false)); { const M4 = new THREE.Matrix4(); bands.forEach((t, i) => { M4.makeScale(t.s * 1.12, 1, t.s * 1.12).setPosition(t.x, 0, -t.y); bandM.setMatrixAt(i, M4); }); bandM.count = bands.length; }
     const Q = new THREE.Quaternion(), up = v(0, 1, 0), pos = v(0, 0, 0), sc = v(1, 1, 1), M4 = new THREE.Matrix4(); let detail = 1;
     all.forEach(l => l.forEach(t => { pos.set(t.x, 0, -t.y); sc.set(t.s, t.h, t.s); t.m = new Float32Array(M4.compose(pos, Q.setFromAxisAngle(up, t.r), sc).elements); }));
     function sort(px, py) {                                                  // decide which trees are models and which are pictures
       SP.forEach((_, s) => {
-        let a = 0, b = 0; const n2 = (NEAR[s] * detail) ** 2, f2 = FAR[s] ** 2;
+        let a = 0, b = 0; const n2 = (NEAR[s] * detail * GFX.near) ** 2, f2 = (s < 4 ? GFX.tree : FAR[s] * GFX.bush) ** 2;
         for (const t of all[s]) { const d2 = (t.x - px) ** 2 + (t.y - py) ** 2; if (d2 > f2) continue; if (d2 < n2 && a < nearM[s].instanceMatrix.count) nearM[s].instanceMatrix.array.set(t.m, 16 * a++); else farM[s].instanceMatrix.array.set(t.m, 16 * b++); }
         nearM[s].count = a; farM[s].count = b; nearM[s].instanceMatrix.needsUpdate = farM[s].instanceMatrix.needsUpdate = true; nearM[s].visible = a > 0; farM[s].visible = b > 0;
       });
     }
     return {
-      trees: all, onRoad: (x, y) => roadGap(x, y) < 0.3 || (y > -24.2 && y < -9 && x > -100 && x < 78) || (x > -88 && x < -71 && y > -9.5 && y < 15), sort, time, counts: all.map(a => a.length), setDetail(d) { detail = d; },
+      trees: all, onRoad: (x, y) => roadGap(x, y) < 0.3 || (y > -24.2 && y < -9 && x > -100 && x < 78) || (x > -88 && x < -71 && y > -9.5 && y < 15) || (Math.abs(x) < 27 && y > -9.5 && y < 8), sort, time, counts: all.map(a => a.length), setDetail(d) { detail = d; },
       night(on) { cards.forEach(c => c.m.color.setScalar(on ? 0.1 : 1)); },
       block(p, feet, pad = 0.3) {                                            // tree trunks are solid
         if (feet > 3) return; const x = p.x, y = -p.z, cx = Math.floor(x / 8), cy = Math.floor(y / 8);
@@ -1289,7 +1418,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     if (camFeet === null || Math.abs(camFeet - player.feet) > 3) camFeet = player.feet;
     camFeet += (player.feet - camFeet) * (1 - Math.exp(-14 * dt));           // smooth over steps
     if (!third && driving) { const a = car.st.a; camera.position.set(car.st.x + Math.cos(a) * 0.36 + Math.sin(a) * 0.05, camFeet + car.dim.h * 0.82, car.st.z - Math.sin(a) * 0.36 + Math.cos(a) * 0.05); camera.rotation.set(player.pitch, player.yaw, 0); car.root.visible = false; return; }
-    car.root.visible = true;
+    car.root.visible = car.ready && (driving || Math.hypot(car.st.x - player.p.x, car.st.z - player.p.z) < GFX.far * 0.4);
     if (!third) { camera.position.set(player.p.x, camFeet + EYE, player.p.z); camera.rotation.set(player.pitch, player.yaw, 0); return; }
     const pitch = Math.max(-1.1, Math.min(0.5, player.pitch - 0.1)), cp = Math.cos(pitch);
     const bx = Math.sin(player.yaw) * cp, by = -Math.sin(pitch), bz = Math.cos(player.yaw) * cp;                  // straight back from the view direction
@@ -1300,14 +1429,32 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     camera.position.set(px + bx * camNow, py + by * camNow, pz + bz * camNow); camera.rotation.set(pitch, player.yaw, 0);
     man.root.visible = !driving && camNow > 0.75;                                        // squeezed against a wall: do not show the inside of his head
   }
-  const shadowAt = new THREE.Vector3(1e9, 0, 0); let slow = 0, fast = 0, avg = 16, ceiling = MAX_RATIO;
+  const shadowAt = new THREE.Vector3(1e9, 0, 0); let slow = 0, fast = 0, avg = 16, ceiling = topRatio(), cap = 60, warm = 0; const fell = {};
+  function setRatio(r) { ratio = r; renderer.setPixelRatio(ratio); resize(); jungle.setDetail(!GFX.cheap && ratio < 0.8 ? 0.6 : 1); shadowAt.x = 1e9; }
+  function setLevel(name) {
+    Object.assign(GFX, { level: name }, LEVEL[name]); slow = fast = 0; avg = 16; cap = 60; warm = 0; ceiling = topRatio();
+    camera.far = GFX.far; sky.scale.setScalar(GFX.far / 1000); [scene.fog.near, scene.fog.far] = GFX.fog;
+    sun.castShadow = GFX.shadow > 0; if (GFX.shadow && sun.shadow.mapSize.x !== GFX.shadow) { sun.shadow.mapSize.setScalar(GFX.shadow); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
+    duals.forEach(([m, full]) => { m.material = GFX.cheap ? cheapOf(full) : full; });
+    setRatio(Math.min(topRatio(), 1.25)); paintGfx(); wake();
+  }
+  const btnGfx = document.getElementById('btn-gfx'), paintGfx = () => { btnGfx.textContent = 'Graphics: ' + (choice === 'auto' ? 'Auto (' + GFX.label + ')' : GFX.label); };
+  function nextGfx() {
+    const all = ['auto', ...STEPS]; choice = all[(all.indexOf(choice) + 1) % all.length]; store.set('knit-gfx', choice); for (const k in fell) delete fell[k]; setLevel(choice === 'auto' ? guess : choice);
+    say(choice === 'potato' ? 'Potato graphics: the fastest, for slow PCs' : choice === 'auto' ? 'The game picks the graphics for this PC' : GFX.label + ' graphics');
+  }
+  btnGfx.addEventListener('click', () => { nextGfx(); btnGfx.blur(); }); addEventListener('keydown', e => { if (started && e.code === 'KeyP' && !e.repeat) nextGfx(); });
   function tuneQuality(raw) {                                               // sharper when there is headroom, softer when there is not
-    if (raw > 0.25 || document.hidden) return;                              // tab was in the background
-    avg += (raw * 1000 - avg) * 0.08;
-    if (avg > 23) { slow++; fast = 0; } else if (avg < 17.5) { fast++; slow = 0; } else slow = fast = 0;
-    let next = ratio;
-    if (slow > 40) { next = Math.max(0.6, ratio - 0.15); ceiling = Math.max(0.6, ratio - 0.05); } else if (fast > 240) next = Math.min(ceiling, ratio + 0.1);
-    if (slow > 40 || fast > 240) { slow = fast = 0; if (Math.abs(next - ratio) > 0.01) { ratio = next; renderer.setPixelRatio(ratio); resize(); jungle.setDetail(ratio < 0.8 ? 0.6 : 1); shadowAt.x = 1e9; } }
+    if (raw > 0.8 || document.hidden || !started || (warm += raw) < 2.5) return;   // tab was in the background, or things are still loading (all in seconds)
+    const goal = 1000 / cap; avg += (raw * 1000 - avg) * Math.min(0.5, Math.max(0.08, raw * 3));
+    if (avg > goal * 1.38) { slow += raw; fast = 0; } else if (avg < goal * 1.05) { fast += raw; slow = 0; } else slow = fast = 0;
+    const i = STEPS.indexOf(GFX.level);
+    if (slow > 0.8) {
+      slow = 0; if (ratio > GFX.ratio[0] + 0.01) { ceiling = Math.max(GFX.ratio[0], ratio - 0.05); setRatio(Math.max(GFX.ratio[0], ratio - 0.15)); }
+      else if (choice === 'auto' && i < 2) { fell[GFX.level] = (fell[GFX.level] || 0) + 1; setLevel(STEPS[i + 1]); } else if (cap > 30) { cap = 30; avg = 33; }          // an even 30 looks smoother than an uneven 40
+    } else if (fast > 4) {
+      if (ratio < ceiling - 0.01) { fast = 0; setRatio(Math.min(ceiling, ratio + 0.1)); } else if (fast > 30 && choice === 'auto' && cap === 60 && i > 0 && i > STEPS.indexOf(guess) && (fell[STEPS[i - 1]] || 0) < 2) setLevel(STEPS[i - 1]);
+    }
   }
   let lastDraw = 0, busyUntil = 0, wasBusy = false, seen = '';
   function wake(ms = 900) { busyUntil = Math.max(busyUntil, performance.now() + ms); }
@@ -1316,7 +1463,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     requestAnimationFrame(frame);
     const moving = started && (driving || !player.grounded || man.speed > 0.05 || joy.x || joy.y || keys.KeyW || keys.KeyA || keys.KeyS || keys.KeyD || keys.ArrowUp || keys.ArrowDown || keys.ArrowLeft || keys.ArrowRight || now - lastLook < 300), parked = driving && Math.abs(car.st.v) < 0.02 && now - lastLook > 1500 && !(keys.KeyW || keys.KeyS || keys.ArrowUp || keys.ArrowDown || joy.y);
     const busy = (moving && !parked) || now < busyUntil || !!(game && game.on), focus = document.hasFocus();
-    const gap = busy ? 1000 / 60 - 4 : !focus ? 500 : !started ? 200 : 1000 / 20;   // 60, 2, 5 or 20 pictures a second
+    const gap = busy ? 1000 / cap - 4 : !focus ? 500 : !started ? 200 : 1000 / 20;   // 60, 2, 5 or 20 pictures a second
     if (now - lastDraw < gap) return;
     lastDraw = now;
     const raw = clock.getDelta(), dt = Math.min(raw, 0.05);
@@ -1324,12 +1471,13 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     jungle.time.value += dt; step(dt); placeCamera(dt); if (crowd && started) { crowd.step(dt); if (game) game.step(dt); crowd.draw(); }
     sky.position.copy(camera.position);
     if (Math.hypot(player.p.x - shadowAt.x, player.p.z - shadowAt.z) > 9) {    // trees are re-sorted and shadows redrawn only every few steps
-      jungle.sort(player.p.x, -player.p.z);
-      shadowAt.copy(player.p); sun.target.position.set(player.p.x, 0, player.p.z); sun.position.copy(sun.target.position).addScaledVector(SUN_DIR, 120); renderer.shadowMap.needsUpdate = true;
+      jungle.sort(player.p.x, -player.p.z); sortFine(player.p.x, player.p.z);
+      shadowAt.copy(player.p); sun.target.position.set(player.p.x, 0, player.p.z); sun.position.copy(sun.target.position).addScaledVector(SUN_DIR, 120); renderer.shadowMap.needsUpdate = GFX.shadow > 0;
     }
+    if (started) hallStep();
     if (night) torch.position.set(player.p.x, player.feet + 2.4, player.p.z);
     renderer.render(scene, camera); drawn++;
-    if (mapTick++ % 6 === 0 || !busy) {
+    if (mapTick++ % (GFX.cheap ? 12 : 6) === 0 || !busy) {
       carHud(); sound.nature(); const key = [player.p.x.toFixed(1), player.p.z.toFixed(1), heading.toFixed(2), driving, car.st.x.toFixed(1), car.st.z.toFixed(1), game ? game.mapKey : ''].join();
       if (!mapEl.hidden && key !== seen) { seen = key; drawMap(); }
     }
@@ -1338,15 +1486,21 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
 
   // ---------- extra files, fetched only when they are needed ----------
   const parts = {}, part = name => parts[name] || (parts[name] = new Promise((ok, no) => {
-    const e = document.createElement('script'); e.src = name + '.js?v=42e62809'; e.onload = () => ok(window.KNIT[name]); e.onerror = () => { delete parts[name]; e.remove(); no(new Error(name + '.js did not load')); }; document.head.append(e);
+    const e = document.createElement('script'); e.src = name + '.js?v=f50b1e6f'; e.onload = () => ok(window.KNIT[name]); e.onerror = () => { delete parts[name]; e.remove(); no(new Error(name + '.js did not load')); }; document.head.append(e);
   }));
   const G = {                                                                // what those files may use
-    THREE, scene, renderer, camera, player, ROADS, SITE, resolve, groundAt, solidAt, jungle, bake, car, man, sound, keys, coarse, wake, say, useCar, goPlace, requestLock,
+    THREE, hallVersion: 'f8d19302', gfx: GFX, scene, renderer, camera, player, ROADS, SITE, resolve, groundAt, solidAt, jungle, bake, car, man, sound, keys, coarse, wake, say, useCar, goPlace, requestLock,
     addWall(...a) { OBW(...a); const b = OBB[OBB.length - 1]; wallGrid = null; return () => { OBB.splice(OBB.indexOf(b), 1); wallGrid = null; }; },
     get driving() { return driving; }, get third() { return third; }, get night() { return night; }, get started() { return started; }, get locked() { return locked; }, get heading() { return heading; }, set heading(v) { heading = v; }, set tipUntil(v) { tipUntil = v; }
   };
   const loadPeople = async () => { const make = await part('people'); if (!crowd) { crowd = make(G); wake(); } return crowd; };
   const firstCar = () => car.use(CARS[0].id).then(() => { paintGarage(); wake(); }).catch(e => console.error(e));
+  let hall = null;                                                          // the CSA hall's inside: fetched near it, drawn only when it can be seen
+  function hallStep() {
+    const x = player.p.x, y = -player.p.z, dx = Math.max(0, Math.abs(x) - 27), inside = !dx && y > -4.2 && y < 8, near = inside || (dx < 6 && y <= -4.2 && y > -GFX.hall);
+    if (!hall && dx < 45 && y > -60 && y < 40) { hall = {}; part('hall').then(make => make(G)).then(r => { hall = r; hallStep(); wake(); }).catch(e => { console.error(e); setTimeout(() => { hall = null; }, 5000); }); }
+    else if (hall && hall.isObject3D && hall.visible !== near) { hall.visible = near; wake(); }
+  }
   const btnMission = document.getElementById('btn-mission'), goMission = document.getElementById('go-mission');
   async function toggleMission() {
     if (game && game.on) { game.quit(); return; } if (btnMission.disabled) return; btnMission.disabled = true; const was = btnMission.textContent; btnMission.textContent = 'Loading…';
@@ -1355,7 +1509,8 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
   btnMission.addEventListener('click', () => { toggleMission(); btnMission.blur(); }); goMission.addEventListener('click', () => { goBtn.click(); toggleMission(); });
   addEventListener('keydown', e => { if (started && e.code === 'KeyT' && !e.repeat && !(game && game.on)) toggleMission(); });
   goBtn.addEventListener('click', () => { setTimeout(() => loadPeople().catch(e => console.error(e)), 1200); setTimeout(() => { if (!car.ready) firstCar(); }, 300); }, { once: true });
-  window.knitWalk = { G, get crowd() { return crowd; }, get game() { return game; }, toggleMission, frame, solidAt, resolve, groundAt, PLACES, sound, pickCar, toggleGarage, CARS, get drawn() { return drawn; }, wake, car, useCar, isDriving: () => driving, jungle, renderer, scene, player, step, placeCamera, camera, keys, man, goPlace };   // handy for testing from the console
+  paintGfx();
+  window.knitWalk = { G, GFX, setLevel, sortFine, chip, guess, get gfx() { return { choice, level: GFX.level, ratio, avg, cap }; }, get hall() { return hall; }, get crowd() { return crowd; }, get game() { return game; }, toggleMission, frame, solidAt, resolve, groundAt, PLACES, sound, pickCar, toggleGarage, CARS, get drawn() { return drawn; }, wake, car, useCar, isDriving: () => driving, jungle, renderer, scene, player, step, placeCamera, camera, keys, man, goPlace };   // handy for testing from the console
   frame(performance.now());
 })();
 </script>

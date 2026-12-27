@@ -6,10 +6,10 @@ Walk or drive around part of the KNIT Sultanpur campus in the browser, in third 
 
 What's in it:
 - KNIT main gate, KNIT Rd and the Effulgence Chauraha crossroads
-- CSA and academic blocks, and the main academic building behind them
+- CSA and academic blocks, the inside of the CSA hall (walk in through the front gate), and the main academic building behind them
 - Administrative Block, Alumni Park, sports ground and guest house
-- Bhabha, Khosla, Maitreyi, Ramanujan and VS (Vikram Sarabhai) hostels
-- Students who roam the campus, and a mission: smash SMT's parked car without getting caught (all characters are made up)
+- Aryabhatta, Bhabha, Gargi, Kalam, Khosla, Maitreyi, Raman, Ramanujan and VS (Vikram Sarabhai) hostels, with the road loop that leads to Gargi
+- Students who roam the campus, and a mission: smash HOD's parked car without getting caught (all characters are made up)
 - Trees and bushes where the satellite view shows them
 
 The buildings were modelled in Blender from Street View and satellite views and exported to `knit-csa.glb`. Sizes, heights and unseen sides are estimates.
@@ -22,6 +22,7 @@ The buildings were modelled in Blender from Street View and satellite views and 
 - **T** or the Mission button: start the mission. **Click** or **J** hit, **Q** hide or take out the weapon, **Z** change weapon
 - **0 to 9** and the menu at the top right: jump to a place
 - **N** day / night, **M** minimap
+- **P** or the Graphics button: Auto, High, Medium or Potato. Potato is for slow PCs: no shadows, shorter view, simpler light. Auto picks a level and lowers it if the game runs slowly. `?gfx=potato` in the address starts in Potato
 - Phones: left pad to walk or drive, drag on the right side to look, buttons for the car and the view
 
 Road layout: © OpenStreetMap contributors (ODbL).
@@ -37,4 +38,4 @@ All five are from Sketchfab under [CC BY 4.0](https://creativecommons.org/licens
 All sounds are generated in the browser. Car names belong to their owners; this student project is not connected to them.
 
 ## Files
-`index.html` holds the walk itself. `people.js` loads after the walk starts, `mission.js` only when the mission is started, and each car in `cars/` only when it is needed.
+`index.html` holds the walk itself. `people.js` loads after the walk starts, `hall.js` and `hall.bin` only near the CSA, `mission.js` only when the mission is started, and each car in `cars/` only when it is needed.

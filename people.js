@@ -1,8 +1,8 @@
 // Students who roam the campus. Loaded by the page after the walk has started.
 (window.KNIT = window.KNIT || {}).people = G => {
   'use strict';
-  const { THREE, scene, renderer, camera, player, ROADS, SITE, resolve, groundAt, solidAt, jungle, bake, car } = G;
-  // ---------- people: students who roam the campus, and SMT ----------
+  const { THREE, gfx, scene, renderer, camera, player, ROADS, SITE, resolve, groundAt, solidAt, jungle, bake, car } = G;
+  // ---------- people: students who roam the campus, and HOD ----------
   const lin3 = h => new THREE.Color(h).convertSRGBToLinear(), pick = a => a[Math.random() * a.length | 0], turnTo = (a, b, k) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return a + d * k; };
   const blockedAt = (x, y, r = 0.45) => { const p = { x, z: -y }; resolve(p, 0, r); jungle.block(p, 0, 0.25); return Math.hypot(p.x - x, p.z + y) > 0.04; };
   // footpaths: road centre lines plus the paved front, joined wherever they come close
@@ -45,7 +45,7 @@
       draw() {
         for (const k in G) n[k] = 0; let b = 0; const cx = camera.position.x, cz = camera.position.z, lx = -Math.sin(camera.rotation.y), lz = -Math.cos(camera.rotation.y);
         for (const p of people) {
-          const ex = p.x - cx, ez = -p.y - cz, far = Math.hypot(ex, ez); if (far > 110 || far > 6 && ex * lx + ez * lz < far * 0.35) continue; pose(p);
+          const ex = p.x - cx, ez = -p.y - cz, far = Math.hypot(ex, ez); if (far > gfx.crowd || far > 6 && ex * lx + ez * lz < far * 0.35) continue; pose(p);
           set('hips', hips, p); set('torso', chest, p); set('head', head, p); set('hair', head, p); [L, Rr].forEach(l => { set('thigh', l.h, p); set('shin', l.k, p); set('shoe', l.f, p); }); [aL, aR].forEach(a => { set('sleeve', a.s, p); set('fore', a.e, p); });
           if (p.long) set('long', head, p); if (p.kurta) set('kurta', hips, p); if (p.bagged) set('bag', chest, p); if (p.boss) set('tash', head, p);
           M4.makeScale(1.05, 1, 1.05).setPosition(p.x, p.feet + 0.09, -p.y); blobs.setMatrixAt(b++, M4);

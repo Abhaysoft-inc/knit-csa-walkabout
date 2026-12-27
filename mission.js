@@ -1,9 +1,9 @@
-// The mission: SMT's car, weapons, the chase. Loaded only when somebody starts the mission.
+// The mission: HOD's car, weapons, the chase. Loaded only when somebody starts the mission.
 (window.KNIT = window.KNIT || {}).mission = (G, P) => {
   'use strict';
   const { THREE, scene, renderer, camera, player, resolve, groundAt, solidAt, jungle, bake, car, man, sound, keys, coarse, wake, say, useCar } = G, { people, person, dodge, goTo, clear, blockedAt, speak, signs, makeSign, writeSign, holdSign, lin3, pick, turnTo, SKIN } = P;
   const smt = person({ boss: true, size: 1.05, skin: SKIN[0], top: lin3(0xf0efe9), legs: lin3(0x23252b), bagged: false, pace: 1.45, off: 0 });
-  // ---------- SMT's car ----------
+  // ---------- HOD's car ----------
   const SCAR = { x: 13, y: -12.3, a: Math.PI / 2 };                          // parked along the front of the CSA, nose to the west
   const wreck = (() => {
     const root = new THREE.Group(), body = new THREE.Group(), M = car.finishes(); root.add(body); root.position.set(SCAR.x, 0.035, -SCAR.y); root.rotation.y = SCAR.a; root.visible = false; scene.add(root); let ready = false, base, basN, geo, dim = { len: 4.44, wid: 2.08, h: 1.66 }, wheels = [], dents = 0;
@@ -52,7 +52,7 @@
 
   // ---------- weapons ----------
   const metal = 0x8d9296, wood = 0xb98a54, rod = (r0, r1, l, c, z, seg = 10) => { const g = new THREE.CylinderGeometry(r1, r0, l, seg); g.rotateX(-Math.PI / 2); g.translate(0, 0, z); return { g, m: new THREE.Matrix4(), c: lin3(c) }; }, slab = (w, h, d, c, x, y, z) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(x, y, z); return { g, m: new THREE.Matrix4(), c: lin3(c) }; };
-  // dmg out of 100, uses before it breaks, noise = how far SMT hears a hit (m), secs per swing; spots = possible hiding places
+  // dmg out of 100, uses before it breaks, noise = how far HOD hears a hit (m), secs per swing; spots = possible hiding places
   const ARMS = {
     brick: { name: 'Brick', dmg: 4, uses: 5, noise: 16, secs: 0.5, spots: [[-94, -46.5], [-97, -38]], make: () => [slab(0.11, 0.075, 0.23, 0xa5452f, 0, 0, -0.08)] },
     hockey: { name: 'Hockey stick', dmg: 5, uses: 9, noise: 20, secs: 0.58, spots: [[-92, -78], [-75, -100]], make: () => [rod(0.018, 0.018, 0.8, 0xd8c38c, -0.32), rod(0.022, 0.022, 0.26, 0x1d3f8a, -0.02), slab(0.03, 0.2, 0.06, 0xd8c38c, 0, 0.07, -0.72)] },
@@ -88,11 +88,11 @@
 @media (max-width: 1000px) { #mission { top: calc(112px + env(safe-area-inset-top, 0px)); } }
 @media (pointer: coarse) { #mission { top: calc(148px + env(safe-area-inset-top, 0px)); padding: 8px 12px; gap: 5px; width: 300px; } #mission .goal { font-size: 13px; } #garage:not([hidden]) ~ #mission { display: none; } }
 `; document.head.append(css);
-  const box = document.createElement('div'); box.innerHTML = `<section id="mission" class="chip" aria-label="Mission" hidden><div class="goal"></div><div class="row"><span>SMT's car</span><div class="bar hp"><i></i></div></div><div class="row"><span>SMT alert</span><div class="bar eye"><i></i></div></div><div class="foot"><span class="mood"></span><span class="armed"></span></div></section>
+  const box = document.createElement('div'); box.innerHTML = `<section id="mission" class="chip" aria-label="Mission" hidden><div class="goal"></div><div class="row"><span>HOD's car</span><div class="bar hp"><i></i></div></div><div class="row"><span>HOD alert</span><div class="bar eye"><i></i></div></div><div class="foot"><span class="mood"></span><span class="armed"></span></div></section>
 <button id="hit" type="button" hidden>Hit</button><button id="arm" type="button" hidden>Weapon</button>
 <div id="result" role="dialog" aria-modal="true" aria-labelledby="res-h" hidden><div><h2 id="res-h"></h2><div class="stars" aria-hidden="true"></div><p></p><div class="do"><button type="button" class="again">Play again</button><button type="button" class="leave">Back to walking</button></div></div></div>`; document.body.append(...box.children);
   const $ = i => document.getElementById(i), hud = $('mission'), result = $('result'), btnMission = $('btn-mission'), btnHit = $('hit'), btnArm = $('arm'), smtSign = makeSign(192, 52), carSign = makeSign(256, 52); let wall = null;
-  const BEAT = [[30, -14.5, 5], [2, -19.5, 4], [-31, -13, 4], [-60, -15, 5], [-79, -5, 3], [-79, 11, 8], [-79, -12, 0], [-98, -16, 3], [-107, -26.5, 14], [-97, -15, 0], [-55, -19, 3], [0, -16.5, 6], [58, -15, 7]];   // SMT's round, with seconds spent at each stop
+  const BEAT = [[30, -14.5, 5], [2, -19.5, 4], [-31, -13, 4], [-60, -15, 5], [-79, -5, 3], [-79, 11, 8], [-79, -12, 0], [-98, -16, 3], [-107, -26.5, 14], [-97, -15, 0], [-55, -19, 3], [0, -16.5, 6], [58, -15, 7]];   // HOD's round, with seconds spent at each stop
   const game = { on: false, step: 'off', hp: 100, bag: {}, arm: null, last: null, swing: 0, t: 0, hits: 0, seen: 0, mood: 'patrol', stop: 0, wait: 0, lost: 0, heat: 0, alarm: 0, ram: 0, spotted: 0, away: 0 };
   const smtGap = () => Math.hypot(smt.x - player.p.x, smt.y + player.p.z), carDist = () => Math.hypot(SCAR.x - player.p.x, SCAR.y + player.p.z);
   smt.x = BEAT[0][0]; smt.y = BEAT[0][1];
@@ -105,7 +105,7 @@
   function finish(won) {
     game.step = won ? 'won' : 'caught'; game.alarm = 0; wreck.alarm(false); if (G.driving) { useCar(); } for (const k in keys) keys[k] = false; if (document.pointerLockElement) document.exitPointerLock();
     const s = Math.round(game.t), time = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'), stars = won ? 1 + (game.spotted === 0) + (s < 300) : 0;
-    result.querySelector('h2').textContent = won ? 'Mission complete' : 'SMT caught you'; result.querySelector('.stars').textContent = won ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : ''; result.querySelector('p').textContent = won ? `The car is scrap and you got away in ${time}. ${game.spotted ? 'SMT chased you ' + (game.spotted === 1 ? 'once' : game.spotted + ' times') + '.' : 'SMT never chased you!'} ${stars < 3 ? 'Three stars: no chase, under 5 minutes.' : 'Perfect run.'}` : `The car had ${Math.round(100 - game.hp)}% damage after ${time}. Hide your weapon (Q) before SMT sees you, and stay behind walls when SMT is searching.`;
+    result.querySelector('h2').textContent = won ? 'Mission complete' : 'HOD caught you'; result.querySelector('.stars').textContent = won ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : ''; result.querySelector('p').textContent = won ? `The car is scrap and you got away in ${time}. ${game.spotted ? 'HOD chased you ' + (game.spotted === 1 ? 'once' : game.spotted + ' times') + '.' : 'HOD never chased you!'} ${stars < 3 ? 'Three stars: no chase, under 5 minutes.' : 'Perfect run.'}` : `The car had ${Math.round(100 - game.hp)}% damage after ${time}. Hide your weapon (Q) before HOD sees you, and stay behind walls when HOD is searching.`;
     result.hidden = false; if (won) { [523, 659, 784, 1047].forEach((f, i) => sound.tone(f, f, 0.16, 0.28, i * 0.13, 'triangle')); } else { [392, 330, 262, 196].forEach((f, i) => sound.tone(f, f * 0.97, 0.18, 0.3, i * 0.17, 'triangle')); smt.point = true; } hud.hidden = true; showArm(); wake();
   }
   const armed = () => game.on && !!game.arm && !G.driving;
@@ -113,14 +113,14 @@
   function cycleArm() { if (!game.on || G.driving) return; const L = [null, ...Object.keys(game.bag)], i = L.indexOf(game.arm); game.arm = L[(i + 1) % L.length]; if (game.arm) game.last = game.arm; game.swing = 0; showArm(); paintHud(true); wake(); }
   function toggleArm() { if (!game.on || G.driving) return; const own = Object.keys(game.bag); if (!own.length) { say('You have no weapon yet'); return; } game.arm = game.arm ? null : game.bag[game.last] ? game.last : own[0]; if (game.arm) game.last = game.arm; game.swing = 0; showArm(); paintHud(true); wake(); }
   function swing() { if (!armed() || game.swing > 0 || !['arm', 'hit', 'run'].includes(game.step)) return; game.swing = 1; game.struck = false; G.heading = G.third ? player.yaw : G.heading; sound.burst('bandpass', 700, 0.8, 0.16, 0.16, 0.05, 1900); wake(); }
-  function noise(x, y, r) {                                                  // SMT hears it and comes; students turn to look
+  function noise(x, y, r) {                                                  // HOD hears it and comes; students turn to look
     if (['patrol', 'search', 'look'].includes(game.mood) && Math.hypot(smt.x - x, smt.y - y) < r) { game.mood = 'look'; game.heard = [x, y]; game.wait = 0; smt.path = null; }
-    people.forEach(p => { if (p !== smt && Math.hypot(p.x - x, p.y - y) < 26) { p.eye = [x, y]; p.gawk = Math.max(p.gawk, 2.5 + Math.random() * 3); p.film = Math.random() < 0.5; } }); if (Math.random() < 0.35) { const q = people.filter(p => p !== smt && p.gawk > 0 && Math.hypot(p.x - x, p.y - y) < 26); if (q.length) speak(pick(q), pick(['Arre bhai!', 'Yeh kya kar raha hai?', 'Video banao!', 'SMT ki gaadi?!', 'Aaj toh gaya tu', 'Bhai, bhaag!'])); }
+    people.forEach(p => { if (p !== smt && Math.hypot(p.x - x, p.y - y) < 26) { p.eye = [x, y]; p.gawk = Math.max(p.gawk, 2.5 + Math.random() * 3); p.film = Math.random() < 0.5; } }); if (Math.random() < 0.35) { const q = people.filter(p => p !== smt && p.gawk > 0 && Math.hypot(p.x - x, p.y - y) < 26); if (q.length) speak(pick(q), pick(['Arre bhai!', 'Yeh kya kar raha hai?', 'Video banao!', 'HOD ki gaadi?!', 'Aaj toh gaya tu', 'Bhai, bhaag!'])); }
   }
   function damage(n, p, loud, x, y) {
     const was = game.hp; game.hp = Math.max(0, game.hp - n); game.heat = 5; if (was > 62 && game.hp <= 62) { fx.glass(wreck.world(0, 1.25, 0), 60); sound.burst('highpass', 3600, 0.6, 0.5, 0.35); sound.burst('bandpass', 5200, 3, 0.3, 0.5, 0.05); }
-    if (was > 78 && game.hp <= 78) { game.alarm = 16; say('The car alarm went off! SMT is coming'); noise(x, y, 400); } wreck.state(game.hp); noise(x, y, loud);
-    if (game.hp <= 0 && was > 0) { game.step = 'run'; game.alarm = 0; game.away = 0; game.trail = 14; wreck.alarm(false); const c = wreck.world(0, 0.8, 0); fx.sparks(c, 40); fx.glass(c, 25); for (let i = 0; i < 34; i++) fx.fire(c, 2.2); for (let i = 0; i < 12; i++) fx.smoke(c, true, 1.6); sound.tone(70, 28, 0.95, 0.8); sound.burst('lowpass', 900, 0.5, 1, 0.9); sound.burst('bandpass', 2600, 0.8, 0.4, 0.5, 0.05); noise(x, y, 400); say('Car destroyed! Now get away from SMT'); G.tipUntil = performance.now() + 4000; }
+    if (was > 78 && game.hp <= 78) { game.alarm = 16; say('The car alarm went off! HOD is coming'); noise(x, y, 400); } wreck.state(game.hp); noise(x, y, loud);
+    if (game.hp <= 0 && was > 0) { game.step = 'run'; game.alarm = 0; game.away = 0; game.trail = 14; wreck.alarm(false); const c = wreck.world(0, 0.8, 0); fx.sparks(c, 40); fx.glass(c, 25); for (let i = 0; i < 34; i++) fx.fire(c, 2.2); for (let i = 0; i < 12; i++) fx.smoke(c, true, 1.6); sound.tone(70, 28, 0.95, 0.8); sound.burst('lowpass', 900, 0.5, 1, 0.9); sound.burst('bandpass', 2600, 0.8, 0.4, 0.5, 0.05); noise(x, y, 400); say('Car destroyed! Now get away from HOD'); G.tipUntil = performance.now() + 4000; }
     paintHud(true);
   }
   function strike() {
@@ -143,7 +143,7 @@
     if (dodge(smt, dt)) return;
     if (game.mood === 'chase') {
       if (sees) { game.last_ = [px, py]; game.lost = 0; } else game.lost += dt; const g = goTo(smt, game.last_[0], game.last_[1], 6.9, dt);
-      if (d < 1.3 && Math.abs(player.feet - smt.feet) < 1.5 && !G.driving || G.driving && d < 2.9 && Math.abs(car.st.v) < 2.5) { if (G.driving) say('SMT pulled you out of the car'); finish(false); return; }
+      if (d < 1.3 && Math.abs(player.feet - smt.feet) < 1.5 && !G.driving || G.driving && d < 2.9 && Math.abs(car.st.v) < 2.5) { if (G.driving) say('HOD pulled you out of the car'); finish(false); return; }
       if (game.lost > 6 || d > 75 || game.lost > 2.5 && g < 1) { game.mood = 'search'; game.wait = 9; game.seen = 0.45; smt.path = null; speak(smt, pick(['Kahan gaya?', 'Bhaag gaya...'])); }
       if (T > beatAt) { beatAt = T + 430; sound.tone(62, 44, 0.5, 0.13); }
     } else if (game.mood === 'look') { if (game.step === 'run' && (game.trail -= dt) > 0) game.heard = [px, py]; const g = goTo(smt, game.heard[0], game.heard[1], game.step === 'run' ? 6.8 : 5.2, dt); if (g < 3 || smt.stuck > 2) { game.mood = 'search'; game.wait = 11; smt.path = null; } }
@@ -158,19 +158,19 @@
       loot.forEach(l => { if (!l.there) return; l.m.rotation.y = T / 700; ringM.opacity = 0.55 + 0.3 * Math.sin(T / 260); if (!G.driving && player.feet < 1.5 && Math.hypot(l.x - px, l.y - py) < 1.5) { l.there = false; l.g.visible = false; game.bag[l.k] = ARMS[l.k].uses; game.arm = game.last = l.k; showArm(); say(ARMS[l.k].name + ' found. ' + (coarse ? 'Tap Hit to swing' : 'Click or press J to swing, Q to hide it')); sound.tone(660, 990, 0.16, 0.14); sound.tone(990, 1320, 0.14, 0.18, 0.1); paintHud(true); } });
       if (game.swing > 0 && !armed()) game.swing = 0; if (game.swing > 0) { const was = game.swing; game.swing -= dt / ARMS[game.arm].secs; if (was > 0.5 && game.swing <= 0.5 && !game.struck) { game.struck = true; strike(); } if (game.swing <= 0) game.swing = 0; }
       ram(dt); if (game.alarm > 0) { game.alarm -= dt; if (T > beepAt) { beepAt = T + 520; sound.near(SCAR.x, -SCAR.y, v => { sound.tone(880, 880, 0.2 * v, 0.2, 0, 'square'); sound.tone(660, 660, 0.2 * v, 0.2, 0.24, 'square'); }); } wreck.alarm(Math.sin(T / 80) > 0); if (game.alarm <= 0) wreck.alarm(false); }
-      if (game.mood !== 'chase' && smtGap() < 32 && carDist() < 22 && T > warnAt) { const q = people.filter(p => p !== smt && Math.hypot(p.x - px, p.y - py) < 18); if (q.length) { warnAt = T + 14000; speak(pick(q), 'SMT aa raha hai!', 3); } }
+      if (game.mood !== 'chase' && smtGap() < 32 && carDist() < 22 && T > warnAt) { const q = people.filter(p => p !== smt && Math.hypot(p.x - px, p.y - py) < 18); if (q.length) { warnAt = T + 14000; speak(pick(q), 'HOD aa raha hai!', 3); } }
       if (game.step === 'run') { game.away = game.mood !== 'chase' && !sees && smtGap() > 45 && carDist() > 60 ? game.away + dt : 0; if (game.away > 4) finish(true); }
     }
     if (game.on && T > smokeAt && game.hp < 40) { smokeAt = T + (game.hp <= 0 ? 90 : 220); const c = wreck.world(0, 1.0, -1.35); if (Math.hypot(camera.position.x - c.x, camera.position.z - c.z) < 160) { fx.smoke(c, game.hp <= 0, game.hp <= 0 ? 1.4 : 0.8); if (game.hp <= 0) { fx.fire(c, 1.2); fx.fire(wreck.world(0, 0.9, 0.3), 1); } } }
     man.swing = game.swing; man.armed = armed(); fx.step(dt);
-    const mood = game.mood; writeSign(smtSign, mood === 'chase' ? 'SMT !!' : mood === 'patrol' ? 'SMT' : 'SMT ?', mood === 'chase' ? '#e0362c' : mood === 'patrol' ? 'rgba(18,16,15,0.8)' : '#e8a800', mood === 'patrol' || mood === 'chase' ? '#fff' : '#1b1715'); holdSign(smtSign, smt.x, smt.feet + (signs.some(b => b.who === smt && T < b.until) ? 2.65 : 2.3), -smt.y, 0.36);
-    if (game.on && game.hp > 0) { writeSign(carSign, "SMT's car", 'rgba(18,16,15,0.8)', '#efdc98'); holdSign(carSign, SCAR.x, 2.35, -SCAR.y, 0.4); } else carSign.s.visible = false;
+    const mood = game.mood; writeSign(smtSign, mood === 'chase' ? 'HOD !!' : mood === 'patrol' ? 'HOD' : 'HOD ?', mood === 'chase' ? '#e0362c' : mood === 'patrol' ? 'rgba(18,16,15,0.8)' : '#e8a800', mood === 'patrol' || mood === 'chase' ? '#fff' : '#1b1715'); holdSign(smtSign, smt.x, smt.feet + (signs.some(b => b.who === smt && T < b.until) ? 2.65 : 2.3), -smt.y, 0.36);
+    if (game.on && game.hp > 0) { writeSign(carSign, "HOD's car", 'rgba(18,16,15,0.8)', '#efdc98'); holdSign(carSign, SCAR.x, 2.35, -SCAR.y, 0.4); } else carSign.s.visible = false;
     if (!G.third && armed()) { view1.visible = true; const s = game.swing, k = s > 0.5 ? (1 - s) * 2 : s * 2; view1.position.set(0.34 - k * 0.12, -0.32 + (s > 0.5 ? k * 0.3 : k * 0.05), -0.55 - (s > 0 && s <= 0.5 ? k * 0.25 : 0)); view1.rotation.set(s > 0.5 ? 0.9 + k * 0.7 : 0.9 - k * 1.5, 0.15, 0); } else view1.visible = false;
     if ((tick = (tick + 1) % 6) === 0) { paintHud(); tagLoot(); }
   }
   let hudKey = '';
   function paintHud(force) {
-    if (!game.on || hud.hidden) return; const T = { arm: Object.keys(game.bag).length ? "Smash SMT's car in front of the CSA" : 'Walk to a yellow tag to pick up a weapon', hit: Object.keys(game.bag).length || game.hp <= 0 ? 'Keep hitting. Hide when SMT comes' : 'Find another weapon', run: 'Get away and lose SMT' }[game.step], mood = game.mood === 'chase' ? 'SMT is chasing you' : game.mood === 'look' ? 'SMT heard something' : game.mood === 'search' ? 'SMT is searching' : sees ? 'SMT can see you' : 'SMT is on a round', a = game.arm, arm = a ? `${ARMS[a].name}, ${game.bag[a]} hits left` : Object.keys(game.bag).length ? 'Weapon hidden' : nearest() ? `Nearest: ${ARMS[nearest().k].name}, ${Math.max(5, Math.round(far(nearest()) / 5) * 5)} m` : 'No weapon left', key = [T, mood, arm, Math.round(game.hp), Math.round(game.seen * 20), Math.round(smtGap() / 5)].join(); if (key === hudKey && !force) return; hudKey = key;
+    if (!game.on || hud.hidden) return; const T = { arm: Object.keys(game.bag).length ? "Smash HOD's car in front of the CSA" : 'Walk to a yellow tag to pick up a weapon', hit: Object.keys(game.bag).length || game.hp <= 0 ? 'Keep hitting. Hide when HOD comes' : 'Find another weapon', run: 'Get away and lose HOD' }[game.step], mood = game.mood === 'chase' ? 'HOD is chasing you' : game.mood === 'look' ? 'HOD heard something' : game.mood === 'search' ? 'HOD is searching' : sees ? 'HOD can see you' : 'HOD is on a round', a = game.arm, arm = a ? `${ARMS[a].name}, ${game.bag[a]} hits left` : Object.keys(game.bag).length ? 'Weapon hidden' : nearest() ? `Nearest: ${ARMS[nearest().k].name}, ${Math.max(5, Math.round(far(nearest()) / 5) * 5)} m` : 'No weapon left', key = [T, mood, arm, Math.round(game.hp), Math.round(game.seen * 20), Math.round(smtGap() / 5)].join(); if (key === hudKey && !force) return; hudKey = key;
     hud.querySelector('.goal').textContent = T; hud.querySelector('.mood').textContent = mood + ', ' + Math.round(smtGap() / 5) * 5 + ' m'; hud.dataset.mood = game.mood; hud.querySelector('.hp i').style.width = game.hp + '%'; hud.querySelector('.eye i').style.width = Math.round((game.mood === 'chase' ? 1 : game.seen) * 100) + '%'; hud.querySelector('.armed').textContent = arm;
   }
   function mapDots(mg, mc, MPX) {                                               // dots on the minimap
