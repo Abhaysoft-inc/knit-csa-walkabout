@@ -5,7 +5,7 @@ Walk, drive and take jobs on the KNIT Sultanpur campus in the browser, in third 
 **Live:** https://abhaysoft-inc.github.io/knit-csa-walkabout/
 
 What's in it:
-- KNIT main gate, KNIT Rd and the Effulgence Chauraha crossroads
+- KNIT main gate, KNIT Rd and the Main Crossing
 - CSA and academic blocks, the inside of the CSA hall (walk in through the front gate), and the main academic building behind them
 - Administrative Block, Alumni Park, sports ground and guest house
 - Aryabhatta, Bhabha, Gargi, Kalam, Khosla, Maitreyi, Raman, Ramanujan and VS (Vikram Sarabhai) hostels, with the road loop that leads to Gargi

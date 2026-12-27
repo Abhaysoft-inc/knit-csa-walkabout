@@ -316,9 +316,9 @@ body:has(#banner:not([hidden])) :is(#mission, #timer, #arms, #goal) { visibility
   C(-27, 27, -4, 8, 0, 0.3); C(-27, 27, -4, 8, 3.95, 4.6); C(-27, 27, 7.7, 8, 0, 4); C(-27, -26.7, -4, 8, 0, 4); C(26.7, 27, -4, 8, 0, 4);
   C(-27, -3.55, -4, -3.7, 0, 4); C(-0.95, 0.95, -4, -3.7, 0, 4); C(3.55, 27, -4, -3.7, 0, 4); C(-3.55, 3.55, -4, -3.7, 3.1, 4);
   [-3.52, -0.98, 0.98, 3.52].forEach(x => C(x - 0.04, x + 0.04, -5.25, -4, 0.3, 3)); [-3.85, 3.85].forEach(x => C(x - 0.04, x + 0.04, -9.2, -5.6, 0.3, 1.7));
-  C(21.4, 26.7, -3.7, 7.7, 0, 1.2); C(20.85, 21.4, -3.7, -2.6, 0, 0.75); C(20.85, 21.4, 6.6, 7.7, 0, 0.75); C(23, 23.6, 5.6, 6.3, 1.2, 2.4); C(23.4, 24.2, 0.6, 3.4, 1.2, 2); C(22.2, 22.8, 6.6, 7.2, 1.2, 2.3); C(22.2, 22.8, -3.3, -2.7, 1.2, 2.3);
-  for (let i = 0; i < 10; i++) C(-22.77 + 4.5 * i, -22.23 + 4.5 * i, 5.05, 5.59, 0.3, 4);
-  C(-23.75, -4.2, -2.75, 0.85, 0.3, 1.35); C(-0.75, 17.85, -2.75, 0.85, 0.3, 1.35); C(-23.75, 17.85, 2.15, 5.15, 0.3, 1.35); C(-23.75, 17.85, 6.55, 7.7, 0.3, 1.35);
+  C(-26.7, -21.4, -3.7, 7.7, 0, 1.2); C(-21.4, -20.85, -3.7, -2.6, 0, 0.75); C(-21.4, -20.85, 6.6, 7.7, 0, 0.75); C(-23.6, -23, -2.3, -1.6, 1.2, 2.4); C(-24.2, -23.4, 0.6, 3.4, 1.2, 2); C(-22.8, -22.2, 6.6, 7.2, 1.2, 2.3); C(-22.8, -22.2, -3.3, -2.7, 1.2, 2.3);
+  for (let i = 0; i < 10; i++) C(-18.27 + 4.5 * i, -17.73 + 4.5 * i, -1.59, -1.05, 0.3, 4);
+  C(-17.85, 0.75, -1.15, 1.85, 0.3, 1.35); C(4.2, 23.75, -1.15, 1.85, 0.3, 1.35); C(-17.85, 23.75, 3.15, 6.75, 0.3, 1.35); C(-17.85, -4.5, -3.7, -2.55, 0.3, 1.35); C(4.2, 23.75, -3.7, -2.55, 0.3, 1.35);
   [[-71.4, -60.95], [-58.55, -47.45], [-45.05, -34.6]].forEach(([a, b]) => C(a, b, -9.45, -9.05, 0, 1.35));  // Academic low wall
   for (let x = -71; x <= -35; x += 2.25) C(x - 0.08, x + 0.08, -9.99, -9.83, 0, 3.4);                      // awning posts
   C(-72.8, -72.6, -3.3, -3.1, 0, 3.2); C(-72.8, -72.6, 4.1, 4.3, 0, 3.2);                                   // bank awning posts
@@ -585,7 +585,7 @@ body:has(#banner:not([hidden])) :is(#mission, #timer, #arms, #goal) { visibility
     gap:       { b: [-31, -14, 0],       look: [-31, 0, 12],   name: 'The gap between the two blocks' },
     bank:      { b: [-86, 1, 0],         look: [-71, 1, 4],    name: 'Bank of Baroda, Academic block end' },
     roof:      { b: [6, -3, ROOF],       look: [-40, -25, 5],  name: 'CSA rooftop' },
-    cross:     { b: [-99.5, -18.5, 0],   look: [-89, -30.5, 1.8], name: 'Effulgence Chauraha, I love KNIT' },
+    cross:     { b: [-99.5, -18.5, 0],   look: [-89, -30.5, 1.8], name: 'Main Crossing, I love KNIT' },
     park:      { b: [-112.5, -63, 0],    look: [-88.5, -84, 4], name: 'KNIT Alumni Park gate' },
     admin:     { b: [-2.7, -113.8, 0],   look: [-4.7, -96.4, 5], name: 'Administrative Block' },
     ground:    { b: [-104, 112, 0],      look: [-160, 82, 2],  name: 'KNIT sports ground' },
@@ -595,14 +595,14 @@ body:has(#banner:not([hidden])) :is(#mission, #timer, #arms, #goal) { visibility
     ramanujan: { b: [-92, -326, 0],      look: [-108, -330.6, 3], name: 'Ramanujan Hostel' },
     vs:        { b: [-287, -388, 0],     look: [-276, -412, 4], name: 'VS Hostel' },
     khosla:    { b: [-289.0, -363.6, 0],  look: [-240, -337, 5],  name: 'Khosla Hostel gate' },
-    hall:      { b: [-22.4, 1.5, 0.3],   look: [24, 1.5, 1.9],   name: 'Inside the CSA hall' },
+    hall:      { b: [22.4, 2.5, 0.3],    look: [-24, 2.5, 1.9],   name: 'Inside the CSA hall' },
     raman:     { b: [-122, -280.5, 0],   look: [-141, -286, 4],  name: 'Raman Hostel' },
     kalam:     { b: [-90, -275, 0],      look: [-112, -291, 3.4], name: 'Kalam Hostel' },
     aryabhatta: { b: [-359.5, -147, 0],  look: [-346, -172, 3.4], name: 'Aryabhatta Hostel' },
     gargi:     { b: [181.5, 243, 0],     look: [163, 283, 3.6],  name: 'Gargi Hostel gate' },
     maitreyi:  { b: [-9.5, -176.5, 0],   look: [10, -190, 4],    name: 'Maitreyi Hostel' }
   };
-  const NAMES = { road: 'Bank of Baroda corner', gate: 'CSA', colonnade: 'CSA colonnade', gap: 'CSA back gate', bank: 'Academic Block', roof: 'CSA roof', cross: 'Effulgence Chauraha', park: 'Alumni Park', admin: 'Administrative Block', ground: 'Sports ground', maingate: 'KNIT main gate', guest: 'Guest House', bhabha: 'Bhabha Hostel', ramanujan: 'Ramanujan Hostel', vs: 'VS Hostel', khosla: 'Khosla Hostel', hall: 'CSA hall', raman: 'Raman Hostel', kalam: 'Kalam Hostel', aryabhatta: 'Aryabhatta Hostel', gargi: 'Gargi Hostel', maitreyi: 'Maitreyi Hostel' };
+  const NAMES = { road: 'Bank of Baroda corner', gate: 'CSA', colonnade: 'CSA colonnade', gap: 'CSA back gate', bank: 'Academic Block', roof: 'CSA roof', cross: 'Main Crossing', park: 'Alumni Park', admin: 'Administrative Block', ground: 'Sports ground', maingate: 'KNIT main gate', guest: 'Guest House', bhabha: 'Bhabha Hostel', ramanujan: 'Ramanujan Hostel', vs: 'VS Hostel', khosla: 'Khosla Hostel', hall: 'CSA hall', raman: 'Raman Hostel', kalam: 'Kalam Hostel', aryabhatta: 'Aryabhatta Hostel', gargi: 'Gargi Hostel', maitreyi: 'Maitreyi Hostel' };
   let crowd = null, game = null, world = null, cast = null, paused = false;                                            // people.js and mission.js, once they are loaded
   const player = { p: new THREE.Vector3(), feet: 0, vy: 0, yaw: 0, pitch: 0, grounded: true };
   let onPlace = null;
@@ -1402,10 +1402,10 @@ body:has(#banner:not([hidden])) :is(#mission, #timer, #arms, #goal) { visibility
 
   // ---------- extra files, fetched only when they are needed ----------
   const parts = {}, part = name => parts[name] || (parts[name] = new Promise((ok, no) => {
-    const e = document.createElement('script'); e.src = name + '.js?v=79810c5d'; e.onload = () => ok(window.KNIT[name]); e.onerror = () => { delete parts[name]; e.remove(); no(new Error(name + '.js did not load')); }; document.head.append(e);
+    const e = document.createElement('script'); e.src = name + '.js?v=0cb0270d'; e.onload = () => ok(window.KNIT[name]); e.onerror = () => { delete parts[name]; e.remove(); no(new Error(name + '.js did not load')); }; document.head.append(e);
   }));
   const G = {                                                                // what those files may use
-    THREE, hallVersion: 'f8d19302', castVersion: 'ad04b9fd', store, PLACES, CARS, placeNames: NAMES, banner: showBanner, setHour, enterCar, startMission: () => toggleMission(), get hour() { return hour; }, get game() { return game; }, get world() { return world; }, get cast() { return cast; }, get paused() { return paused; }, get inHall() { return Math.abs(player.p.x) < 27 && player.p.z < 4.2 && player.p.z > -8 && player.feet < 3; }, gfx: GFX, scene, renderer, camera, player, ROADS, SITE, resolve, groundAt, solidAt, jungle, bake, car, man, sound, keys, coarse, wake, say, useCar, goPlace, requestLock,
+    THREE, hallVersion: '63656ff4', castVersion: 'ad04b9fd', store, PLACES, CARS, placeNames: NAMES, banner: showBanner, setHour, enterCar, startMission: () => toggleMission(), get hour() { return hour; }, get game() { return game; }, get world() { return world; }, get cast() { return cast; }, get paused() { return paused; }, get inHall() { return Math.abs(player.p.x) < 27 && player.p.z < 4.2 && player.p.z > -8 && player.feet < 3; }, gfx: GFX, scene, renderer, camera, player, ROADS, SITE, resolve, groundAt, solidAt, jungle, bake, car, man, sound, keys, coarse, wake, say, useCar, goPlace, requestLock,
     addWall(...a) { OBW(...a); const b = OBB[OBB.length - 1]; wallGrid = null; return () => { OBB.splice(OBB.indexOf(b), 1); wallGrid = null; }; },
     get driving() { return driving; }, get third() { return third; }, get night() { return night; }, get started() { return started; }, get locked() { return locked; }, get heading() { return heading; }, set heading(v) { heading = v; }, set tipUntil(v) { tipUntil = v; }
   };
