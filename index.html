@@ -78,6 +78,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
 #start .keys { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; font-size: 13px; color: var(--ink); }
 #start .keys kbd { font-family: var(--font-mono); font-size: 11.5px; background: rgba(255,255,255,0.08); border: 1px solid var(--line); border-radius: 5px; padding: 2px 6px; justify-self: start; }
 #start button.go { font: 700 15px var(--font-body); color: #fff; background: var(--accent); border: 0; border-radius: 10px; padding: 12px 16px; cursor: pointer; }
+#start button.second { background: rgba(255,255,255,0.07); border: 1px solid var(--line); color: var(--ink); font-size: 14px; }
 #start button.go:disabled { opacity: 0.55; cursor: progress; }
 #bar { height: 4px; border-radius: 4px; background: rgba(255,255,255,0.1); overflow: hidden; }
 #bar i { display: block; height: 100%; width: 0%; background: var(--cream); transition: width 0.2s; }
@@ -106,6 +107,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
 #garage .paints button[aria-pressed="true"] { box-shadow: 0 0 0 2px #12100f, 0 0 0 4px var(--cream); }
 #garage .credit { margin: 0; font-size: 11.5px; color: var(--muted); }
 #garage .credit a { color: var(--cream); }
+@media (max-width: 640px), (pointer: coarse) { #tip { top: 44%; box-sizing: border-box; width: max-content; max-width: calc(100vw - 32px); white-space: normal; text-align: center; } }
 @media (pointer: coarse) { #garage { top: calc(148px + env(safe-area-inset-top, 0px)); bottom: auto; } #garage:not([hidden]) ~ #map { display: none; } }
 
 /* touch controls */
@@ -163,6 +165,8 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     <button type="button" data-place="bhabha"><kbd>B</kbd>Bhabha Hostel</button>
     <button type="button" data-place="ramanujan"><kbd>R</kbd>Ramanujan Hostel</button>
     <button type="button" data-place="vs"><kbd>V</kbd>VS Hostel</button>
+    <button type="button" data-place="khosla"><kbd>L</kbd>Khosla Hostel</button>
+    <button type="button" data-place="maitreyi"><kbd>Y</kbd>Maitreyi Hostel</button>
   </div>
 </details>
 
@@ -172,6 +176,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
   <button type="button" id="btn-view">First person</button>
   <button type="button" id="btn-car">Get car</button>
   <button type="button" id="btn-garage" aria-pressed="false">Garage</button>
+  <button type="button" id="btn-mission" aria-pressed="false">Mission</button>
   <button type="button" id="btn-sound">Sound on</button>
   <button type="button" id="btn-horn" hidden>Horn</button>
 </div>
@@ -191,7 +196,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
 <div id="start">
   <div class="card">
     <h1>Walk around <em>KNIT</em> Sultanpur</h1>
-    <p>The CSA and academic blocks, Administrative Block, Alumni Park, sports ground, guest house, and the Bhabha, Ramanujan and VS hostels. Start at the main gate and follow the road in. Modelled in Blender from Street View and satellite views.</p>
+    <p>The CSA and academic blocks, Administrative Block, Alumni Park, sports ground, guest house, and the Bhabha, Khosla, Maitreyi, Ramanujan and VS hostels. Start at the main gate and follow the road in. Modelled in Blender from Street View and satellite views.</p>
     <div class="keys desk-only">
       <kbd>W A S D</kbd><span>walk</span>
       <kbd>Mouse</kbd><span>look around</span>
@@ -200,6 +205,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
       <kbd>0 to 9</kbd><span>jump to a place (more in the menu, top right)</span>
       <kbd>E</kbd><span>call the car, get in, get out (W A S D to drive, Space to brake)</span>
       <kbd>F</kbd><span>garage: pick a car and its colour</span>
+      <kbd>T</kbd><span>start the mission. In it: click or J hits, Q hides the weapon, Z changes it</span>
       <kbd>H</kbd><span>horn</span>
       <kbd>X</kbd><span>sound on / off</span>
       <kbd>C</kbd><span>third person / first person</span>
@@ -210,9 +216,11 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
       <span>Left pad</span><span>walk, or drive the car</span>
       <span>Drag right side</span><span>look around</span>
       <span>Garage</span><span>pick a car, then tap Drive</span>
+      <span>Mission</span><span>find a weapon, then tap Hit next to SMT's car</span>
     </div>
     <div id="bar"><i></i></div>
     <button class="go" id="go" type="button" disabled>Loading model…</button>
+    <button class="go second" id="go-mission" type="button" disabled>Play the mission: smash SMT's car, don't get caught</button>
   </div>
 </div>
 
@@ -411,6 +419,27 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     ["Guest_Wing_R", 137.04, 114.0, 9.2, 7.6, 68.6, 11.1],
     ["Guest_Side", 132.9, 123.16, 4.1, 5, 30.6, 3.25],
     ["Guest_Annex", 101.07, 93.55, 20, 7, -10.4, 3.2],
+    ["Maitreyi_S", 32.52, -232.18, 65.4, 16.7, -11.0, 9.9],
+    ["Maitreyi_Tower", 61.22, -242.8, 6.4, 8.6, -11.0, 12.9],
+    ["Maitreyi_E", 60.98, -215.96, 15.7, 26, -11.0, 6.6],
+    ["Maitreyi_NE", 63.23, -196.53, 18.7, 13, -11.0, 7.2],
+    ["Maitreyi_N", 33.81, -191.47, 41, 17.7, -11.0, 6.6],
+    ["Maitreyi_Mid", 28.14, -207.54, 14, 16, -11.0, 6.9],
+    ["Maitreyi_W", 9.68, -211.59, 12.7, 15, -11.0, 3.7],
+    ["Maitreyi_Tank", 46.21, -219.4, 5.2, 5.2, -11.0, 8.8],
+    ["Maitreyi_Post1", 8.98, -189.76, 0.4, 0.4, -11.0, 3.1],
+    ["Maitreyi_Post2", 10.2, -183.47, 0.4, 0.4, -11.0, 3.1],
+    ["Khosla_East", -235.3, -330.25, 65.4, 7.3, 0, 10.5],
+    ["Khosla_Tower", -238.9, -335.3, 5.2, 3.6, 0, 12.5],
+    ["Khosla_West", -278.55, -330.4, 11.7, 35.4, -1.5, 10.5],
+    ["Khosla_Link", -269.35, -331.3, 3.7, 6.6, 0, 10.1],
+    ["Khosla_Annex", -196.95, -331.1, 9.9, 8.6, 0, 3.7],
+    ["Khosla_Gate", -282.28, -363.18, 0.95, 0.95, 27, 2.5],
+    ["Khosla_Gate", -284.92, -358.02, 0.95, 0.95, 27, 2.5],
+    ["Khosla_Gate", -281.11, -361.97, 2.2, 0.12, 27, 1.9],
+    ["Khosla_Gate", -283.24, -357.78, 2.2, 0.12, 27, 1.9],
+    ["Khosla_Gate", -286.55, -354.81, 0.4, 6.2, 27, 1.75],
+    ["Khosla_Gate", -280.83, -366.04, 0.4, 5.4, 27, 1.75],
     ['PNB', -122.0, -27.5, 19.2, 9.7, -14.4, 3.85],          // PNB + shop units, one single-storey building
     ['Shops', -118.0, -52.0, 13.0, 7.0, 80, 4.0],            // red-tile stall with blue canopy
     ['Selfie wall', -86.83, -31.26, 0.4, 5.8, 160.6, 2.3],   // I love KNIT wall
@@ -419,7 +448,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     ['Selfie step 3', -89.0, -30.5, 3.4, 3.4, 160.6, 0.66]
   ];
   NEIGH.forEach(([, cx, cy, w, d, a, h]) => OBW(cx, cy, w, d, a, 0, h));
-  const SITE = {"field":[[-191.1,117.8],[-189.4,124.3],[-181.3,128.5],[-162.1,131.2],[-147.2,129.8],[-135.1,125.7],[-122.2,122.3],[-109.7,119.2],[-97.9,116.5],[-90.2,110.2],[-85.8,100.5],[-82.9,87.0],[-82.9,74.3],[-86.2,64.3],[-91.6,55.4],[-98.5,48.2],[-104.8,44.1],[-114.7,43.4],[-130.0,46.3],[-144.3,48.9],[-158.6,51.5],[-175.4,54.1],[-192.3,55.6],[-208.8,55.1],[-212.7,61.3],[-208.3,72.9],[-205.1,88.0],[-200.3,102.5],[-193.1,114.6]],"goals":[[-96.71,89.23],[-168.13,110.79]],"goalAng":-106.8,"net":[-190.28,103.39,163.2],"benches":[[-189.1,124.7,59.3],[-183.7,134.3,40.0],[-175.4,138.2,8.9],[-165.6,135.3,-14.8],[-152.0,131.7,-14.8],[-138.5,128.2,-14.8],[-125.0,124.6,-14.8],[-111.4,121.0,-14.8],[-97.9,117.4,-14.8],[-84.4,113.8,-14.8],[-70.8,110.3,-14.8]],"court":[-180.9,-368.4,28,15,-3.4],"boxes":[[-240.0,80.0,-130.0,165.0],[-345.0,-85.0,-440.0,-130.0],[80.0,185.0,5.0,145.0],[-375.0,-240.0,-20.0,95.0]]};
+  const SITE = {"field":[[-191.1,117.8],[-189.4,124.3],[-181.3,128.5],[-162.1,131.2],[-147.2,129.8],[-135.1,125.7],[-122.2,122.3],[-109.7,119.2],[-97.9,116.5],[-90.2,110.2],[-85.8,100.5],[-82.9,87.0],[-82.9,74.3],[-86.2,64.3],[-91.6,55.4],[-98.5,48.2],[-104.8,44.1],[-114.7,43.4],[-130.0,46.3],[-144.3,48.9],[-158.6,51.5],[-175.4,54.1],[-192.3,55.6],[-208.8,55.1],[-212.7,61.3],[-208.3,72.9],[-205.1,88.0],[-200.3,102.5],[-193.1,114.6]],"goals":[[-96.71,89.23],[-168.13,110.79]],"goalAng":-106.8,"net":[-190.28,103.39,163.2],"benches":[[-189.1,124.7,59.3],[-183.7,134.3,40.0],[-175.4,138.2,8.9],[-165.6,135.3,-14.8],[-152.0,131.7,-14.8],[-138.5,128.2,-14.8],[-125.0,124.6,-14.8],[-111.4,121.0,-14.8],[-97.9,117.4,-14.8],[-84.4,113.8,-14.8],[-70.8,110.3,-14.8]],"court":[-180.9,-368.4,28,15,-3.4],"boxes":[[-240.0,80.0,-130.0,165.0],[-345.0,-85.0,-440.0,-130.0],[80.0,185.0,5.0,145.0],[-375.0,-240.0,-20.0,95.0],[-85.0,85.0,-300.0,-130.0]]};
   {
     const ga = SITE.goalAng * Math.PI / 180;                      // goalposts, practice net and benches
     SITE.goals.forEach(([x, y]) => [-3.66, 3.66].forEach(q => OBW(x + Math.cos(ga) * q, y + Math.sin(ga) * q, 0.14, 0.14, 0, 0, 2.5)));
@@ -493,6 +522,8 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     if (bd > 0) { p.x = best[0]; p.z = -best[1]; }
   }
 
+  OBW(-235.3, -335.3, 65.4, 2.4, 0, 0, 0.3); OBW(-270.4, -330.6, 2.4, 35.4, -1.5, 0, 0.3); OBW(7.9, -186.3, 4.6, 7.2, -11, 0, 0.15);   // hostel verandah floors
+  [[-268.0,-335.8],[-264.73,-335.8],[-261.46,-335.8],[-258.19,-335.8],[-254.92,-335.8],[-251.65,-335.8],[-248.38,-335.8],[-245.11,-335.8],[-235.3,-335.8],[-232.03,-335.8],[-228.76,-335.8],[-225.49,-335.8],[-222.22,-335.8],[-218.95,-335.8],[-215.68,-335.8],[-212.41,-335.8],[-209.14,-335.8],[-205.87,-335.8],[-202.6,-335.8]].forEach(([x, y]) => OBW(x, y, 0.42, 0.62, 0, 0, 10));   // Khosla piers
   // ---------- places ----------
   const PLACES = {
     road:      { b: [-90, -15.5, 0],     look: [-20, -3, 7],   name: 'Main road, Bank of Baroda corner' },
@@ -509,11 +540,15 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     guest:     { b: [141.5, 91.5, 0],    look: [130.6, 108.4, 6], name: 'KNIT Guest House' },
     bhabha:    { b: [-297, -238.5, 0],   look: [-266, -213, 5], name: 'Bhabha Hostel' },
     ramanujan: { b: [-92, -326, 0],      look: [-108, -330.6, 3], name: 'Ramanujan Hostel' },
-    vs:        { b: [-287, -388, 0],     look: [-276, -412, 4], name: 'VS Hostel' }
+    vs:        { b: [-287, -388, 0],     look: [-276, -412, 4], name: 'VS Hostel' },
+    khosla:    { b: [-289.0, -363.6, 0],  look: [-240, -337, 5],  name: 'Khosla Hostel gate' },
+    maitreyi:  { b: [-9.5, -176.5, 0],   look: [10, -190, 4],    name: 'Maitreyi Hostel' }
   };
+  let crowd = null, game = null;                                            // people.js and mission.js, once they are loaded
   const player = { p: new THREE.Vector3(), feet: 0, vy: 0, yaw: 0, pitch: 0, grounded: true };
   let onPlace = null;
-  function goPlace(key) {
+  function goPlace(key, own) {
+    if (game && game.on && !own) { say('No shortcuts during the mission'); return; }
     const s = PLACES[key];
     player.p.set(s.b[0], 0, -s.b[1]); player.feet = s.b[2]; player.vy = 0;
     const tx = s.look[0], tz = -s.look[1], ty = s.look[2];
@@ -543,7 +578,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     if (e.code === 'KeyX' && !e.repeat) toggleSound();
     if (e.code === 'KeyH' && driving) sound.horn(true);
     const hot = { Digit1: 'road', Digit2: 'gate', Digit3: 'colonnade', Digit4: 'gap', Digit5: 'bank', Digit6: 'roof', Digit7: 'cross', Digit8: 'park', Digit9: 'admin',
-                  Digit0: 'ground', KeyK: 'maingate', KeyG: 'guest', KeyB: 'bhabha', KeyR: 'ramanujan', KeyV: 'vs' }[e.code];
+                  Digit0: 'ground', KeyK: 'maingate', KeyG: 'guest', KeyB: 'bhabha', KeyR: 'ramanujan', KeyV: 'vs', KeyL: 'khosla', KeyY: 'maitreyi' }[e.code];
     if (hot) goPlace(hot);
   });
   addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'KeyH') sound.horn(false); });
@@ -607,7 +642,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     scene.fog.color.set(night ? 0x1b2236 : 0xdfe7ea);
     hemi.intensity = night ? 0.12 : 0.85; sun.intensity = night ? 0.25 : 2.3;
     sun.color.set(night ? 0x9fb4e8 : 0xfff2de);
-    torch.intensity = night ? 1.4 : 0; torch.visible = night; jungle.night(night); car.night(night);
+    torch.intensity = night ? 1.4 : 0; torch.visible = night; jungle.night(night); car.night(night); if (game) game.night(night);
     nightMats.forEach(([m, col, k]) => { m.emissive.set(night ? col : 0x000000); m.emissiveIntensity = night ? k : 1; });
   }
   btnNight.addEventListener('click', () => { toggleNight(); btnNight.blur(); });
@@ -617,7 +652,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
 
   // ---------- minimap: north-up, centred on the player (Blender plan coords) ----------
   // road centrelines in metres, © OpenStreetMap contributors
-  const ROADS = {"965546904_0":{"w":6.4,"t":"road","pts":[[-94.4,-422.9],[-94.5,-387.5],[-92.3,-317.1],[-92.3,-310.2],[-92.7,-305.2],[-93.4,-301.2],[-94.5,-296.6],[-111.1,-235.8],[-128.8,-173.5],[-129.8,-169.1],[-130.3,-165.2],[-130.4,-161.3],[-130.1,-156.4],[-125.6,-119.0],[-124.6,-112.6],[-123.7,-107.8],[-90.8,20.4],[-63.3,120.5],[-58.7,135.3],[-56.4,141.6],[-53.5,148.0],[-50.8,153.0],[-43.7,165.0]]},"965837363_0":{"w":6.2,"t":"road","pts":[[-361.3,42.0],[-101.5,-21.1]]},"965837364_0":{"w":4.6,"t":"road","pts":[[-230.2,10.2],[-210.8,93.4],[-208.8,100.5],[-207.3,104.0],[-204.7,109.0],[-190.1,133.5],[-186.5,138.6],[-184.9,140.4],[-183.2,141.6],[-180.7,142.7],[-178.4,143.2],[-175.2,143.1],[-171.1,142.3],[-65.0,114.3]]},"965845499_0":{"w":4.4,"t":"road","pts":[[-247.7,-146.2],[-128.6,-143.9]]},"south_0":{"w":7.0,"t":"road","pts":[[-85.0,-420.5],[-108.2,-426.5],[-119.8,-429.8],[-130.6,-433.9],[-144.0,-440.0]]},"river_0":{"w":7.0,"t":"road","pts":[[185.0,96.8],[177.9,88.2],[170.7,78.6],[168.8,75.5],[165.3,67.7],[162.6,59.7],[160.4,51.4],[149.9,5.0]]},"kadipur_0":{"w":10.0,"t":"road","pts":[[-375.0,8.3],[-372.6,16.2],[-369.9,23.1],[-356.3,53.0],[-350.7,64.7],[-335.2,95.0]]},"965838557_0":{"w":5.0,"t":"dirt","pts":[[-94.6,-403.6],[-126.4,-403.5],[-136.0,-403.2],[-278.6,-391.8],[-281.7,-391.4],[-285.0,-390.5],[-287.5,-389.3],[-289.3,-387.8],[-290.3,-386.5],[-291.2,-384.9],[-291.5,-383.6],[-291.7,-381.0],[-291.7,-327.6],[-291.9,-323.4],[-292.2,-319.5],[-292.9,-316.0],[-294.7,-308.8],[-303.4,-279.7],[-304.7,-274.1],[-305.3,-269.7],[-305.6,-262.0],[-305.2,-218.8],[-305.3,-210.1],[-305.5,-206.5],[-306.1,-202.6],[-308.5,-190.4],[-310.1,-184.6],[-310.8,-182.8],[-311.9,-180.9],[-319.5,-170.2],[-322.7,-166.2],[-325.9,-162.5],[-327.9,-160.6],[-329.3,-159.6],[-345.0,-151.4]]},"admin_0":{"w":6.2,"t":"road","pts":[[-125.5,-118.5],[-120.5,-116.3],[-117.1,-115.3],[-113.1,-114.7],[-108.5,-114.6],[-96.3,-115.1],[-80.8,-116.1],[-46.8,-119.2],[-41.0,-119.4],[-35.2,-119.2],[-27.2,-118.5],[-18.7,-117.2],[-9.1,-115.2],[4.3,-111.9],[15.0,-110.0]]},"965542999_0":{"w":6.6,"t":"paver","pts":[[-100.9,-19.0],[-76.2,-19.6],[-40.4,-20.0],[-6.6,-20.0],[3.0,-19.8],[13.9,-19.3],[21.8,-18.4],[28.9,-17.1],[35.6,-15.1],[41.3,-12.9],[45.9,-10.6],[50.2,-7.8],[55.5,-3.7],[60.7,1.0],[64.7,5.1],[70.0,11.4],[75.1,17.8],[79.4,23.8],[82.6,29.0],[114.6,90.5],[116.2,93.0],[118.4,94.9],[120.9,96.0],[123.8,96.4],[130.1,96.4],[132.5,96.1],[134.1,95.7],[136.0,94.6],[137.6,93.4],[144.2,86.3],[147.1,83.6],[153.4,79.9],[167.4,72.3]]},"park_path_0":{"w":3.2,"t":"dirt","pts":[[-88.0,-35.5],[-80.0,-47.4],[-72.3,-57.2],[-67.0,-63.1],[-61.6,-68.8],[-56.9,-73.5],[-51.0,-79.0]]}};
+  const ROADS = {"khosla_0":{"w":3.6,"t":"road","pts":[[-289.3,-363.9],[-289.2,-363.8],[-289.0,-363.7],[-288.8,-363.6],[-288.4,-363.4],[-288.0,-363.1],[-287.4,-362.8],[-286.8,-362.5],[-286.1,-362.0],[-285.2,-361.6],[-284.3,-361.1],[-283.1,-360.5],[-281.9,-359.9],[-280.4,-359.2],[-278.9,-358.5],[-277.2,-357.7],[-275.4,-356.9],[-273.6,-356.0],[-271.7,-355.2],[-269.9,-354.3],[-268.0,-353.4],[-266.2,-352.4],[-264.3,-351.5],[-262.4,-350.5],[-260.6,-349.5],[-258.8,-348.5],[-257.0,-347.6],[-255.3,-346.8],[-253.7,-345.9],[-252.1,-345.2],[-250.6,-344.4],[-249.2,-343.7],[-247.8,-343.1],[-246.6,-342.5],[-245.4,-341.9],[-244.4,-341.4],[-243.5,-340.9],[-242.8,-340.4],[-242.2,-340.0],[-241.6,-339.7],[-241.3,-339.3],[-240.9,-339.1],[-240.6,-338.8],[-240.4,-338.6],[-240.2,-338.4],[-240.0,-338.3],[-239.9,-338.2]]},"maitreyi_0":{"w":3.4,"t":"dirt","pts":[[-112.6,-219.5],[-112.4,-219.5],[-112.0,-219.5],[-111.4,-219.6],[-110.6,-219.7],[-109.6,-219.7],[-108.4,-219.8],[-106.9,-219.9],[-105.3,-220.1],[-103.6,-220.2],[-101.8,-220.3],[-100.0,-220.5],[-98.1,-220.6],[-96.1,-220.8],[-94.0,-221.0],[-91.9,-221.2],[-89.7,-221.3],[-87.5,-221.5],[-85.2,-221.6],[-82.9,-221.8],[-80.5,-221.9],[-78.1,-221.9],[-75.7,-222.0],[-73.2,-222.0],[-70.8,-222.0],[-68.3,-221.9],[-65.9,-221.6],[-63.6,-221.2],[-61.4,-220.8],[-59.2,-220.1],[-57.1,-219.4],[-55.0,-218.5],[-53.0,-217.5],[-51.0,-216.4],[-49.0,-215.2],[-47.0,-213.9],[-45.0,-212.6],[-43.0,-211.1],[-41.0,-209.5],[-39.0,-207.9],[-37.0,-206.1],[-35.0,-204.4],[-33.0,-202.7],[-31.0,-201.1],[-29.0,-199.4],[-27.0,-197.8],[-25.0,-196.3],[-23.0,-194.8],[-21.0,-193.2],[-19.1,-191.9],[-17.2,-190.6],[-15.4,-189.4],[-13.6,-188.3],[-11.9,-187.4],[-10.3,-186.5],[-8.8,-185.8],[-7.2,-185.2],[-5.8,-184.7],[-4.4,-184.3],[-3.1,-184.0],[-1.8,-183.9],[-0.6,-183.8],[0.5,-183.9],[1.6,-184.1],[2.7,-184.4],[3.7,-184.7],[4.5,-185.0],[5.3,-185.2],[6.1,-185.4],[6.7,-185.6],[7.3,-185.7],[7.8,-185.8],[8.2,-185.9],[8.6,-186.0],[8.9,-186.0],[9.2,-186.1],[9.4,-186.1],[9.6,-186.1],[9.7,-186.2]]},"maitreyi_1":{"w":3.0,"t":"dirt","pts":[[-90.3,-288],[-90.1,-287.9],[-89.6,-287.8],[-89.0,-287.6],[-88.1,-287.4],[-86.9,-287.1],[-85.6,-286.7],[-84.0,-286.2],[-82.3,-285.8],[-80.4,-285.2],[-78.6,-284.7],[-76.7,-284.2],[-74.8,-283.6],[-72.9,-283.0],[-71.0,-282.4],[-69.0,-281.8],[-67.0,-281.2],[-65.2,-280.4],[-63.5,-279.4],[-61.9,-278.2],[-60.6,-276.8],[-59.3,-275.2],[-58.3,-273.5],[-57.4,-271.6],[-56.6,-269.4],[-55.9,-267.2],[-55.3,-265.0],[-54.8,-262.6],[-54.3,-260.2],[-53.9,-257.6],[-53.6,-255.0],[-53.3,-252.4],[-53.2,-249.6],[-52.9,-246.8],[-52.5,-243.9],[-52.1,-241.0],[-51.6,-238.0],[-51.0,-234.9],[-50.4,-231.8],[-49.7,-228.6],[-48.8,-225.4],[-48.1,-222.5],[-47.5,-220.1],[-47.0,-218.1],[-46.6,-216.4],[-46.3,-215.2],[-46.1,-214.4],[-46,-214]]},"965546904_0":{"w":6.4,"t":"road","pts":[[-94.4,-422.9],[-94.5,-387.5],[-92.3,-317.1],[-92.3,-310.2],[-92.7,-305.2],[-93.4,-301.2],[-94.5,-296.6],[-111.1,-235.8],[-128.8,-173.5],[-129.8,-169.1],[-130.3,-165.2],[-130.4,-161.3],[-130.1,-156.4],[-125.6,-119.0],[-124.6,-112.6],[-123.7,-107.8],[-90.8,20.4],[-63.3,120.5],[-58.7,135.3],[-56.4,141.6],[-53.5,148.0],[-50.8,153.0],[-43.7,165.0]]},"965837363_0":{"w":6.2,"t":"road","pts":[[-361.3,42.0],[-101.5,-21.1]]},"965837364_0":{"w":4.6,"t":"road","pts":[[-230.2,10.2],[-210.8,93.4],[-208.8,100.5],[-207.3,104.0],[-204.7,109.0],[-190.1,133.5],[-186.5,138.6],[-184.9,140.4],[-183.2,141.6],[-180.7,142.7],[-178.4,143.2],[-175.2,143.1],[-171.1,142.3],[-65.0,114.3]]},"965845499_0":{"w":4.4,"t":"road","pts":[[-247.7,-146.2],[-128.6,-143.9]]},"south_0":{"w":7.0,"t":"road","pts":[[-85.0,-420.5],[-108.2,-426.5],[-119.8,-429.8],[-130.6,-433.9],[-144.0,-440.0]]},"river_0":{"w":7.0,"t":"road","pts":[[185.0,96.8],[177.9,88.2],[170.7,78.6],[168.8,75.5],[165.3,67.7],[162.6,59.7],[160.4,51.4],[149.9,5.0]]},"kadipur_0":{"w":10.0,"t":"road","pts":[[-375.0,8.3],[-372.6,16.2],[-369.9,23.1],[-356.3,53.0],[-350.7,64.7],[-335.2,95.0]]},"965838557_0":{"w":5.0,"t":"dirt","pts":[[-94.6,-403.6],[-126.4,-403.5],[-136.0,-403.2],[-278.6,-391.8],[-281.7,-391.4],[-285.0,-390.5],[-287.5,-389.3],[-289.3,-387.8],[-290.3,-386.5],[-291.2,-384.9],[-291.5,-383.6],[-291.7,-381.0],[-291.7,-327.6],[-291.9,-323.4],[-292.2,-319.5],[-292.9,-316.0],[-294.7,-308.8],[-303.4,-279.7],[-304.7,-274.1],[-305.3,-269.7],[-305.6,-262.0],[-305.2,-218.8],[-305.3,-210.1],[-305.5,-206.5],[-306.1,-202.6],[-308.5,-190.4],[-310.1,-184.6],[-310.8,-182.8],[-311.9,-180.9],[-319.5,-170.2],[-322.7,-166.2],[-325.9,-162.5],[-327.9,-160.6],[-329.3,-159.6],[-345.0,-151.4]]},"admin_0":{"w":6.2,"t":"road","pts":[[-125.5,-118.5],[-120.5,-116.3],[-117.1,-115.3],[-113.1,-114.7],[-108.5,-114.6],[-96.3,-115.1],[-80.8,-116.1],[-46.8,-119.2],[-41.0,-119.4],[-35.2,-119.2],[-27.2,-118.5],[-18.7,-117.2],[-9.1,-115.2],[4.3,-111.9],[15.0,-110.0]]},"965542999_0":{"w":6.6,"t":"paver","pts":[[-100.9,-19.0],[-76.2,-19.6],[-40.4,-20.0],[-6.6,-20.0],[3.0,-19.8],[13.9,-19.3],[21.8,-18.4],[28.9,-17.1],[35.6,-15.1],[41.3,-12.9],[45.9,-10.6],[50.2,-7.8],[55.5,-3.7],[60.7,1.0],[64.7,5.1],[70.0,11.4],[75.1,17.8],[79.4,23.8],[82.6,29.0],[114.6,90.5],[116.2,93.0],[118.4,94.9],[120.9,96.0],[123.8,96.4],[130.1,96.4],[132.5,96.1],[134.1,95.7],[136.0,94.6],[137.6,93.4],[144.2,86.3],[147.1,83.6],[153.4,79.9],[167.4,72.3]]},"park_path_0":{"w":3.2,"t":"dirt","pts":[[-88.0,-35.5],[-80.0,-47.4],[-72.3,-57.2],[-67.0,-63.1],[-61.6,-68.8],[-56.9,-73.5],[-51.0,-79.0]]}};
   const mc = mapEl.querySelector('canvas'), live = mc.getContext('2d'); let mg = live;
   const MPX = 2.4;   // canvas px per metre (about 190 m across)
   let camBX = 0, camBY = 0;
@@ -660,7 +695,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     });
     { const [cx, cy, w, d, a] = SITE.court; mg.save(); mg.translate(mx(cx), my(cy)); mg.rotate(-a * Math.PI / 180); mg.fillStyle = '#2b4f9e'; mg.fillRect(-w / 2 * MPX, -d / 2 * MPX, w * MPX, d * MPX); mg.restore(); }
     mg.fillStyle = '#2a2624'; mg.fillText('Main building', mx(-44.7), my(34)); mg.fillText('Sports ground', mx(-150), my(88));
-    mg.fillText('Bhabha', mx(-252), my(-208)); mg.fillText('Ramanujan', mx(-124), my(-330)); mg.fillText('VS', mx(-303), my(-418)); mg.fillText('Guest', mx(127), my(112)); mg.fillStyle = '#f6efe8'; mg.fillText('Main gate', mx(-334), my(54));
+    mg.fillText('Bhabha', mx(-252), my(-208)); mg.fillText('Ramanujan', mx(-124), my(-330)); mg.fillText('VS', mx(-303), my(-418)); mg.fillText('Khosla', mx(-236), my(-333)); mg.fillText('Maitreyi', mx(36), my(-234)); mg.fillText('Guest', mx(127), my(112)); mg.fillStyle = '#f6efe8'; mg.fillText('Main gate', mx(-334), my(54));
     // admin block (rotated ring around a courtyard)
     mg.save(); mg.translate(mx(ADMIN.cx), my(ADMIN.cy)); mg.rotate(-ADMIN.ang);
     mg.fillStyle = '#e3c39a'; mg.fillRect(-26.4 * MPX, -12.5 * MPX, 52.8 * MPX, 25 * MPX);
@@ -677,6 +712,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     mg.fillStyle = 'rgba(246,239,232,0.7)'; mg.font = '600 13px "Public Sans", sans-serif'; mg.textAlign = 'center'; mg.fillText('N', mc.width - 14, 20);
     const fx = -Math.sin(heading), fy = Math.cos(heading);   // the arrow shows where the man faces
     if (!driving) { const cx = mc.width / 2 + (car.st.x - player.p.x) * MPX, cy = mc.height / 2 + (car.st.z - player.p.z) * MPX; mg.save(); mg.translate(cx, cy); mg.rotate(-car.st.a); mg.fillStyle = '#ff5a4f'; mg.fillRect(-4, -8, 8, 16); mg.restore(); }
+    if (game) game.mapDots(mg, mc, MPX);
     const px = mc.width / 2, py = mc.height / 2, a = Math.atan2(-fy, fx);
     mg.save(); mg.translate(px, py); mg.rotate(a);
     mg.fillStyle = '#efdc98'; mg.beginPath(); mg.moveTo(13, 0); mg.lineTo(-8, 8); mg.lineTo(-4, 0); mg.lineTo(-8, -8); mg.closePath(); mg.fill();
@@ -719,7 +755,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     const all = new Uint8Array(got); let o = 0; parts.forEach(q => { all.set(q, o); o += q.length; }); return all.buffer;
   }
   (async () => {
-    const buf = await fetchWithBar('campus.bin?v=61b78428'), hl = new DataView(buf).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl))), at = 4 + hl;
+    const buf = await fetchWithBar('campus.bin?v=3d2aaa42'), hl = new DataView(buf).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl))), at = 4 + hl;
     const dirt = dirtTexture(), lam = o => new THREE.MeshLambertMaterial(o), glass = lam({ color: 0x0c1417 }), lamp = lam({ color: 0xf5e6c4 });
     const mats = { plain, paver: lam({ map: paverTexture() }), dirt: lam({ map: dirt }), sand: lam({ map: sandTexture(), color: 0xd6c8b0 }), glass, lamp }, TILE = { paver: 2, dirt: 14, sand: 30 };
     nightMats.push([glass, 0xffd28a, 1.3], [lamp, 0xffe2a8, 2.5]);
@@ -733,13 +769,13 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
       if (m.k === 'plain') { const c = new Uint8Array(buf, at + m.c, m.n), K = new Float32Array(m.n * 3); for (let i = 0, b = 0; i < m.n; i++, b += 3) { const v = head.pal[c[i]]; K[b] = v[0]; K[b + 1] = v[1]; K[b + 2] = v[2]; } g.setAttribute('color', new THREE.BufferAttribute(K, 3)); }
       else if (!mat) { const [, c, a] = m.k.split(':'); mat = mats[m.k] = lam({ color: new THREE.Color(...head.pal[+c]), transparent: true, opacity: +a, side: THREE.DoubleSide }); }
       const o = new THREE.Mesh(g, mat); if (TILE[m.k]) planarUV(o, TILE[m.k]);
-      o.castShadow = !!m.s; o.receiveShadow = true; o.matrixAutoUpdate = false; scene.add(o);
+      if (m.k === 'dirt') o.renderOrder = -3; o.castShadow = !!m.s; o.receiveShadow = true; o.matrixAutoUpdate = false; scene.add(o);
       if (++count % 8 === 0) await breathe();
     }
     const horizon = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), mats.dirt);
-    horizon.rotation.x = -Math.PI / 2; horizon.position.set(-80, -0.12, 140); planarUV(horizon, 14.0); scene.add(horizon);
+    horizon.renderOrder = -4; horizon.rotation.x = -Math.PI / 2; horizon.position.set(-80, -0.12, 140); planarUV(horizon, 14.0); scene.add(horizon);
     renderer.shadowMap.needsUpdate = true; barEl.style.width = '100%'; wake();
-    goBtn.disabled = false; goBtn.textContent = coarse ? 'Tap to start walking' : 'Click to start walking'; hereEl.textContent = 'Ready';
+    goBtn.disabled = goMission.disabled = false; goBtn.textContent = coarse ? 'Tap to start walking' : 'Click to start walking'; hereEl.textContent = 'Ready';
   })().catch(err => { goBtn.textContent = 'The model failed to load. Reload the page to try again.'; console.error(err); });
 
   goBtn.addEventListener('click', () => {
@@ -770,6 +806,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
 
   // ---------- the walking man (built from simple shapes, faces -Z) ----------
   const man = (() => {
+    let swing = 0, armed = false;
     const mat = (c, r = 0.8) => new THREE.MeshStandardMaterial({ color: new THREE.Color(c).convertSRGBToLinear(), roughness: r });
     const skin = mat(0xa8744f, 0.65), hair = mat(0x1a1412, 0.9), shirt = mat(0x3f78b5), jeans = mat(0x27324a, 0.9), shoe = mat(0xe9e6df, 0.6), sole = mat(0x3a3a3a), bag = mat(0x9c2f27, 0.75), belt = mat(0x2b1d14);
     const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
@@ -812,7 +849,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     blob.rotation.x = -Math.PI / 2; blob.position.y = 0.09; root.add(blob);
     let phase = 0, spd = 0, air = 0, time = 0; const ease = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
     return {
-      root, get speed() { return spd; }, get phase() { return phase; },
+      root, hand: aR.el, set swing(v) { swing = v; }, set armed(v) { armed = v; }, get speed() { return spd; }, get phase() { return phase; },
       update(dt, speed, grounded) {
         time += dt; spd = ease(spd, speed, 10, dt); air = ease(air, grounded ? 0 : 1, 12, dt);
         const go = Math.min(1, spd / 2.2), run = Math.max(0, Math.min(1, (spd - 4) / 3.5));
@@ -822,6 +859,8 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
         setLeg(L, sw, cw, 0.7); setLeg(Rr, -sw, -cw, 0.25);
         const B = go * (0.45 + 0.5 * run) * (1 - air), bend = 0.18 + go * 0.2 + run * 1.05 + air * 0.5;
         aL.sh.rotation.x = -B * sw + air * 0.5; aR.sh.rotation.x = B * sw + air * 0.5; aL.el.rotation.x = aR.el.rotation.x = bend;
+        if (armed) { aR.sh.rotation.x = aR.sh.rotation.x * 0.4 + 0.25; aR.el.rotation.x = 0.75 + run * 0.4; }
+        if (swing > 0) { const k = swing > 0.62 ? (1 - swing) / 0.38 : swing > 0.45 ? 1 - (0.62 - swing) / 0.17 * 1.35 : -0.35 + (0.45 - swing) / 0.45 * 0.35; aR.sh.rotation.x = 1.0 + k * 1.75; aR.el.rotation.x = 0.35 + Math.max(0, k) * 0.7; }
         hips.position.y = 0.92 - 0.03 * run + Math.abs(cw) * go * (0.025 + 0.035 * run) - 0.02 * go; hips.rotation.y = 0.1 * go * sw; chest.rotation.y = -0.18 * go * sw;
         chest.rotation.x = -(0.03 * go + 0.17 * run); chest.scale.y = 1 + (1 - go) * 0.006 * Math.sin(time * 2.1); head.rotation.x = 0.1 * run;
       }
@@ -854,9 +893,11 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     [1.0, [[-238,-150],[-136,-150],[-138,-172],[-118,-232],[-101,-284],[-168,-262],[-226,-262],[-234,-240]]],                         // east of Bhabha
     [0.45, [[-298,-242],[-240,-242],[-226,-262],[-168,-266],[-166,-302],[-206,-308],[-208,-396],[-286,-386],[-288,-300]]],            // scrub between the hostels
     [0.4, [[-343,-168],[-314,-192],[-312,-262],[-298,-322],[-298,-384],[-343,-404]]],
+    [0.9, [[-84,-131],[84,-131],[84,-172],[10,-166],[-12,-176],[-34,-192],[-60,-212],[-84,-214]]],                                      // between the Admin Block and Maitreyi
+    [0.4, [[-84,-230],[-58,-230],[-42,-216],[-10,-236],[58,-254],[70,-190],[84,-186],[84,-299],[-84,-299]]],
     [0.4, [[-338,-436],[-150,-436],[-112,-414],[-250,-404],[-262,-430]]]
   ];
-  const CLEAR = [[-140,-100,-64,-10],[-100,-72,-44,-8],[-54,18,-122,-64],[-111,-86,-352,-296],[-312,-262,-246,-218],[-322,-244,-408,-384],[112,150,86,132],[-90,78,-34,14],[-82,24,26,118],[-352,-322,20,50],[-24,30,-34,-22]];
+  const CLEAR = [[-100,-78,-26,11],[-264,-206,-350,-334],[-292,-262,-366,-348],[-12,8,-196,-176],[-140,-100,-64,-10],[-100,-72,-44,-8],[-54,18,-122,-64],[-111,-86,-352,-296],[-312,-262,-246,-218],[-322,-244,-408,-384],[112,150,86,132],[-90,78,-34,14],[-82,24,26,118],[-352,-322,20,50],[-24,30,-34,-22]];
   const jungle = (() => {
     let seed = 20261227; const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
     const lin = h => new THREE.Color(h).convertSRGBToLinear(), mix = (a, b, t) => a + (b - a) * t;
@@ -942,7 +983,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
 
     // scatter
     const inside = (P, x, y) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < (P[j][0] - P[i][0]) * (y - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
-    const segs = []; for (const k in ROADS) ROADS[k].pts.forEach((p, i, a) => { if (i) segs.push([a[i - 1], p, ROADS[k].w / 2]); });
+    const segs = []; for (const k in ROADS) ROADS[k].pts.forEach((p, i, a) => { if (i && (p[0] !== a[i - 1][0] || p[1] !== a[i - 1][1])) segs.push([a[i - 1], p, ROADS[k].w / 2]); });
     const roadGap = (x, y) => { let m = 1e9; for (const [a, b, w] of segs) { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy))); m = Math.min(m, Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t) - w); } return m; };
     const built = (x, y, m) => wallsNear(x, -y).col.some(b => b.bot < 3 && x > b.minX - m && x < b.maxX + m && -y > b.minZ - m && -y < b.maxZ + m) || wallsNear(x, -y).obb.some(b => { const [lx, ly] = toLocal(b, x, y); return Math.abs(lx) < b.hx + m && Math.abs(ly) < b.hy + m; });
     const kept = (x, y) => CLEAR.some(c => x > c[0] && x < c[1] && y > c[2] && y < c[3]) || inside(PARK.poly, x, y) || inside(SITE.field, x, y) || Math.hypot(x - SITE.court[0], y - SITE.court[1]) < 18;
@@ -963,8 +1004,8 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     });
 
     // darker leaf-litter floor under the trees
-    const floor = new THREE.MeshLambertMaterial({ map: dirtTexture(), color: new THREE.Color(0.5, 0.47, 0.32), polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
-    FOREST.forEach(([den, P]) => { if (den < 0.6) return; const g = new THREE.ShapeGeometry(new THREE.Shape(P.map(p => new THREE.Vector2(p[0], p[1])))); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, floor); m.position.y = 0.02; planarUV(m, 9); m.receiveShadow = true; scene.add(m); });
+    const floor = new THREE.MeshLambertMaterial({ map: dirtTexture(), color: new THREE.Color(0.5, 0.47, 0.32), depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+    FOREST.forEach(([den, P]) => { if (den < 0.6) return; const g = new THREE.ShapeGeometry(new THREE.Shape(P.map(p => new THREE.Vector2(p[0], p[1])))); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, floor); m.position.y = 0.02; planarUV(m, 9); m.receiveShadow = true; m.renderOrder = -2; scene.add(m); });
 
     const NEAR = [44, 44, 48, 44, 34, 30], FAR = [900, 900, 900, 900, 150, 110];
     const mk = (g, m, n, cast) => { const o = new THREE.InstancedMesh(g, m, Math.max(1, n)); o.frustumCulled = false; o.castShadow = cast; o.receiveShadow = false; o.count = 0; scene.add(o); return o; };
@@ -981,7 +1022,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
       });
     }
     return {
-      onRoad: (x, y) => roadGap(x, y) < 0.3 || (y > -24.2 && y < -9 && x > -100 && x < 78) || (x > -88 && x < -71 && y > -9.5 && y < 15), sort, time, counts: all.map(a => a.length), setDetail(d) { detail = d; },
+      trees: all, onRoad: (x, y) => roadGap(x, y) < 0.3 || (y > -24.2 && y < -9 && x > -100 && x < 78) || (x > -88 && x < -71 && y > -9.5 && y < 15), sort, time, counts: all.map(a => a.length), setDetail(d) { detail = d; },
       night(on) { cards.forEach(c => c.m.color.setScalar(on ? 0.1 : 1)); },
       block(p, feet, pad = 0.3) {                                            // tree trunks are solid
         if (feet > 3) return; const x = p.x, y = -p.z, cx = Math.floor(x / 8), cy = Math.floor(y / 8);
@@ -1014,11 +1055,11 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
       const pm = new THREE.PMREMGenerator(renderer), t = pm.fromScene(s, 0.015).texture; pm.dispose(); return t;
     })();
     const std = o => new THREE.MeshStandardMaterial(Object.assign({ envMap: env, side: THREE.DoubleSide }, o));
-    const M = {
+    const finishes = () => ({
       paint: std({ metalness: 0.32, roughness: 0.2, envMapIntensity: 1 }), chrome: std({ metalness: 0.95, roughness: 0.24, envMapIntensity: 1.05 }), matte: new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }),
       gloss: std({ metalness: 0, roughness: 0.07, envMapIntensity: 0.9 }), head: std({ metalness: 0.4, roughness: 0.2, emissive: 0xfff4dc, emissiveIntensity: 0 }), tail: std({ metalness: 0.1, roughness: 0.2, emissive: 0xff1a10, emissiveIntensity: 0 }),
       glass: std({ metalness: 0, roughness: 0.04, transparent: true, opacity: 0.72, depthWrite: false }), clear: std({ metalness: 0, roughness: 0.05, transparent: true, opacity: 0.2, depthWrite: false })
-    };
+    }), M = finishes();
     const spots = [0, 1, 2, 3].map(() => { const s = new THREE.Group(), w = new THREE.Group(); s.add(w); root.add(s); return { s, w, r: 0.33 }; });
     const bc = document.createElement('canvas'); bc.width = 64; bc.height = 128; const bg = bc.getContext('2d'); bg.filter = 'blur(7px)'; bg.fillStyle = 'rgba(0,0,0,0.72)'; bg.fillRect(12, 14, 40, 100);
     const blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(bc), transparent: true, depthWrite: false })); blob.rotation.x = -Math.PI / 2; blob.position.y = 0.075; root.add(blob);
@@ -1052,7 +1093,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     const show = () => { root.position.set(st.x, st.y, st.z); root.rotation.y = st.a; spots.forEach((w, i) => { w.s.rotation.y = i < 2 ? st.steer : 0; w.w.rotation.x = -(st.spin / w.r % (Math.PI * 2)); }); shell.rotation.set(st.pitch, 0, st.roll); };
     const reach = () => dim.len / 2 - 0.92;
     return {
-      root, st, show, use, setPaint, get spec() { return spec; }, get dim() { return dim; }, get ready() { return ready; }, get paint() { return colour[spec.id] || spec.paint; },
+      root, st, show, use, setPaint, finishes, fetch: id => get(id), finishName: m => Object.keys(M).find(k => M[k] === m), get spec() { return spec; }, get dim() { return dim; }, get ready() { return ready; }, get paint() { return colour[spec.id] || spec.paint; },
       night(on) { for (const k in M) if (M[k].envMap) M[k].envMapIntensity = on ? 0.13 : 1; },
       lights(on, brake) { M.head.emissiveIntensity = on ? 1.6 : 0; M.tail.emissiveIntensity = brake ? 2.4 : on ? 0.8 : 0; if (beam.visible !== on) beam.visible = on; },
       free(x, z, a) {                                                       // is there room for the car here?
@@ -1143,7 +1184,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
       else if (!down && hornN) { const h = hornN; hornN = null; ease(h.g.gain, 0, 0.025); h.o.forEach(o => o.stop(now() + 0.2)); setTimeout(() => h.g.disconnect(), 400); }
     }
     document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
-    return { start, drive, walk, nature, door, horn, engineOn, engineOff, get ctx() { return ac; }, get out() { return out; }, get on() { return on; }, get rpm() { return rpm; }, get gear() { return gear; }, get running() { return !!eng; }, toggle() { on = !on; if (ac) ease(out.gain, on ? 0.8 : 0, 0.03); return on; } };
+    return { tone: (...a) => { if (ac) tone(...a); }, burst: (...a) => { if (ac) burst(...a); }, near(x, z, f) { const v = 1 - Math.hypot(x - player.p.x, z - player.p.z) / 110; if (ac && v > 0.04) f(v); }, start, drive, walk, nature, door, horn, engineOn, engineOff, get ctx() { return ac; }, get out() { return out; }, get on() { return on; }, get rpm() { return rpm; }, get gear() { return gear; }, get running() { return !!eng; }, toggle() { on = !on; if (ac) ease(out.gain, on ? 0.8 : 0, 0.03); return on; } };
   })();
 
   let driving = false; const btnCar = document.getElementById('btn-car'), tip = document.getElementById('tip'), speedo = document.getElementById('speedo');
@@ -1199,7 +1240,6 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
   btnSound.addEventListener('click', () => { toggleSound(); btnSound.blur(); });
   btnHorn.addEventListener('pointerdown', e => { e.preventDefault(); sound.horn(true); }); ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => btnHorn.addEventListener(t, () => sound.horn(false)));
   addEventListener('blur', () => sound.horn(false));
-  car.use(CARS[0].id).then(() => { paintGarage(); wake(); }).catch(e => console.error(e));
 
   onPlace = () => { heading = player.yaw; camFeet = null; if (driving) { driving = false; car.st.v = car.st.slip = 0; speedo.hidden = true; car.lights(false, false); sound.engineOff(); } };
   onPlace();
@@ -1217,7 +1257,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
   function step(dt) {
     if (driving) { drive(dt); return; }
     let moved = 0;
-    if (started) {
+    if (started && !(game && game.frozen)) {
       let fx = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + joy.x;
       let fz = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) + joy.y;
       const l = Math.hypot(fx, fz); if (l > 1) { fx /= l; fz /= l; }
@@ -1275,13 +1315,13 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
   function frame(now) {
     requestAnimationFrame(frame);
     const moving = started && (driving || !player.grounded || man.speed > 0.05 || joy.x || joy.y || keys.KeyW || keys.KeyA || keys.KeyS || keys.KeyD || keys.ArrowUp || keys.ArrowDown || keys.ArrowLeft || keys.ArrowRight || now - lastLook < 300), parked = driving && Math.abs(car.st.v) < 0.02 && now - lastLook > 1500 && !(keys.KeyW || keys.KeyS || keys.ArrowUp || keys.ArrowDown || joy.y);
-    const busy = (moving && !parked) || now < busyUntil, focus = document.hasFocus();
+    const busy = (moving && !parked) || now < busyUntil || !!(game && game.on), focus = document.hasFocus();
     const gap = busy ? 1000 / 60 - 4 : !focus ? 500 : !started ? 200 : 1000 / 20;   // 60, 2, 5 or 20 pictures a second
     if (now - lastDraw < gap) return;
     lastDraw = now;
     const raw = clock.getDelta(), dt = Math.min(raw, 0.05);
     if (busy && wasBusy) tuneQuality(raw); wasBusy = busy;
-    jungle.time.value += dt; step(dt); placeCamera(dt);
+    jungle.time.value += dt; step(dt); placeCamera(dt); if (crowd && started) { crowd.step(dt); if (game) game.step(dt); crowd.draw(); }
     sky.position.copy(camera.position);
     if (Math.hypot(player.p.x - shadowAt.x, player.p.z - shadowAt.z) > 9) {    // trees are re-sorted and shadows redrawn only every few steps
       jungle.sort(player.p.x, -player.p.z);
@@ -1290,12 +1330,32 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     if (night) torch.position.set(player.p.x, player.feet + 2.4, player.p.z);
     renderer.render(scene, camera); drawn++;
     if (mapTick++ % 6 === 0 || !busy) {
-      carHud(); sound.nature(); const key = [player.p.x.toFixed(1), player.p.z.toFixed(1), heading.toFixed(2), driving, car.st.x.toFixed(1), car.st.z.toFixed(1)].join();
+      carHud(); sound.nature(); const key = [player.p.x.toFixed(1), player.p.z.toFixed(1), heading.toFixed(2), driving, car.st.x.toFixed(1), car.st.z.toFixed(1), game ? game.mapKey : ''].join();
       if (!mapEl.hidden && key !== seen) { seen = key; drawMap(); }
     }
   }
   let drawn = 0;
-  window.knitWalk = { sound, pickCar, toggleGarage, CARS, get drawn() { return drawn; }, wake, car, useCar, isDriving: () => driving, jungle, renderer, scene, player, step, placeCamera, camera, keys, man, goPlace };   // handy for testing from the console
+
+  // ---------- extra files, fetched only when they are needed ----------
+  const parts = {}, part = name => parts[name] || (parts[name] = new Promise((ok, no) => {
+    const e = document.createElement('script'); e.src = name + '.js?v=42e62809'; e.onload = () => ok(window.KNIT[name]); e.onerror = () => { delete parts[name]; e.remove(); no(new Error(name + '.js did not load')); }; document.head.append(e);
+  }));
+  const G = {                                                                // what those files may use
+    THREE, scene, renderer, camera, player, ROADS, SITE, resolve, groundAt, solidAt, jungle, bake, car, man, sound, keys, coarse, wake, say, useCar, goPlace, requestLock,
+    addWall(...a) { OBW(...a); const b = OBB[OBB.length - 1]; wallGrid = null; return () => { OBB.splice(OBB.indexOf(b), 1); wallGrid = null; }; },
+    get driving() { return driving; }, get third() { return third; }, get night() { return night; }, get started() { return started; }, get locked() { return locked; }, get heading() { return heading; }, set heading(v) { heading = v; }, set tipUntil(v) { tipUntil = v; }
+  };
+  const loadPeople = async () => { const make = await part('people'); if (!crowd) { crowd = make(G); wake(); } return crowd; };
+  const firstCar = () => car.use(CARS[0].id).then(() => { paintGarage(); wake(); }).catch(e => console.error(e));
+  const btnMission = document.getElementById('btn-mission'), goMission = document.getElementById('go-mission');
+  async function toggleMission() {
+    if (game && game.on) { game.quit(); return; } if (btnMission.disabled) return; btnMission.disabled = true; const was = btnMission.textContent; btnMission.textContent = 'Loading…';
+    try { const [P, make] = await Promise.all([loadPeople(), part('mission')]); if (!game) game = make(G, P); btnMission.textContent = was; game.begin(); } catch (e) { console.error(e); btnMission.textContent = was; say('The mission did not load. Check your connection and try again'); } finally { btnMission.disabled = false; wake(); }
+  }
+  btnMission.addEventListener('click', () => { toggleMission(); btnMission.blur(); }); goMission.addEventListener('click', () => { goBtn.click(); toggleMission(); });
+  addEventListener('keydown', e => { if (started && e.code === 'KeyT' && !e.repeat && !(game && game.on)) toggleMission(); });
+  goBtn.addEventListener('click', () => { setTimeout(() => loadPeople().catch(e => console.error(e)), 1200); setTimeout(() => { if (!car.ready) firstCar(); }, 300); }, { once: true });
+  window.knitWalk = { G, get crowd() { return crowd; }, get game() { return game; }, toggleMission, frame, solidAt, resolve, groundAt, PLACES, sound, pickCar, toggleGarage, CARS, get drawn() { return drawn; }, wake, car, useCar, isDriving: () => driving, jungle, renderer, scene, player, step, placeCamera, camera, keys, man, goPlace };   // handy for testing from the console
   frame(performance.now());
 })();
 </script>

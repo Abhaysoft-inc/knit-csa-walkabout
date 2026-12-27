@@ -8,7 +8,8 @@ What's in it:
 - KNIT main gate, KNIT Rd and the Effulgence Chauraha crossroads
 - CSA and academic blocks, and the main academic building behind them
 - Administrative Block, Alumni Park, sports ground and guest house
-- Bhabha, Ramanujan and VS (Vikram Sarabhai) hostels
+- Bhabha, Khosla, Maitreyi, Ramanujan and VS (Vikram Sarabhai) hostels
+- Students who roam the campus, and a mission: smash SMT's parked car without getting caught (all characters are made up)
 - Trees and bushes where the satellite view shows them
 
 The buildings were modelled in Blender from Street View and satellite views and exported to `knit-csa.glb`. Sizes, heights and unseen sides are estimates.
@@ -18,6 +19,7 @@ The buildings were modelled in Blender from Street View and satellite views and 
 - **E** call the car, get in, get out. Drive with W A S D, brake with Space
 - **F** garage: pick one of five cars and its colour. **H** horn, **X** sound on / off
 - **C** third / first person, **Scroll** camera distance
+- **T** or the Mission button: start the mission. **Click** or **J** hit, **Q** hide or take out the weapon, **Z** change weapon
 - **0 to 9** and the menu at the top right: jump to a place
 - **N** day / night, **M** minimap
 - Phones: left pad to walk or drive, drag on the right side to look, buttons for the car and the view
@@ -33,3 +35,6 @@ All five are from Sketchfab under [CC BY 4.0](https://creativecommons.org/licens
 - [Mercedes S-class](https://sketchfab.com/3d-models/mercedes-s-class-8095e37cc664438d9e0995481280da97) by SipanBareyan
 
 All sounds are generated in the browser. Car names belong to their owners; this student project is not connected to them.
+
+## Files
+`index.html` holds the walk itself. `people.js` loads after the walk starts, `mission.js` only when the mission is started, and each car in `cars/` only when it is needed.
