@@ -2,7 +2,7 @@
 (window.KNIT = window.KNIT || {}).people = G => {
   'use strict';
   const { THREE, gfx, scene, renderer, camera, player, ROADS, SITE, resolve, groundAt, solidAt, jungle, bake, car } = G;
-  // ---------- people: students who roam the campus, and HOD ----------
+  // ---------- people: students who roam the campus ----------
   const lin3 = h => new THREE.Color(h).convertSRGBToLinear(), pick = a => a[Math.random() * a.length | 0], turnTo = (a, b, k) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return a + d * k; };
   const blockedAt = (x, y, r = 0.45) => { const p = { x, z: -y }; resolve(p, 0, r); jungle.block(p, 0, 0.25); return Math.hypot(p.x - x, p.z + y) > 0.04; };
   const inBox = (x, y) => SITE.boxes.some(b => x > b[0] + 3 && x < b[1] - 3 && y > b[2] + 3 && y < b[3] - 3);
@@ -36,14 +36,13 @@
   function life(p, dt) {                                                     // true while somebody cannot act
     if (p.down) { p.fall = Math.min(1, (p.fall || 0) + dt * (1.2 + (p.fall || 0) * 5)); p.spd = 0; p.film = p.talk = p.point = false; p.downT += dt; const d = Math.hypot(p.x - player.p.x, p.y + player.p.z);
       if (p.toss) { const t = p.toss, q = { x: p.x + t[0] * dt, z: -(p.y + t[1] * dt) }; resolve(q, p.feet, 0.4); p.x = q.x; p.y = -q.z; t[2] -= 9.8 * dt; p.feet += t[2] * dt; const g = groundAt(p.x, -p.y, p.feet); if (p.feet <= g) { p.feet = g; t[2] = 0; const k = Math.exp(-5 * dt); t[0] *= k; t[1] *= k; if (Math.hypot(t[0], t[1]) < 0.3) p.toss = null; } }   // thrown by a car, then slides to a stop
-      if (p.tough) { if (p.downT > 14) { p.down = false; p.hp = p.full; p.stun = 0.9; if (p.onUp) p.onUp(); } }
-      else if (p.downT > 22 && d > 45) { if (p.boss || p.temp) p.gone = true; else if (!p.still ? placeStudent(p, 65, 125) : Math.hypot(p.home[0] - player.p.x, p.home[1] + player.p.z) > 45) { if (p.still) { p.x = p.home[0]; p.y = p.home[1]; } p.toss = null; p.feet = 0; p.down = p.dead = false; p.fall = 0; p.hp = p.full; p.flee = p.gawk = 0; } } return true; }
+      if (p.downT > 22 && d > 45) { if (p.boss || p.temp) p.gone = true; else if (!p.still ? placeStudent(p, 65, 125) : Math.hypot(p.home[0] - player.p.x, p.home[1] + player.p.z) > 45) { if (p.still) { p.x = p.home[0]; p.y = p.home[1]; } p.toss = null; p.feet = 0; p.down = p.dead = false; p.fall = 0; p.hp = p.full; p.flee = p.gawk = 0; } } return true; }
     if (p.fall > 0) p.fall = Math.max(0, p.fall - dt * 1.3); if (p.stun > 0) { p.stun -= dt; p.spd *= Math.exp(-8 * dt); return true; } return p.fall > 0;
   }
   function shove(p, x, y, m) { const d = Math.hypot(p.x - x, p.y - y) || 1, q = { x: p.x + (p.x - x) / d * m, z: -(p.y + (p.y - y) / d * m) }; resolve(q, p.feet, 0.32); jungle.block(q, p.feet, 0.2); p.x = q.x; p.y = -q.z; }
   function hurt(p, dmg, x, y) {                                              // returns what it did: '', 'hit' or 'down'
     if (p.down) return ''; p.full = p.full || 100; if (p.hp === undefined) p.hp = p.full; p.hp -= dmg; const to = Math.atan2(-(x - p.x), y - p.y), front = Math.cos(to - p.a) > -0.2; if (front) p.a = to; else p.a = to + Math.PI; shove(p, x, y, Math.min(0.9, 0.25 + dmg * 0.006)); p.path = null; p.gawk = 0; p.film = p.talk = false; p.wait = 0;
-    signs.forEach(q => { if (q.who === p) q.until = 0; }); const over = p.hp <= 0; if (over) { p.down = true; p.dead = !p.tough; p.downT = 0; p.back = front ? 1 : -1; } else { p.stun = p.wary && !p.boss ? 0.2 : 0.5; p.fear = 15; if (p.wary) p.rush = 1.6; if (!p.boss) { p.flee = 9; p.from = [x, y]; } speak(p, pick(['Aah!', 'Maar kyun raha hai?', 'Bachao!', 'Oye! Ruk!']), 1.6); }
+    signs.forEach(q => { if (q.who === p) q.until = 0; }); const over = p.hp <= 0; if (over) { p.down = true; p.dead = true; p.downT = 0; p.back = front ? 1 : -1; } else { p.stun = p.wary && !p.boss ? 0.2 : 0.5; p.fear = 15; if (p.wary) p.rush = 1.6; if (!p.boss) { p.flee = 9; p.from = [x, y]; } speak(p, pick(['Aah!', 'Maar kyun raha hai?', 'Bachao!', 'Oye! Ruk!']), 1.6); }
     if (!p.dead || over) watch(p.x, p.y, over ? 22 : 14, p); if (p.onHurt) p.onHurt(over); return over ? 'down' : 'hit';
   }
   function watch(x, y, far, but) {                                           // the others stop and stare; nobody runs unless you go for them

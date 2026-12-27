@@ -1,11 +1,11 @@
 // The open world: money, jobs, wanted level and guards, traffic, chai glasses, GPS, clock and saving.
 (window.KNIT = window.KNIT || {}).world = (G, P) => {
   'use strict';
-  const { THREE, gfx, scene, player, car, sound, ROADS, PLACES, groundAt, say, store, wake, coarse } = G, { people, person, goTo, clear, blockedAt, speak, WAY, pick, dodge, lin3, hurt, target, flinch } = P, inGame = () => !!(G.game && G.game.on);
+  const { THREE, gfx, scene, player, car, sound, ROADS, PLACES, groundAt, say, store, wake, coarse } = G, { people, person, goTo, clear, blockedAt, speak, WAY, pick, dodge, lin3, hurt, target, flinch } = P;
   const $ = i => document.getElementById(i), rupee = n => '₹' + Math.round(n).toLocaleString('en-IN'), here = () => [player.p.x, -player.p.z], gap = (x, y) => Math.hypot(player.p.x - x, player.p.z + y);
   const save = Object.assign({ cash: 500, owned: ['rx7'], chai: [], done: {}, best: 0, hour: 8.5 }, (() => { try { return JSON.parse(store.get('knit-save')) || {}; } catch (_) { return {}; } })());
   let dirty = 0; const keep = () => { store.set('knit-save', JSON.stringify(save)); dirty = 0; }; let wiped = false;
-  const saveSpot = () => { if (!wiped && !(G.game && G.game.on)) { save.pos = [player.p.x, player.p.z, player.feet, player.yaw]; keep(); } }; addEventListener('pagehide', saveSpot);
+  const saveSpot = () => { if (!wiped) { save.pos = [player.p.x, player.p.z, player.feet, player.yaw]; keep(); } }; addEventListener('pagehide', saveSpot);
   save.hour = G.hour; const spot = (x, y, r = 0.7) => { for (let d = 0; d < 14; d += 0.8) for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6 + d, u = x + Math.cos(a) * d, v = y + Math.sin(a) * d; if (!blockedAt(u, v, r) && groundAt(u, -v, 0) < 0.35) return [u, v]; } return [x, y]; };
 
   // ---------- money ----------
@@ -38,7 +38,6 @@
   // ---------- jobs ----------
   const names = G.placeNames, HOSTELS = ['bhabha', 'khosla', 'vs', 'ramanujan', 'raman', 'kalam', 'aryabhatta', 'maitreyi'], door = k => spot(PLACES[k].b[0], PLACES[k].b[1]);
   const JOBS = [
-    { id: 'hod', name: 'HOD ki gaadi', at: [-93, -21], pay: 3000, about: "Find a weapon, smash HOD's parked car in front of the CSA, then get away." },
     { id: 'tiffin', name: 'Tiffin run', at: [-108, -40], pay: 800, about: 'Take four hot tiffins to the hostels before the time runs out.' },
     { id: 'late', name: 'Late for class', at: [-92, -272], pay: 500, about: 'Class starts at the CSA in a minute. Run. No cars.' },
     { id: 'race', name: 'Campus lap', at: [-104, 2], pay: 1200, about: 'One full lap: main road, staff houses, river road and back.' },
@@ -46,10 +45,9 @@
   ];
   JOBS.forEach(j => { j.at = spot(...j.at, 1.2); j.o = beacon(0xffc20e); stand(j.o, ...j.at); });
   let job = null, nearJob = null, frozen = 0, after = null; const goalEl = $('goal'), timeEl = $('timer');
-  const busy = () => !!job || !!(G.game && G.game.on);
+  const busy = () => !!job;
   function begin(j) {
     if (busy()) { say('Finish or quit the job you are on first'); return; } if (level) { say('Lose the guards first'); return; }
-    if (j.id === 'hod') { G.startMission(); return; }
     job = { id: j.id, name: j.name, t: null, spent: 0, n: 0 }; START[j.id](); way = null; wayT = 0; sound.tone(520, 780, 0.14, 0.18); G.banner(j.name, j.about, 'go', 3200); wake();
   }
   const reach = (k, r = 4) => { job.at = Array.isArray(k) ? k : door(k); job.r = r; job.label = Array.isArray(k) ? '' : names[k]; };
@@ -82,7 +80,7 @@
 
   // ---------- wanted level: campus guards ----------
   const guards = [], starEl = $('stars'); let level = 0, unseen = 0, offAt = 0, whistle = 0;
-  function offence(why, big) { const T = performance.now(); if (T < offAt && !big || frozen || G.game && G.game.frozen) return; offAt = T + 5000; level = Math.min(3, level + 1); unseen = 0; say(why + (level === 1 ? '. The guards are after you' : '')); sound.tone(2700, 3050, 0.12, 0.2, 0, 'square'); sound.tone(2700, 3050, 0.12, 0.25, 0.3, 'square'); }
+  function offence(why, big) { const T = performance.now(); if (T < offAt && !big || frozen) return; offAt = T + 5000; level = Math.min(3, level + 1); unseen = 0; say(why + (level === 1 ? '. The guards are after you' : '')); sound.tone(2700, 3050, 0.12, 0.2, 0, 'square'); sound.tone(2700, 3050, 0.12, 0.25, 0.3, 'square'); }
   function calm() { level = 0; guards.forEach(g => { if (!g.down) drop(g); }); guards.length = 0; }
   function place(g, lo, hi) { for (let i = 0; i < 60; i++) { const n = pick(WAY), d = gap(n.x, n.y); if (d > lo && d < hi) { g.x = n.x; g.y = n.y; g.path = null; g.seen = [...here()]; return; } } }
   function runGuards(dt) {
@@ -97,7 +95,7 @@
     unseen = sees ? 0 : unseen + dt; if (unseen > 11) { unseen = 0; level--; if (!level) { calm(); say('You lost the guards'); } }
   }
   function busted() {
-    const fine = Math.min(save.cash, 200 * level); if (job) { if (job.rider) drop(job.rider); job = null; goalEl.hidden = timeEl.hidden = true; aim.visible = false; } calm(); if (inGame()) G.game.quit(); frozen = 3; sound.tone(392, 392, 0.18, 0.3, 0, 'triangle'); sound.tone(262, 262, 0.18, 0.5, 0.25, 'triangle'); G.banner('Pakde gaye', fine ? `The guards took you to the Admin Block. Fine: ${rupee(fine)}.` : 'The guards took you to the Admin Block with a warning.', 'lose', 3600);
+    const fine = Math.min(save.cash, 200 * level); if (job) { if (job.rider) drop(job.rider); job = null; goalEl.hidden = timeEl.hidden = true; aim.visible = false; } calm(); frozen = 3; sound.tone(392, 392, 0.18, 0.3, 0, 'triangle'); sound.tone(262, 262, 0.18, 0.5, 0.25, 'triangle'); G.banner('Pakde gaye', fine ? `The guards took you to the Admin Block. Fine: ${rupee(fine)}.` : 'The guards took you to the Admin Block with a warning.', 'lose', 3600);
     after = () => { G.goPlace('admin', true); if (fine) earn(-fine); };
   }
 
@@ -111,7 +109,7 @@
   async function build(id) {
     loading++; try { const d = await car.fetch(id), M = car.finishes(), root = new THREE.Group(), own = l => l.map(m => M[car.finishName(m)]), paint = pick([0xf1f2f2, 0xb9bec4, 0x2a2f36, 0x7d1d1a, 0x1d4f9c, 0x8d8f7a]); for (const k in M) { M[k].map = d.tex; if (k === 'head' || k === 'tail') M[k].emissiveMap = d.tex; if (M[k].envMap) M[k].envMapIntensity = G.night ? 0.13 : 1; } M.paint.color.copy(lin3(paint)); root.add(new THREE.Mesh(d.body.g, own(d.body.m))); const wheels = d.wheels.map(w => { const o = new THREE.Mesh(w.g, own(w.m)); o.position.set(...w.o); root.add(o); return Object.assign(o, { r: w.r }); }); const b = new THREE.Mesh(new THREE.PlaneGeometry(d.head.wid * 1.5, d.head.len * 1.28), shadow); b.rotation.x = -Math.PI / 2; b.position.y = 0.07; root.add(b); root.visible = false; scene.add(root); const c = { id, M, root, wheels, paint, len: d.head.len, v: 0, spin: 0, hold: 0, blocked: 0, x: 0, y: 1e4, a: 0 }; cars.push(c); respawn(c); } catch (e) { console.error(e); } loading--;
   }
-  function respawn(c) { for (let i = 0; i < 50; i++) { const R = LANES[pick(Object.keys(LANES))], s = Math.random() * R.L, dir = Math.random() < 0.5 ? 1 : -1, [x, y, dx, dy] = on(R, s), d = gap(x, y); if (d < (inGame() ? 60 : 85) || d > (inGame() ? 140 : 210) || !P.inBox(x, y) || cars.some(o => o !== c && Math.hypot(o.x - x, o.y - y) < 25)) continue; c.R = R; c.s = s; c.dir = dir; c.v = 6; c.took = null; const l = Math.hypot(dx, dy) || 1, o = R.w / 4; c.x = x - dy / l * dir * o; c.y = y + dx / l * dir * o; c.a = Math.atan2(-dx * dir, dy * dir); c.root.visible = true; return; } c.y = 1e4; c.root.visible = false; }
+  function respawn(c) { for (let i = 0; i < 50; i++) { const R = LANES[pick(Object.keys(LANES))], s = Math.random() * R.L, dir = Math.random() < 0.5 ? 1 : -1, [x, y, dx, dy] = on(R, s), d = gap(x, y); if (d < 85 || d > 210 || !P.inBox(x, y) || cars.some(o => o !== c && Math.hypot(o.x - x, o.y - y) < 25)) continue; c.R = R; c.s = s; c.dir = dir; c.v = 6; c.took = null; const l = Math.hypot(dx, dy) || 1, o = R.w / 4; c.x = x - dy / l * dir * o; c.y = y + dx / l * dir * o; c.a = Math.atan2(-dx * dir, dy * dir); c.root.visible = true; return; } c.y = 1e4; c.root.visible = false; }
   const circles = (x, z, a, len) => [-1, 0, 1].map(k => { const o = k * (len / 2 - 0.95); return [x - Math.sin(a) * o, z - Math.cos(a) * o]; });
   function runTraffic(dt) {
     const want = gfx.cheap ? 1 : gfx.level === 'medium' ? 2 : 3; if (cars.length + loading < want && !loading) { const free = C3.filter(c => c.id !== car.spec.id && !cars.some(o => o.id === c.id)); if (free.length) build(pick(free).id); } while (cars.length > want) { const c = cars.pop(); scene.remove(c.root); }
@@ -135,25 +133,25 @@
   function eject(x, y, a) {                                                  // the driver lands on the road and runs
     const girl = Math.random() < 0.3, s = [1.9, -1.9].find(o => !blockedAt(x + Math.cos(a) * o, y + Math.sin(a) * o)); if (s === undefined) return; const p = person({ kind: pick(girl ? G.cast.girls : G.cast.boys), x: x + Math.cos(a) * s, y: y + Math.sin(a) * s, a: a + Math.PI, temp: true, stun: 1, flee: 12, from: [x, y] }); let b = 1e9; for (const n of WAY) { const d = Math.hypot(n.x - p.x, n.y - p.y); if (d < b) { b = d; p.node = n; } } p.prev = null; people.push(p); speak(p, pick(['Meri gaadi!', 'Arre, chor!', 'Gaadi wapas kar!']), 3);
   }
-  async function steal(c) { const { id, paint, x, y, a } = c; c.hold = 9; if (!await car.use(id)) return; car.setPaint(paint); car.put(x, -y, a); respawn(c); G.enterCar(); eject(x, y, a); if (inGame()) G.game.noise(x, y, 40); offence('Car stolen'); scene.remove(c.root); cars.splice(cars.indexOf(c), 1); }
+  async function steal(c) { const { id, paint, x, y, a } = c; c.hold = 9; if (!await car.use(id)) return; car.setPaint(paint); car.put(x, -y, a); respawn(c); G.enterCar(); eject(x, y, a); offence('Car stolen'); scene.remove(c.root); cars.splice(cars.indexOf(c), 1); }
   function runCrash() {                                                      // your car against people
     if (!G.driving || Math.abs(car.st.v) < 4) return; const s = car.st, v = Math.abs(s.v); for (const p of people.slice()) { if (p.down) continue; const dx = p.x - s.x, dz = -p.y - s.z, f = dx * Math.sin(s.a) + dz * Math.cos(s.a), w = dx * Math.cos(s.a) - dz * Math.sin(s.a); if (Math.abs(f) > car.dim.len / 2 + 0.25 || Math.abs(w) > car.dim.wid / 2 + 0.2) continue;
       const q = Math.sign(w) || 1; thud(1); const got = hurt(p, (v - 1) * 15, p.x + Math.sin(s.a) * Math.sign(s.v) * 0.8 - Math.cos(s.a) * q * 0.5, p.y - Math.cos(s.a) * Math.sign(s.v) * 0.8 - Math.sin(s.a) * q * 0.5); p.x += Math.cos(s.a) * q * 0.5; p.y += Math.sin(s.a) * q * 0.5; if (got === 'down') { const m = Math.min(9, v * 0.55) * Math.sign(s.v); p.toss = [-Math.sin(s.a) * m + Math.cos(s.a) * q * 1.2, Math.cos(s.a) * m + Math.sin(s.a) * q * 1.2, Math.min(4.2, v * 0.24)]; } s.v *= 0.86; s.bump = Math.max(s.bump, 4); crime(p, got); }
   }
 
-  // ---------- fighting: bare hands anywhere, weapons during HOD ki gaadi ----------
+  // ---------- fighting: bare hands ----------
   const btnHit = $('hit'), arm1 = new THREE.Group(); { const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.055, 0.42, 14), new THREE.MeshLambertMaterial({ color: lin3(0x1f4fb8) })), fist = new THREE.Mesh(new THREE.SphereGeometry(0.062, 12, 9), new THREE.MeshLambertMaterial({ color: lin3(0xb98263) })); sleeve.rotation.x = -Math.PI / 2; sleeve.position.z = 0.24; fist.scale.set(0.9, 0.95, 1.15); arm1.add(sleeve, fist); arm1.visible = false; G.camera.add(arm1); if (!G.camera.parent) scene.add(G.camera); }
   let punch = 0, struck = false; const you = G.man.you;
   const thud = v => { sound.tone(120, 48, 0.5 * v, 0.14); sound.burst('lowpass', 620, 0.8, 0.7 * v, 0.09); sound.burst('bandpass', 1500, 1.2, 0.22 * v, 0.05); };
-  function crime(p, got) { if (!got || p.hod) return; if (got === 'down') offence(p.guard ? 'You knocked out a guard' : 'You took someone down', true); else offence('You hit someone'); }
+  function crime(p, got) { if (!got) return; if (got === 'down') offence(p.guard ? 'You knocked out a guard' : 'You took someone down', true); else offence('You hit someone'); }
   function hit(dmg, reach) {                                                 // one blow at whoever stands in front of you
     const h = G.third ? G.heading : player.yaw, [x, y] = here(), p = target(x, y, h, reach); if (!p) return false; thud(Math.min(1, 0.6 + dmg / 120)); crime(p, hurt(p, dmg, x, y)); wake(); return true;
   }
   function face() { const [x, y] = here(), p = target(x, y, player.yaw, 2.6, 0.2); G.heading = p ? Math.atan2(-(p.x - x), p.y - y) : player.yaw; }   // turn to whoever is close
-  function attack() { if (!G.started || G.paused || G.driving || frozen || G.game && G.game.frozen) return; if (inGame() && G.game.armed) { if (G.game.game.swing > 0) return; face(); G.game.swing(); flinch(G.heading); return; } if (punch > 0) return; punch = 1; struck = false; face(); flinch(G.heading); sound.burst('bandpass', 900, 0.8, 0.12, 0.1, 0.02, 2100); wake(); }
+  function attack() { if (!G.started || G.paused || G.driving || frozen) return; if (punch > 0) return; punch = 1; struck = false; face(); flinch(G.heading); sound.burst('bandpass', 900, 0.8, 0.12, 0.1, 0.02, 2100); wake(); }
   function runFight(dt) {
     if (punch > 0) { const was = punch; punch = Math.max(0, punch - dt / 0.42); if (!struck && was > 0.5 && punch <= 0.5) { struck = true; hit(24, 1.75); } } if (G.driving) punch = 0;
-    if (!(inGame() && G.game.armed)) { you.swing = punch; you.armed = false; you.tool = null; } btnHit.hidden = G.driving || !G.started; const show = !G.third && punch > 0; arm1.visible = show; if (show) { const k = punch > 0.5 ? (1 - punch) * 2 : punch * 2; arm1.position.set(0.27 - k * 0.15, -0.36 + k * 0.17, -0.5 - k * 0.42); arm1.rotation.set(0.42 - k * 0.12, 0.42 - k * 0.12, 0); }
+    you.swing = punch; you.armed = false; you.tool = null; btnHit.hidden = G.driving || !G.started; const show = !G.third && punch > 0; arm1.visible = show; if (show) { const k = punch > 0.5 ? (1 - punch) * 2 : punch * 2; arm1.position.set(0.27 - k * 0.15, -0.36 + k * 0.17, -0.5 - k * 0.42); arm1.rotation.set(0.42 - k * 0.12, 0.42 - k * 0.12, 0); }
   }
   addEventListener('keydown', e => { if (e.code === 'KeyJ' && !e.repeat) attack(); }); document.addEventListener('mousedown', e => { if (G.locked && e.button === 0) attack(); }); btnHit.addEventListener('pointerdown', e => { e.preventDefault(); attack(); });
 
@@ -182,7 +180,7 @@
     let b = null, bd = 48; for (const k in PLACES) { const d = gap(PLACES[k].b[0], PLACES[k].b[1]); if (d < bd) { bd = d; b = k; } } if (b) enter(G.inHall ? names.hall : names[b === 'hall' || b === 'colonnade' ? 'gate' : b === 'roof' && player.feet < 5 ? 'gate' : b]);
   }
   function mapDots(g, X, Y, big) {
-    if (way && way.length > 1 && !(G.game && G.game.on)) { g.lineJoin = g.lineCap = 'round'; for (const [c, w] of [['#10131a', big ? 9 : 10], ['#ffc20e', big ? 5 : 6]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); way.forEach((p, i) => i ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1]))); g.stroke(); } }
+    if (way && way.length > 1) { g.lineJoin = g.lineCap = 'round'; for (const [c, w] of [['#10131a', big ? 9 : 10], ['#ffc20e', big ? 5 : 6]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); way.forEach((p, i) => i ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1]))); g.stroke(); } }
     const W = g.canvas.width, H = g.canvas.height, edge = (x, y) => big ? [X(x), Y(y)] : [Math.max(14, Math.min(W - 14, X(x))), Math.max(14, Math.min(H - 14, Y(y)))], dot = (x, y, r, c, rim = '#10131a') => { g.beginPath(); g.arc(x, y, r, 0, 6.3); g.fillStyle = c; g.fill(); g.lineWidth = 3; g.strokeStyle = rim; g.stroke(); };
     if (!busy()) JOBS.forEach(j => { if (!big && gap(...j.at) > 130) return; const [x, y] = edge(...j.at); dot(x, y, big ? 13 : 11, '#ffc20e'); g.fillStyle = '#10131a'; g.font = '700 ' + (big ? 20 : 17) + 'px Teko, sans-serif'; g.textAlign = 'center'; g.fillText(j.name[0], x, y + 6); });
     const t = goal(); if (t) { const [x, y] = edge(t.x, t.y); dot(x, y, 9, '#fff', '#d7261e'); } guards.forEach(q => { const [x, y] = edge(q.x, q.y); dot(x, y, 7, '#3f8cff'); }); cars.forEach(c => { if (big || c.y > 9e3) return; g.save(); g.translate(X(c.x), Y(c.y)); g.rotate(-c.a); g.fillStyle = '#d5d8d2'; g.fillRect(-3.5, -7, 7, 14); g.restore(); });
