@@ -2,7 +2,7 @@
 (window.KNIT = window.KNIT || {}).mission = (G, P) => {
   'use strict';
   const { THREE, scene, renderer, camera, player, resolve, groundAt, solidAt, jungle, bake, car, man, sound, keys, coarse, wake, say, useCar } = G, { people, person, dodge, goTo, clear, blockedAt, speak, signs, makeSign, writeSign, holdSign, lin3, pick, turnTo } = P, { tools, toolMat } = G.cast;
-  const smt = person({ kind: 'hod', boss: true, size: 1.03, pace: 1.45, off: 0 });
+  const smt = person({ kind: 'hod', boss: true, hod: true, tough: true, full: 120, size: 1.03, pace: 1.45, off: 0 });
   // ---------- HOD's car ----------
   const SCAR = { x: 13, y: -12.3, a: Math.PI / 2 };                          // parked along the front of the CSA, nose to the west
   const wreck = (() => {
@@ -61,11 +61,7 @@
   };
   const view1 = new THREE.Mesh(tools.bat, toolMat()); view1.visible = false; camera.add(view1); scene.add(camera);
   const ringG = new THREE.RingGeometry(0.55, 0.72, 28); ringG.rotateX(-Math.PI / 2); const ringM = new THREE.MeshBasicMaterial({ color: 0xffd34d, transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide }), beamG = new THREE.CylinderGeometry(0.09, 0.09, 7, 8, 1, true), beamM = new THREE.MeshBasicMaterial({ color: 0xffd34d, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide }); beamG.translate(0, 3.5, 0);
-  const loot = Object.keys(ARMS).map(k => { const g = new THREE.Group(), m = new THREE.Mesh(tools[k], toolMat()), ring = new THREE.Mesh(ringG, ringM); m.scale.setScalar(1.35); m.position.y = 0.85; ring.position.y = 0.1; g.add(m, ring, new THREE.Mesh(beamG, beamM)); g.visible = false; scene.add(g); return { k, g, m, x: 0, y: 0, there: false, tag: null }; });
-  const far = l => Math.hypot(l.x - player.p.x, l.y + player.p.z), nearest = () => loot.filter(l => l.there).sort((a, b) => far(a) - far(b))[0];
-  function tagLoot() {                                                       // names over the weapons, seen through trees and walls
-    loot.forEach(l => { if (!l.tag) { l.tag = makeSign(320, 52); l.tag.s.material.depthTest = false; l.tag.s.renderOrder = 10; } const d = far(l), on = game.on && l.there && (d < 45 || !Object.keys(game.bag).length); l.tag.s.visible = false; if (!on) return; writeSign(l.tag, ARMS[l.k].name + ', ' + Math.max(5, Math.round(d / 5) * 5) + ' m', '#ffc20e', '#15171a'); const k = Math.max(0.36, d * 0.03); l.tag.s.position.set(l.x, l.g.position.y + 2 + k, -l.y); l.tag.s.scale.set(k * 320 / 52, k, 1); l.tag.s.visible = true; });
-  }
+  const loot = Object.keys(ARMS).map(k => { const g = new THREE.Group(), m = new THREE.Mesh(tools[k], toolMat()), ring = new THREE.Mesh(ringG, ringM); m.scale.setScalar(1.35); m.position.y = 0.85; ring.position.y = 0.1; g.add(m, ring, new THREE.Mesh(beamG, beamM)); g.visible = false; scene.add(g); return { k, g, m, x: 0, y: 0, there: false }; });
 
   // ---------- the mission ----------
   const css = document.createElement('style'); css.textContent = `
@@ -73,39 +69,40 @@
 #mission .out { display: flex; justify-content: space-between; gap: 12px; font-size: 25px; }
 #mission .bar { height: 13px; background: rgba(21,23,26,0.7); border: 2px solid var(--tar); margin-bottom: 6px; } #mission .bar i { display: block; height: 100%; background: #fff; }
 #mission .eye { height: 7px; } #mission .eye i { background: var(--kerb); } #mission[data-mood="chase"] .eye i { background: var(--red); } #mission[data-mood="chase"] .mood { color: #ff6b60; }
-#hit { right: calc(24px + env(safe-area-inset-right, 0px)); bottom: calc(112px + env(safe-area-inset-bottom, 0px)); background: var(--red); } #arm { right: calc(108px + env(safe-area-inset-right, 0px)); bottom: calc(112px + env(safe-area-inset-bottom, 0px)); font-size: 20px; }
+#arm { right: calc(108px + env(safe-area-inset-right, 0px)); bottom: calc(112px + env(safe-area-inset-bottom, 0px)); font-size: 20px; }
 @media (max-width: 760px) { #mission { left: var(--l); right: 250px; width: auto; min-width: 0; transform: none; } #mission .out { font-size: 20px; } }
 @media (pointer: coarse) { #arms { font-size: 20px; } }
 @media (pointer: coarse) and (max-width: 760px) { #mission { left: var(--l); right: var(--r); top: calc(var(--t) + 168px); width: auto; transform: none; } #mission .out { white-space: nowrap; } }
 `; document.head.append(css);
   const box = document.createElement('div'); box.innerHTML = `<section id="mission" aria-label="Mission" hidden><div class="out"><span>HOD's car</span><span class="hpn"></span></div><div class="bar hp"><i></i></div><div class="out"><span class="mood"></span><span class="gap"></span></div><div class="bar eye"><i></i></div></section>
-<button id="hit" class="thumb touch-only" type="button" hidden>Hit</button><button id="arm" class="thumb touch-only" type="button" hidden>Weapon</button>`; document.getElementById('hud').append(...box.children);
-  const $ = i => document.getElementById(i), hud = $('mission'), goalEl = $('goal'), armsEl = $('arms'), btnHit = $('hit'), btnArm = $('arm'), smtSign = makeSign(192, 52), carSign = makeSign(256, 52); let wall = null;
+<button id="arm" class="thumb touch-only" type="button" hidden>Weapon</button>`; document.getElementById('hud').append(...box.children);
+  const $ = i => document.getElementById(i), hud = $('mission'), goalEl = $('goal'), armsEl = $('arms'), btnArm = $('arm'), smtSign = makeSign(192, 52), carSign = makeSign(256, 52); let wall = null;
   const BEAT = [[30, -14.5, 5], [2, -19.5, 4], [-31, -13, 4], [-60, -15, 5], [-79, -5, 3], [-79, 11, 8], [-79, -12, 0], [-98, -16, 3], [-107, -26.5, 14], [-97, -15, 0], [-55, -19, 3], [0, -16.5, 6], [58, -15, 7]];   // HOD's round, with seconds spent at each stop
   const game = { on: false, step: 'off', hp: 100, bag: {}, arm: null, last: null, swing: 0, t: 0, hits: 0, seen: 0, mood: 'patrol', stop: 0, wait: 0, lost: 0, heat: 0, alarm: 0, ram: 0, spotted: 0, away: 0 };
   const smtGap = () => Math.hypot(smt.x - player.p.x, smt.y + player.p.z), carDist = () => Math.hypot(SCAR.x - player.p.x, SCAR.y + player.p.z);
   smt.x = BEAT[0][0]; smt.y = BEAT[0][1];
   function begin() {
-    sound.start(); if (G.driving) useCar(); Object.assign(game, { on: true, step: 'arm', hp: 100, bag: {}, arm: null, last: null, swing: 0, t: 0, hits: 0, seen: 0, mood: 'patrol', stop: 4, wait: 0, lost: 0, heat: 0, alarm: 0, ram: 0, spotted: 0, away: 0 });
+    if (G.world.frozen) return; if (G.world.level) { say('Lose the guards first'); return; }
+    sound.start(); if (G.driving) useCar(); G.world.calm(); car.put(2000, 2000, 0); Object.assign(smt, { hp: smt.full, down: false, fall: 0, stun: 0, out: false, grab: 0 }); Object.assign(game, { on: true, step: 'arm', hp: 100, bag: {}, arm: null, last: null, swing: 0, t: 0, hits: 0, seen: 0, mood: 'patrol', stop: 4, wait: 0, lost: 0, heat: 0, alarm: 0, ram: 0, spotted: 0, away: 0 });
     if (!wall) wall = G.addWall(SCAR.x, SCAR.y, 4.5, 2.05, 0, 0, 1.5); wreck.root.visible = true; if (!people.includes(smt)) people.push(smt); smt.feet = 0; smt.x = -78; smt.y = 6; smt.path = null; smt.a = 0; wreck.reset(); fx.clear(); people.forEach(p => { p.film = false; p.gawk = 0; });
-    loot.forEach(l => { [l.x, l.y] = pick(ARMS[l.k].spots); l.there = true; l.g.visible = true; l.g.position.set(l.x, groundAt(l.x, -l.y, 0), -l.y); }); G.goPlace('cross', true); hud.hidden = false; showArm(); G.banner('HOD ki gaadi', 'Get a weapon first: walk to one of the yellow tags.', 'go', 3600); paintHud(true); wake();
+    loot.forEach(l => { [l.x, l.y] = pick(ARMS[l.k].spots); l.there = true; l.g.visible = true; l.g.position.set(l.x, groundAt(l.x, -l.y, 0), -l.y); }); G.goPlace('cross', true); hud.hidden = false; showArm(); G.banner('HOD ki gaadi', 'Find a weapon first. Need a car? Snatch one from the road.', 'go', 3600); paintHud(true); wake();
   }
-  function quit() { G.tipUntil = 0; game.on = false; game.step = 'off'; game.mood = 'patrol'; game.alarm = 0; game.arm = null; game.swing = 0; loot.forEach(l => { l.there = false; l.g.visible = false; }); hud.hidden = goalEl.hidden = armsEl.hidden = true; man.you.swing = 0; man.you.armed = false; man.you.tool = null; showArm(); wreck.reset(); fx.clear(); fx.step(0.01); tagLoot(); wreck.root.visible = smtSign.s.visible = carSign.s.visible = view1.visible = false; if (wall) { wall(); wall = null; } if (people.includes(smt)) people.splice(people.indexOf(smt), 1); smt.point = false; wake(); }
+  function quit() { G.tipUntil = 0; game.on = false; game.step = 'off'; game.mood = 'patrol'; game.alarm = 0; game.arm = null; game.swing = 0; loot.forEach(l => { l.there = false; l.g.visible = false; }); hud.hidden = goalEl.hidden = armsEl.hidden = true; man.you.swing = 0; man.you.armed = false; man.you.tool = null; showArm(); wreck.reset(); fx.clear(); fx.step(0.01); wreck.root.visible = smtSign.s.visible = carSign.s.visible = view1.visible = false; if (wall) { wall(); wall = null; } if (people.includes(smt)) people.splice(people.indexOf(smt), 1); smt.point = false; wake(); }
   function finish(won) {
-    game.step = won ? 'won' : 'caught'; game.alarm = 0; wreck.alarm(false); if (G.driving) { useCar(); } if (!won) for (const k in keys) keys[k] = false; game.endAt = 4.2;
+    game.step = won ? 'won' : 'caught'; game.alarm = 0; wreck.alarm(false); if (G.driving) { useCar(); } if (!won) { G.world.calm(); for (const k in keys) keys[k] = false; } game.endAt = 4.2;
     const s = Math.round(game.t), time = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'), stars = won ? 1 + (game.spotted === 0) + (s < 300) : 0;
     const chased = game.spotted ? `HOD chased you ${game.spotted === 1 ? 'once' : game.spotted + ' times'}.` : 'HOD never even saw you.'; game.fine = won ? 0 : Math.min(500, G.world.save.cash);
     if (won) { G.world.save.done.hod = (G.world.save.done.hod || 0) + 1; G.world.earn(2000 + stars * 500); G.banner('Gaadi khatam', `${'★'.repeat(stars)}${'☆'.repeat(3 - stars)} Done in ${time}. ${chased}`, 'win', 5200); } else G.banner('HOD caught you', `The car had ${Math.round(100 - game.hp)}% damage. Press Q to hide your weapon before HOD sees you.`, 'lose', 4200);
     if (won) { [523, 659, 784, 1047].forEach((f, i) => sound.tone(f, f, 0.16, 0.28, i * 0.13, 'triangle')); } else { [392, 330, 262, 196].forEach((f, i) => sound.tone(f, f * 0.97, 0.18, 0.3, i * 0.17, 'triangle')); smt.point = true; } hud.hidden = goalEl.hidden = armsEl.hidden = true; showArm(); wake();
   }
   const armed = () => game.on && !!game.arm && !G.driving;
-  function showArm() { const a = armed(); if (a) view1.geometry = tools[game.arm]; man.you.tool = a ? game.arm : null; btnHit.hidden = !(game.on && !G.driving && game.arm); btnArm.hidden = !(game.on && Object.keys(game.bag).length && !G.driving); }
+  function showArm() { const a = armed(); if (a) view1.geometry = tools[game.arm]; man.you.tool = a ? game.arm : null; btnArm.hidden = !(game.on && Object.keys(game.bag).length && !G.driving); }
   function cycleArm() { if (!game.on || G.driving) return; const L = [null, ...Object.keys(game.bag)], i = L.indexOf(game.arm); game.arm = L[(i + 1) % L.length]; if (game.arm) game.last = game.arm; game.swing = 0; showArm(); paintHud(true); wake(); }
   function toggleArm() { if (!game.on || G.driving) return; const own = Object.keys(game.bag); if (!own.length) { say('You have no weapon yet'); return; } game.arm = game.arm ? null : game.bag[game.last] ? game.last : own[0]; if (game.arm) game.last = game.arm; game.swing = 0; showArm(); paintHud(true); wake(); }
-  function swing() { if (!armed() || game.swing > 0 || !['arm', 'hit', 'run'].includes(game.step)) return; game.swing = 1; game.struck = false; G.heading = G.third ? player.yaw : G.heading; sound.burst('bandpass', 700, 0.8, 0.16, 0.16, 0.05, 1900); wake(); }
+  function swing() { if (!armed() || game.swing > 0 || !['arm', 'hit', 'run'].includes(game.step)) return; game.swing = 1; game.struck = false; sound.burst('bandpass', 700, 0.8, 0.16, 0.16, 0.05, 1900); wake(); }
   function noise(x, y, r) {                                                  // HOD hears it and comes; students turn to look
     if (['patrol', 'search', 'look'].includes(game.mood) && Math.hypot(smt.x - x, smt.y - y) < r) { game.mood = 'look'; game.heard = [x, y]; game.wait = 0; smt.path = null; }
-    people.forEach(p => { if (p !== smt && Math.hypot(p.x - x, p.y - y) < 26) { p.eye = [x, y]; p.gawk = Math.max(p.gawk, 2.5 + Math.random() * 3); p.film = Math.random() < 0.5; } }); if (Math.random() < 0.35) { const q = people.filter(p => p !== smt && p.gawk > 0 && Math.hypot(p.x - x, p.y - y) < 26); if (q.length) speak(pick(q), pick(['Arre bhai!', 'Yeh kya kar raha hai?', 'Video banao!', 'HOD ki gaadi?!', 'Aaj toh gaya tu', 'Bhai, bhaag!'])); }
+    people.forEach(p => { if (p !== smt && !p.down && !(p.flee > 0) && Math.hypot(p.x - x, p.y - y) < 26) { p.eye = [x, y]; p.gawk = Math.max(p.gawk, 2.5 + Math.random() * 3); p.film = Math.random() < 0.5; } }); if (Math.random() < 0.35) { const q = people.filter(p => p !== smt && p.gawk > 0 && Math.hypot(p.x - x, p.y - y) < 26); if (q.length) speak(pick(q), pick(['Arre bhai!', 'Yeh kya kar raha hai?', 'Video banao!', 'HOD ki gaadi?!', 'Aaj toh gaya tu', 'Bhai, bhaag!'])); }
   }
   function damage(n, p, loud, x, y) {
     const was = game.hp; game.hp = Math.max(0, game.hp - n); game.heat = 5; if (was > 62 && game.hp <= 62) { fx.glass(wreck.world(0, 1.25, 0), 60); sound.burst('highpass', 3600, 0.6, 0.5, 0.35); sound.burst('bandpass', 5200, 3, 0.3, 0.5, 0.05); }
@@ -114,7 +111,7 @@
     paintHud(true);
   }
   function strike() {
-    const a = ARMS[game.arm], h = G.third ? G.heading : player.yaw, x = player.p.x - Math.sin(h) * 0.95, y = -player.p.z + Math.cos(h) * 0.95, gap = wreck.gap(x, y); if (game.hp <= 0 || player.feet > 1.2) return; if (gap > 0.95) { if (gap < 3.5) say('Move closer and face the car'); return; }
+    const a = ARMS[game.arm]; if (G.world.hit(a.dmg * 6 + 14, 1.95)) { game.hits++; return; } const h = G.third ? G.heading : player.yaw, x = player.p.x - Math.sin(h) * 0.95, y = -player.p.z + Math.cos(h) * 0.95, gap = wreck.gap(x, y); if (game.hp <= 0 || player.feet > 1.2) return; if (gap > 0.95) { if (gap < 3.5) say('Move closer and face the car'); return; }
     const p = wreck.dent(x, y, 0.07 + a.dmg * 0.0085); fx.sparks(p, 8 + a.dmg); const f = 240 + Math.random() * 90; sound.tone(f, f * 0.72, 0.4, 0.2); sound.tone(f * 2.76, f * 2.6, 0.16, 0.3); sound.tone(f * 4.1, f * 4, 0.08, 0.24); sound.burst('lowpass', 1300, 0.7, 0.55, 0.12); sound.burst('bandpass', 2900, 1.5, 0.25, 0.1); game.hits++; if (game.step === 'arm') game.step = 'hit';
     const left = --game.bag[game.arm], k = game.arm; damage(a.dmg, p, a.noise, player.p.x, -player.p.z); if (left <= 0) { delete game.bag[k]; const o = Object.keys(game.bag); game.arm = o[0] || null; if (game.arm) game.last = game.arm; showArm(); sound.burst('bandpass', 1700, 2, 0.4, 0.12); if (game.hp > 0) say(ARMS[k].name + ' broke!' + (game.arm ? '' : ' Find another weapon')); }
   }
@@ -123,7 +120,12 @@
     ramWait -= dt; if (!G.driving || ramWait > 0 || game.hp <= 0) return; const s = car.st, hitv = game.vWas - Math.abs(s.v); game.vWas = Math.abs(s.v); if (!(hitv > 3)) return; const e = car.dim.len / 2, ends = [e, -e].map(o => [s.x - Math.sin(s.a) * o, -(s.z - Math.cos(s.a) * o)]).filter(q => wreck.gap(q[0], q[1]) < 1.1); if (!ends.length) return; ramWait = 1; const n = Math.min(30 - game.ram, 3 + hitv * 0.7); const p = wreck.dent(ends[0][0], ends[0][1], 0.2); fx.sparks(p, 22); if (n <= 0.5) { say('Ramming will not do more. Finish it by hand'); noise(ends[0][0], ends[0][1], 60); return; } game.ram += n; if (game.step === 'arm') game.step = 'hit'; damage(n, p, 60, ends[0][0], ends[0][1]);
   }
   let lookT = 0, sees = false, whistleAt = 0, beatAt = 0, beepAt = 0, warnAt = 0, smokeAt = 0;
+  smt.onHurt = over => {                                                    // HOD can be knocked out, but not for good
+    smt.grab = 0; if (over) { game.mood = 'patrol'; game.seen = 0; game.wait = 0; sees = false; smt.path = null; say('HOD is knocked out. Be quick!'); G.tipUntil = performance.now() + 3500; } else if (game.on && game.mood !== 'chase') { game.mood = 'chase'; game.seen = 1; game.spotted++; game.lost = 0; game.last_ = [player.p.x, -player.p.z]; } game.heat = 5; paintHud(true);
+  };
+  smt.onUp = () => { game.mood = 'look'; game.heard = [player.p.x, -player.p.z]; speak(smt, 'Kisne maara mujhe?!', 3); };
   function runSMT(dt) {
+    if (smt.out) { sees = false; if (smt.down) game.seen = 0; return; }
     if (game.step === 'caught') { smt.spd *= Math.exp(-8 * dt); smt.a = turnTo(smt.a, Math.atan2(-(player.p.x - smt.x), -player.p.z - smt.y), 1 - Math.exp(-6 * dt)); return; } smt.point = false;
     const live = game.on && ['arm', 'hit', 'run'].includes(game.step), px = player.p.x, py = -player.p.z, d = smtGap(), T = performance.now();
     if ((lookT -= dt) <= 0) { lookT = 0.15; const to = Math.atan2(-(px - smt.x), py - smt.y); let q = (to - smt.a) % (Math.PI * 2); if (q > Math.PI) q -= Math.PI * 2; if (q < -Math.PI) q += Math.PI * 2; const range = game.mood === 'chase' ? 34 : G.night ? 17 : 27; sees = live && d < range && player.feet < 3 && (Math.abs(q) < 1.05 || d < 2.6 || game.mood === 'chase' && Math.abs(q) < 1.9) && clear(smt.x, smt.y, px, py, 1.5); }
@@ -133,7 +135,7 @@
     if (dodge(smt, dt)) return;
     if (game.mood === 'chase') {
       if (sees) { game.last_ = [px, py]; game.lost = 0; } else game.lost += dt; const g = goTo(smt, game.last_[0], game.last_[1], 6.9, dt);
-      if (d < 1.3 && Math.abs(player.feet - smt.feet) < 1.5 && !G.driving || G.driving && d < 2.9 && Math.abs(car.st.v) < 2.5) { if (G.driving) say('HOD pulled you out of the car'); finish(false); return; }
+      const held = d < 1.3 && Math.abs(player.feet - smt.feet) < 1.5 && !G.driving || G.driving && d < 2.9 && Math.abs(car.st.v) < 2.5; smt.grab = held ? (smt.grab || 0) + dt : 0; if (smt.grab > 0.85) { if (G.driving) say('HOD pulled you out of the car'); finish(false); return; }
       if (game.lost > 6 || d > 75 || game.lost > 2.5 && g < 1) { game.mood = 'search'; game.wait = 9; game.seen = 0.45; smt.path = null; speak(smt, pick(['Kahan gaya?', 'Bhaag gaya...'])); }
       if (T > beatAt) { beatAt = T + 430; sound.tone(62, 44, 0.5, 0.13); }
     } else if (game.mood === 'look') { if (game.step === 'run' && (game.trail -= dt) > 0) game.heard = [px, py]; const g = goTo(smt, game.heard[0], game.heard[1], game.step === 'run' ? 6.8 : 5.2, dt); if (g < 3 || smt.stuck > 2) { game.mood = 'search'; game.wait = 11; smt.path = null; } }
@@ -152,27 +154,26 @@
       if (game.step === 'run') { game.away = game.mood !== 'chase' && !sees && smtGap() > 45 && carDist() > 60 ? game.away + dt : 0; if (game.away > 4) finish(true); }
     }
     if (game.on && T > smokeAt && game.hp < 40) { smokeAt = T + (game.hp <= 0 ? 90 : 220); const c = wreck.world(0, 1.0, -1.35); if (Math.hypot(camera.position.x - c.x, camera.position.z - c.z) < 160) { fx.smoke(c, game.hp <= 0, game.hp <= 0 ? 1.4 : 0.8); if (game.hp <= 0) { fx.fire(c, 1.2); fx.fire(wreck.world(0, 0.9, 0.3), 1); } } }
-    man.you.swing = game.swing; man.you.armed = armed(); fx.step(dt);
-    const mood = game.mood; writeSign(smtSign, mood === 'chase' ? 'HOD !!' : mood === 'patrol' ? 'HOD' : 'HOD ?', mood === 'chase' ? '#d7261e' : mood === 'patrol' ? '#15171a' : '#ffc20e', mood === 'patrol' || mood === 'chase' ? '#fff' : '#15171a'); holdSign(smtSign, smt.x, smt.feet + (signs.some(b => b.who === smt && T < b.until) ? 2.65 : 2.3), -smt.y, 0.36);
+    if (armed()) { man.you.swing = game.swing; man.you.armed = true; man.you.tool = game.arm; } fx.step(dt);
+    const mood = smt.down ? 'patrol' : game.mood; writeSign(smtSign, smt.down ? 'HOD zzz' : mood === 'chase' ? 'HOD !!' : mood === 'patrol' ? 'HOD' : 'HOD ?', mood === 'chase' ? '#d7261e' : mood === 'patrol' ? '#15171a' : '#ffc20e', mood === 'patrol' || mood === 'chase' ? '#fff' : '#15171a'); holdSign(smtSign, smt.x, smt.feet + (signs.some(b => b.who === smt && T < b.until) ? 2.65 : 2.3), -smt.y, 0.36);
     if (game.on && game.hp > 0) { writeSign(carSign, "HOD's car", '#15171a', '#ffc20e'); holdSign(carSign, SCAR.x, 2.35, -SCAR.y, 0.4); } else carSign.s.visible = false;
     if (!G.third && armed()) { view1.visible = true; const s = game.swing, k = s > 0.5 ? (1 - s) * 2 : s * 2; view1.position.set(0.34 - k * 0.12, -0.32 + (s > 0.5 ? k * 0.3 : k * 0.05), -0.55 - (s > 0 && s <= 0.5 ? k * 0.25 : 0)); view1.rotation.set(s > 0.5 ? 0.9 + k * 0.7 : 0.9 - k * 1.5, 0.15, 0); } else view1.visible = false;
-    if ((tick = (tick + 1) % 6) === 0) { paintHud(); tagLoot(); }
+    if ((tick = (tick + 1) % 6) === 0) paintHud();
   }
   let hudKey = '';
   function paintHud(force) {
-    if (!game.on || hud.hidden) return; const T = { arm: Object.keys(game.bag).length ? "Smash HOD's car in front of the CSA" : 'Walk to a yellow tag to pick up a weapon', hit: Object.keys(game.bag).length || game.hp <= 0 ? 'Keep hitting. Hide when HOD comes' : 'Find another weapon', run: 'Get away and lose HOD' }[game.step], mood = game.mood === 'chase' ? 'HOD is chasing' : game.mood === 'look' ? 'HOD heard that' : game.mood === 'search' ? 'HOD is searching' : sees ? 'HOD sees you' : 'HOD on a round', a = game.arm, arm = a ? `${ARMS[a].name}, ${game.bag[a]} hits left` : Object.keys(game.bag).length ? 'Weapon hidden' : nearest() ? `Nearest: ${ARMS[nearest().k].name}, ${Math.max(5, Math.round(far(nearest()) / 5) * 5)} m` : 'No weapon left', key = [T, mood, arm, Math.round(game.hp), Math.round(game.seen * 20), Math.round(smtGap() / 5)].join(); if (key === hudKey && !force) return; hudKey = key;
+    if (!game.on || hud.hidden) return; const T = { arm: Object.keys(game.bag).length ? "Smash HOD's car in front of the CSA" : 'Find a weapon. Look for the yellow dots on the map', hit: Object.keys(game.bag).length || game.hp <= 0 ? 'Keep hitting. Hide when HOD comes' : 'Find another weapon', run: 'Get away and lose HOD' }[game.step], mood = smt.down ? 'HOD is knocked out' : game.mood === 'chase' ? 'HOD is chasing' : game.mood === 'look' ? 'HOD heard that' : game.mood === 'search' ? 'HOD is searching' : sees ? 'HOD sees you' : 'HOD on a round', a = game.arm, arm = a ? `${ARMS[a].name}, ${game.bag[a]} hits left` : Object.keys(game.bag).length ? 'Weapon hidden' : loot.some(l => l.there) ? 'Bare hands' : 'No weapon left', key = [T, mood, arm, Math.round(game.hp), Math.round(game.seen * 20), Math.round(smtGap() / 5)].join(); if (key === hudKey && !force) return; hudKey = key;
     goalEl.textContent = T; goalEl.hidden = armsEl.hidden = false; hud.querySelector('.hpn').textContent = Math.ceil(game.hp) + '%'; hud.querySelector('.mood').textContent = mood; hud.querySelector('.gap').textContent = Math.round(smtGap() / 5) * 5 + ' m'; hud.dataset.mood = game.mood; hud.querySelector('.hp i').style.width = game.hp + '%'; hud.querySelector('.eye i').style.width = Math.round((game.mood === 'chase' ? 1 : game.seen) * 100) + '%'; armsEl.textContent = arm;
   }
   function mapDots(mg, X, Y) {                                               // dots on the minimap
     const mc = mg.canvas, MPX = X(1) - X(0), dot = (x, y, r, c) => { const a = Math.max(8, Math.min(mc.width - 8, X(x))), b = Math.max(8, Math.min(mc.height - 8, Y(y))); mg.fillStyle = c; mg.beginPath(); mg.arc(a, b, r, 0, 6.3); mg.fill(); };
     if (!game.on) return;
     if (game.hp > 0) { mg.save(); mg.translate(X(SCAR.x), Y(SCAR.y)); mg.fillStyle = '#fff'; mg.fillRect(-9, -5, 18, 10); mg.restore(); dot(SCAR.x, SCAR.y, 4, '#7a1524'); } loot.forEach(l => { if (l.there) dot(l.x, l.y, 7, '#ffc20e'); });
-    const x = X(smt.x), y = Y(smt.y); mg.fillStyle = game.mood === 'chase' ? 'rgba(224,54,44,0.4)' : 'rgba(224,54,44,0.24)'; mg.beginPath(); mg.moveTo(x, y); const f = Math.atan2(-Math.cos(smt.a), -Math.sin(smt.a)); mg.arc(x, y, 27 * MPX, f - 1.05, f + 1.05); mg.closePath(); mg.fill(); dot(smt.x, smt.y, 8, '#d7261e');
+    const x = X(smt.x), y = Y(smt.y); if (!smt.down) { mg.fillStyle = game.mood === 'chase' ? 'rgba(224,54,44,0.4)' : 'rgba(224,54,44,0.24)'; mg.beginPath(); mg.moveTo(x, y); const f = Math.atan2(-Math.cos(smt.a), -Math.sin(smt.a)); mg.arc(x, y, 27 * MPX, f - 1.05, f + 1.05); mg.closePath(); mg.fill(); } dot(smt.x, smt.y, 8, '#d7261e');
   }
-  btnHit.addEventListener('pointerdown', e => { e.preventDefault(); swing(); }); btnArm.addEventListener('pointerdown', e => { e.preventDefault(); cycleArm(); });
-  addEventListener('keydown', e => { if (!game.on || e.repeat || G.paused) return; if (e.code === 'KeyJ') swing(); if (e.code === 'KeyQ') toggleArm(); if (e.code === 'KeyZ') cycleArm(); });
-  document.addEventListener('mousedown', e => { if (game.on && G.locked && e.button === 0) swing(); });
+  btnArm.addEventListener('pointerdown', e => { e.preventDefault(); cycleArm(); });
+  addEventListener('keydown', e => { if (!game.on || e.repeat || G.paused) return; if (e.code === 'KeyQ') toggleArm(); if (e.code === 'KeyZ') cycleArm(); });
   return {
-    begin, quit, step: runGame, mapDots, game, smt, wreck, ARMS, loot, swing, toggleArm, SCAR, fx, showArm, get on() { return game.on; }, get frozen() { return game.step === 'caught'; }, get mapKey() { return game.on ? [smt.x.toFixed(0), smt.y.toFixed(0), smt.a.toFixed(1), game.mood, game.hp > 0].join() : ''; }, night(on) { wreck.night(on); }
+    begin, quit, noise, get armed() { return armed(); }, step: runGame, mapDots, game, smt, wreck, ARMS, loot, swing, toggleArm, SCAR, fx, showArm, get on() { return game.on; }, get frozen() { return game.step === 'caught'; }, get mapKey() { return game.on ? [smt.x.toFixed(0), smt.y.toFixed(0), smt.a.toFixed(1), game.mood, game.hp > 0].join() : ''; }, night(on) { wreck.night(on); }
   };
 };

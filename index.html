@@ -96,7 +96,7 @@ button.row:hover, button.row[aria-pressed="true"] { background: var(--board-dark
 #stick { position: fixed; left: calc(26px + env(safe-area-inset-left, 0px)); bottom: calc(28px + env(safe-area-inset-bottom, 0px)); width: 128px; height: 128px; border-radius: 50%; background: rgba(21,23,26,0.35); border: 3px solid rgba(255,255,255,0.75); box-sizing: border-box; touch-action: none; }
 #stick i { position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%; background: #fff; }
 .thumb { position: fixed; box-sizing: border-box; width: 72px; height: 72px; border-radius: 50%; background: rgba(21,23,26,0.45); border: 3px solid #fff; font: 500 23px/1 var(--sign); padding-top: 4px; text-align: center; touch-action: none; }
-#jump { right: calc(24px + env(safe-area-inset-right, 0px)); bottom: calc(28px + env(safe-area-inset-bottom, 0px)); } #btn-car { right: calc(108px + env(safe-area-inset-right, 0px)); bottom: calc(28px + env(safe-area-inset-bottom, 0px)); } #btn-horn { right: calc(24px + env(safe-area-inset-right, 0px)); bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
+#jump { right: calc(24px + env(safe-area-inset-right, 0px)); bottom: calc(28px + env(safe-area-inset-bottom, 0px)); } #btn-car { right: calc(108px + env(safe-area-inset-right, 0px)); bottom: calc(28px + env(safe-area-inset-bottom, 0px)); } #btn-horn, #hit { right: calc(24px + env(safe-area-inset-right, 0px)); bottom: calc(112px + env(safe-area-inset-bottom, 0px)); } #hit { background: var(--red); }
 #btn-menu { position: fixed; left: var(--l); top: var(--t); font: 500 26px/1 var(--sign); padding: 11px 18px 7px; }
 @media (pointer: coarse) {
   .desk-only { display: none !important; }
@@ -136,6 +136,7 @@ body:has(#banner:not([hidden])) :is(#mission, #timer, #arms, #goal) { visibility
   <button id="jump" class="thumb touch-only" type="button">Jump</button>
   <button id="btn-car" class="thumb touch-only" type="button">Car</button>
   <button id="btn-horn" class="thumb touch-only" type="button" hidden>Horn</button>
+  <button id="hit" class="thumb touch-only" type="button" hidden>Hit</button>
 </div>
 <div id="banner" role="status" hidden><b></b><span></span></div>
 
@@ -154,8 +155,8 @@ body:has(#banner:not([hidden])) :is(#mission, #timer, #arms, #goal) { visibility
   </div>
   <p class="credit">People: <a href="https://github.com/microsoft/Microsoft-Rocketbox" target="_blank" rel="noopener">Microsoft Rocketbox</a>, MIT. Sledgehammer, crowbar and wrench: <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a>, CC0. <a href="https://sketchfab.com/3d-models/53cb75998a984454bedfa05fed23020b" target="_blank" rel="noopener">Brick</a> by Jane_korbut and <a href="https://sketchfab.com/3d-models/d2d8e37424cb433a8f16c7f51ac5765f" target="_blank" rel="noopener">Cricket Bat</a> by Rohit Pawar, CC BY 4.0, simplified for the web. Car makers are named in the Garage. Roads: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors.</p></div>
   <div class="page" id="page-keys" hidden>
-    <div class="rows desk-only"><div><kbd>W A S D</kbd>Walk or drive</div><div><kbd>Mouse</kbd>Look around</div><div><kbd>Shift</kbd>Run</div><div><kbd>Space</kbd>Jump, or brake in a car</div><div><kbd>E</kbd>Start a job, get in or out, call your car</div><div><kbd>M or Esc</kbd>Map and menu</div><div><kbd>F</kbd>Garage</div><div><kbd>T</kbd>HOD ki gaadi, straight away</div><div><kbd>Click or J</kbd>Hit with a weapon</div><div><kbd>Q and Z</kbd>Hide weapon, change weapon</div><div><kbd>K</kbd>Quit the job</div><div><kbd>H</kbd>Horn</div><div><kbd>C and scroll</kbd>Camera</div><div><kbd>N</kbd>Switch day and night</div><div><kbd>X</kbd>Sound</div><div><kbd>P</kbd>Graphics</div></div>
-    <div class="rows touch-only"><div><kbd>Left pad</kbd>Walk or drive</div><div><kbd>Right side</kbd>Drag to look around</div><div><kbd>Car</kbd>Call your car, drive, start a job</div><div><kbd>Hit</kbd>Shows up once you hold a weapon</div></div>
+    <div class="rows desk-only"><div><kbd>W A S D</kbd>Walk or drive</div><div><kbd>Mouse</kbd>Look around</div><div><kbd>Shift</kbd>Run</div><div><kbd>Space</kbd>Jump, or brake in a car</div><div><kbd>E</kbd>Start a job, get in or out, snatch or call a car</div><div><kbd>M or Esc</kbd>Map and menu</div><div><kbd>F</kbd>Garage</div><div><kbd>T</kbd>HOD ki gaadi, straight away</div><div><kbd>Click or J</kbd>Punch, or hit with a weapon</div><div><kbd>Q and Z</kbd>Hide weapon, change weapon</div><div><kbd>K</kbd>Quit the job</div><div><kbd>H</kbd>Horn</div><div><kbd>C and scroll</kbd>Camera</div><div><kbd>N</kbd>Switch day and night</div><div><kbd>X</kbd>Sound</div><div><kbd>P</kbd>Graphics</div></div>
+    <div class="rows touch-only"><div><kbd>Left pad</kbd>Walk or drive</div><div><kbd>Right side</kbd>Drag to look around</div><div><kbd>Car</kbd>Call or snatch a car, drive, start a job</div><div><kbd>Hit</kbd>Punch, or hit with a weapon</div></div>
   </div>
 </div></div>
 
@@ -1234,6 +1235,7 @@ body:has(#banner:not([hidden])) :is(#mission, #timer, #arms, #goal) { visibility
   function prompt(text, key) { const id = (key || '') + text; if (tip.dataset.id === id) return; tip.dataset.id = id; tip.textContent = ''; if (key) { const k = document.createElement('kbd'); k.textContent = key; tip.append(k); } tip.append(text); }
   function say(t) { prompt(t); tip.hidden = false; tipUntil = performance.now() + 2600; }
   function bringCar() {                                                      // park it beside you if there is room
+    if (game && game.on) { say('No car of your own on this job. Snatch one from the road'); return false; }
     if (player.feet > 1) { say('Come down to the ground first'); return false; }
     for (const r of [3.8, 5, 6.5, 8.5, 11.5]) for (let i = 0; i < 12; i++) { const b = player.yaw + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * Math.PI / 6, x = player.p.x - Math.sin(b) * r, z = player.p.z - Math.cos(b) * r; if (groundAt(x, z, 0.3) < 0.1 && car.free(x, z, player.yaw)) { car.put(x, z, player.yaw); return true; } }
     say('No room for the car here'); return false;
@@ -1255,7 +1257,7 @@ body:has(#banner:not([hidden])) :is(#mission, #timer, #arms, #goal) { visibility
   function quitJob() { if (game && game.on) game.quit(); else if (world && world.job) world.quitJob(); }
   btnCar.addEventListener('click', act);
   function carHud() {
-    btnHorn.hidden = !driving; const near = !driving && car.ready && carGap() < 5, ask = !driving && world ? world.prompt() : null, label = driving ? 'Get out' : ask && !(near && ask[1] !== 'Start') ? ask[1] : near ? 'Drive' : 'Get car'; if (btnCar.textContent !== label) btnCar.textContent = label;
+    btnHorn.hidden = !driving; const near = !driving && car.ready && carGap() < 5, ask = !driving && world ? world.prompt() : null, label = driving ? 'Get out' : ask && !(near && ask[1] !== 'Start') ? ask[1] : near ? 'Drive' : 'Get car'; btnCar.hidden = label === 'Get car' && !!(game && game.on); if (btnCar.textContent !== label) btnCar.textContent = label;
     const jl = driving ? 'Brake' : 'Jump'; if (btnJump.textContent !== jl) btnJump.textContent = jl;
     if (driving) speedo.firstElementChild.textContent = Math.round(Math.abs(car.st.v) * 3.6);
     if (performance.now() > tipUntil) { const t = ask && !(near && ask[1] !== 'Start') ? ask[0] : near ? 'Drive' : null; tip.hidden = !(t && started); if (t) prompt(t, coarse ? null : 'E'); }
@@ -1264,7 +1266,7 @@ body:has(#banner:not([hidden])) :is(#mission, #timer, #arms, #goal) { visibility
   // ---------- garage panel ----------
   const garage = document.getElementById('garage'), btnSound = document.getElementById('btn-sound'), btnHorn = document.getElementById('btn-horn');
   const cards = garage.querySelector('.cars'), dots = garage.querySelector('.paints'), credit = garage.querySelector('.credit');
-  CARS.forEach(c => { const b = document.createElement('button'); b.type = 'button'; b.className = 'row'; b.dataset.car = c.id; b.innerHTML = '<span class="grow"><span class="big"></span><p></p></span><span class="num"></span>'; b.querySelector('.big').textContent = c.name; b.querySelector('p').textContent = c.kind + ', ' + Math.round(c.top * 3.6) + ' km/h'; b.addEventListener('click', () => { if (world && !world.buy(c.id)) { b.querySelector('p').textContent = `You have ${world.rupee(world.save.cash)}. Do some jobs first`; return; } pickCar(c.id); }); cards.append(b); });
+  CARS.forEach(c => { const b = document.createElement('button'); b.type = 'button'; b.className = 'row'; b.dataset.car = c.id; b.innerHTML = '<span class="grow"><span class="big"></span><p></p></span><span class="num"></span>'; b.querySelector('.big').textContent = c.name; b.querySelector('p').textContent = c.kind + ', ' + Math.round(c.top * 3.6) + ' km/h'; b.addEventListener('click', () => { if (game && game.on) { b.querySelector('p').textContent = 'Closed during HOD ki gaadi. Snatch a car from the road'; return; } if (world && !world.buy(c.id)) { b.querySelector('p').textContent = `You have ${world.rupee(world.save.cash)}. Do some jobs first`; return; } pickCar(c.id); }); cards.append(b); });
   PAINTS.forEach(p => { const b = document.createElement('button'); b.type = 'button'; b.style.background = '#' + p.toString(16).padStart(6, '0'); b.dataset.paint = p; b.setAttribute('aria-label', 'Paint ' + ['white', 'silver', 'black', 'red', 'yellow', 'blue', 'green', 'orange'][PAINTS.indexOf(p)]); b.addEventListener('click', () => { car.setPaint(p); paintGarage(); wake(); }); dots.append(b); });
   function paintGarage() {
     cards.querySelectorAll('button').forEach(b => { const mine = b.dataset.car === car.spec.id && car.ready; b.setAttribute('aria-pressed', String(mine)); b.querySelector('.num').textContent = mine ? 'This one' : !world || world.owns(b.dataset.car) ? 'Yours' : world.rupee(world.price[b.dataset.car]); }); dots.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.paint === car.paint)));
@@ -1402,7 +1404,7 @@ body:has(#banner:not([hidden])) :is(#mission, #timer, #arms, #goal) { visibility
 
   // ---------- extra files, fetched only when they are needed ----------
   const parts = {}, part = name => parts[name] || (parts[name] = new Promise((ok, no) => {
-    const e = document.createElement('script'); e.src = name + '.js?v=0cb0270d'; e.onload = () => ok(window.KNIT[name]); e.onerror = () => { delete parts[name]; e.remove(); no(new Error(name + '.js did not load')); }; document.head.append(e);
+    const e = document.createElement('script'); e.src = name + '.js?v=3b404cda'; e.onload = () => ok(window.KNIT[name]); e.onerror = () => { delete parts[name]; e.remove(); no(new Error(name + '.js did not load')); }; document.head.append(e);
   }));
   const G = {                                                                // what those files may use
     THREE, hallVersion: '63656ff4', castVersion: 'ad04b9fd', store, PLACES, CARS, placeNames: NAMES, banner: showBanner, setHour, enterCar, startMission: () => toggleMission(), get hour() { return hour; }, get game() { return game; }, get world() { return world; }, get cast() { return cast; }, get paused() { return paused; }, get inHall() { return Math.abs(player.p.x) < 27 && player.p.z < 4.2 && player.p.z > -8 && player.feet < 3; }, gfx: GFX, scene, renderer, camera, player, ROADS, SITE, resolve, groundAt, solidAt, jungle, bake, car, man, sound, keys, coarse, wake, say, useCar, goPlace, requestLock,
@@ -1421,7 +1423,7 @@ body:has(#banner:not([hidden])) :is(#mission, #timer, #arms, #goal) { visibility
   let getting = false;
   async function toggleMission() {
     if (game && game.on) { game.quit(); return; } if (getting) return; if (world && world.job) { say('Finish or quit the job first'); return; } getting = true;
-    try { const [, P, make] = await Promise.all([loadWorld(), loadPeople(), part('mission')]); if (!game) { game = make(G, P); game.night(night); } world.calm(); world.setPin(null); game.begin(); } catch (e) { console.error(e); say('The mission did not load. Check your connection and try again'); } finally { getting = false; wake(); }
+    try { const [, P, make] = await Promise.all([loadWorld(), loadPeople(), part('mission')]); if (!game) { game = make(G, P); game.night(night); } world.setPin(null); game.begin(); } catch (e) { console.error(e); say('The mission did not load. Check your connection and try again'); } finally { getting = false; wake(); }
   }
   goMission.addEventListener('click', () => { goBtn.click(); toggleMission(); });
   goBtn.addEventListener('click', () => { setTimeout(() => loadWorld().catch(e => { console.error(e); say('Some of the game did not load. Reload the page'); }), 500); setTimeout(() => { if (!car.ready) firstCar(); }, 300); }, { once: true });

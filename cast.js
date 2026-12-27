@@ -46,20 +46,21 @@ mat4 boneAt(float i) { float y = (row + 0.5) / ${ROWS}.0, x = i * 3.0 + 0.5; vec
   const RIGHT = new THREE.Vector3(1, 0, 0), UP = new THREE.Vector3(0, 1, 0), D = { up: new THREE.Vector3(), fore: new THREE.Vector3(), tool: new THREE.Vector3() }, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = (p, k, want, dt, r = 8) => { const v = p[k] || 0; return p[k] = Math.abs(want - v) < 0.004 ? want : v + (want - v) * (1 - Math.exp(-r * dt)); };
   // where the right arm goes during a swing: [moment 1..0, upper arm, forearm, tool]
   const SWING = [[1, [0.35, -0.6, -0.5], [0, 0.2, -1], [0, 0.8, -0.6]], [0.68, [0.5, 0.75, 0.1], [-0.1, 0.8, 0.55], [0, 0.35, 0.95]], [0.5, [0.15, 0.1, -1], [-0.2, -0.15, -1], [-0.1, -0.25, -1]], [0.36, [-0.1, -0.6, -0.8], [-0.45, -0.5, -0.75], [-0.3, -0.75, -0.7]], [0, [0.35, -0.6, -0.5], [0, 0.2, -1], [0, 0.8, -0.6]]];
-  function swingAt(s) { let i = 0; while (i < SWING.length - 2 && s < SWING[i + 1][0]) i++; const a = SWING[i], b = SWING[i + 1], u = clamp((a[0] - s) / (a[0] - b[0])), k = u * u * (3 - 2 * u); [D.up, D.fore, D.tool].forEach((v, j) => v.set(...a[j + 1]).lerp(vb.set(...b[j + 1]), k).normalize()); }
+  const PUNCH = [[1, [0.3, -0.55, -0.55], [-0.15, 0.55, -0.8], [0, 0, -1]], [0.72, [0.45, -0.5, 0.65], [-0.05, 0.25, -1], [0, 0, -1]], [0.5, [-0.12, 0.05, -1], [-0.16, 0.08, -1], [0, 0, -1]], [0.36, [-0.1, 0.0, -1], [-0.16, 0.06, -1], [0, 0, -1]], [0, [0.3, -0.8, -0.35], [-0.1, 0.2, -1], [0, 0, -1]]];
+  function swingAt(s, L) { let i = 0; while (i < L.length - 2 && s < L[i + 1][0]) i++; const a = L[i], b = L[i + 1], u = clamp((a[0] - s) / (a[0] - b[0])), k = u * u * (3 - 2 * u); [D.up, D.fore, D.tool].forEach((v, j) => v.set(...a[j + 1]).lerp(vb.set(...b[j + 1]), k).normalize()); }
   const swingRow = (row, i, k, R) => {                                       // write one bone matrix (pose x inverse rest)
     qa.copy(WQ[i]).multiply(k.inv[i]); const { x, y, z, w } = qa, p = R[i].p, o = (row * W + i * 3) * 4, a = 1 - 2 * (y * y + z * z), b = 2 * (x * y - z * w), c = 2 * (x * z + y * w), d = 2 * (x * y + z * w), e = 1 - 2 * (x * x + z * z), f = 2 * (y * z - x * w), g = 2 * (x * z - y * w), h = 2 * (y * z + x * w), m = 1 - 2 * (x * x + y * y), P = WP[i];
     data[o] = a; data[o + 1] = b; data[o + 2] = c; data[o + 3] = P.x - (a * p.x + b * p.y + c * p.z); data[o + 4] = d; data[o + 5] = e; data[o + 6] = f; data[o + 7] = P.y - (d * p.x + e * p.y + f * p.z); data[o + 8] = g; data[o + 9] = h; data[o + 10] = m; data[o + 11] = P.z - (g * p.x + h * p.y + m * p.z);
   };
   const ARM = { up: IX['R UpperArm'], fore: IX['R Forearm'], hand: IX['R Hand'] }, clock = () => performance.now() / 1000;
   function pose(p, k, row, dt) {
-    const C = n => clips[k.sex + '_' + n], T = clock() + (p.phase0 || 0), spd = p.spd || 0, go = clamp(spd / 0.7), run = clamp((spd - 1.8) / 1.1), u = (p.phase || 0) / (Math.PI * 2) - 0.25, air = ease(p, '_air', p.air ? 1 : 0, dt, 12);
+    const C = n => clips[k.sex + '_' + n], T = (p.down ? 0 : clock()) + (p.phase0 || 0), spd = p.spd || 0, go = clamp(spd / 0.7), run = clamp((spd - 1.8) / 1.1), u = (p.phase || 0) / (Math.PI * 2) - 0.25, air = ease(p, '_air', p.air ? 1 : 0, dt, 12);
     const id = C('idle'); cur.fill(0); for (let i = 3; i < cur.length; i += 4) cur[i] = 1; hipT[0] = hipT[1] = hipT[2] = 0; mixClip(id, T * id.rate / id.n, 1);
     if (go > 0.01) { if (run < 0.99) mixClip(C('walk'), u, go); if (run > 0.01) mixClip(C('run'), u, run); }
     const talk = ease(p, '_talk', p.talk ? 1 : 0, dt, 5), film = ease(p, '_film', p.film ? 1 : 0, dt, 5), pt = ease(p, '_point', p.point ? 1 : 0, dt, 7); if (talk > 0.01) { const c = C('talk'); mixClip(c, T * c.rate / c.n, talk, UPPER); } if (film > 0.01) { const c = C('phone'); mixClip(c, T * c.rate / c.n, film, UPPER); }
     if (air > 0.01) mixClip(C('run'), 0.06, air * 0.85);
     const s = p.swing || 0, armed = ease(p, '_armed', p.armed ? 1 : 0, dt, 10), aim = Math.max(s > 0 ? 1 : 0, pt, armed * 0.75);
-    if (aim > 0.01) { if (s > 0) swingAt(s); else if (pt > 0.01) { D.up.set(0.1, 0.02, -1).normalize(); D.fore.set(-0.05, 0.05, -1).normalize(); } else { const b = Math.sin((p.phase || 0)) * 0.22 * go; D.up.set(0.28, -1, 0.22 + b).normalize(); D.fore.set(0.02, -0.12 + run * 0.35, -1).normalize(); D.tool.set(0.05, 0.95, -0.55).normalize(); } }
+    if (aim > 0.01) { if (s > 0) swingAt(s, p.tool ? SWING : PUNCH); else if (pt > 0.01) { D.up.set(0.1, 0.02, -1).normalize(); D.fore.set(-0.05, 0.05, -1).normalize(); } else { const b = Math.sin((p.phase || 0)) * 0.22 * go; D.up.set(0.28, -1, 0.22 + b).normalize(); D.fore.set(0.02, -0.12 + run * 0.35, -1).normalize(); D.tool.set(0.05, 0.95, -0.55).normalize(); } }
     const twist = s > 0 ? (s > 0.6 ? -(1 - s) * 1.1 : -0.44 + (0.6 - Math.max(s, 0.35)) * 3.4 * (s > 0.35 ? 1 : s / 0.35)) : 0, lean = -0.13 * clamp((spd - 4) / 4) * (1 - air);
     for (let i = 0; i < NB; i++) {
       const o = i * 4, a = PAR[i]; qb.set(cur[o], cur[o + 1], cur[o + 2], cur[o + 3]);
@@ -86,13 +87,13 @@ mat4 boneAt(float i) { float y = (row + 0.5) / ${ROWS}.0, x = i * 3.0 + 0.5; vec
   // ---------- drawing ----------
   const bc = document.createElement('canvas'); bc.width = bc.height = 32; const bg = bc.getContext('2d'), gr = bg.createRadialGradient(16, 16, 2, 16, 16, 15); gr.addColorStop(0, 'rgba(0,0,0,0.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); bg.fillStyle = gr; bg.fillRect(0, 0, 32, 32);
   const pg = new THREE.PlaneGeometry(1, 1); pg.rotateX(-Math.PI / 2); const blobs = new THREE.InstancedMesh(pg, new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(bc), transparent: true, depthWrite: false }), ROWS); blobs.frustumCulled = false; blobs.count = 0; scene.add(blobs);
-  const Q0 = new THREE.Quaternion(), S0 = new THREE.Vector3(), P0 = new THREE.Vector3(); let last = 0;
+  const Q0 = new THREE.Quaternion(), Q1 = new THREE.Quaternion(), S0 = new THREE.Vector3(), P0 = new THREE.Vector3(); let last = 0;
   function draw(people, you) {
     const T = clock(), dt = Math.min(0.1, T - last); last = T; let row = 0, b = 0; for (const k in kinds) { kinds[k].list[0].length = kinds[k].list[1].length = 0; } held.visible = false;
     const cx = camera.position.x, cz = camera.position.z, lx = -Math.sin(camera.rotation.y), lz = -Math.cos(camera.rotation.y), near = gfx.cheap ? 7 : 16;
     const one = p => {
       const k = kinds[p.kind], ex = p.x - cx, ez = -p.y - cz, far = Math.hypot(ex, ez); if (row >= ROWS || p !== you && (far > gfx.crowd || far > 6 && ex * lx + ez * lz < far * 0.35)) return; dress(k); if (!k.mat.map.image) return; const L = k.list[p === you || far < near ? 0 : 1], l = k.lod[p === you || far < near ? 0 : 1]; if (L.length >= l.n) return;
-      pose(p, k, row, dt); M4.compose(P0.set(p.x, p.feet, -p.y), Q0.setFromAxisAngle(UP, p.a), S0.setScalar(p.size || 1)); l.o.setMatrixAt(L.length, M4); l.row.array[L.length] = row++; L.push(p); if (p.tool) hold(p, M4);
+      pose(p, k, row, dt); const f = p.fall || 0; Q0.setFromAxisAngle(UP, p.a); if (f) Q0.multiply(Q1.setFromAxisAngle(RIGHT, (p.back || 1) * f * f * (3 - 2 * f) * 1.55)); M4.compose(P0.set(p.x, p.feet + f * 0.13, -p.y), Q0, S0.setScalar(p.size || 1)); l.o.setMatrixAt(L.length, M4); l.row.array[L.length] = row++; L.push(p); if (p.tool) hold(p, M4);
       M4.makeScale(1.0, 1, 1.0).setPosition(p.x, (p.ground === undefined ? p.feet : p.ground) + 0.09, -p.y); blobs.setMatrixAt(b++, M4);
     };
     if (you) one(you); for (const p of people) one(p);

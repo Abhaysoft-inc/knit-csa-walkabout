@@ -18,22 +18,44 @@
   const person = o => Object.assign({ x: 0, y: 0, feet: 0, a: Math.random() * 6.28, spd: 0, phase: Math.random() * 6, phase0: Math.random() * 9, size: 0.96 + Math.random() * 0.07, kind: 'm1', pace: 1.1 + Math.random() * 0.5, off: (Math.random() < 0.5 ? -1 : 1) * (0.7 + Math.random() * 1.2), wait: 0, gawk: 0, stuck: 0, flip: 1 }, o);
   function placeStudent(p, near, far) { for (let i = 0; i < 40; i++) { const n = pick(WAY), d = Math.hypot(n.x - player.p.x, n.y + player.p.z); if (d < near || d > far) continue; p.node = n; p.prev = null; p.x = n.x; p.y = n.y; p.wait = 0; return true; } return false; }
   for (let i = 0; i < 18; i++) { const f = i % 3 === 1, p = person({ kind: f ? GIRLS[(i / 3 | 0) % 4] : BOYS[i % 4] }); p.node = pick(WAY); p.x = p.node.x; p.y = p.node.y; people.push(p); }
-  [[-9, -13.8, 0], [-94.5, -24.6, 1], [-52, -14.5, 2], [30, -14.6, 3]].forEach(([x, y], i) => [-1, 1].forEach((q, j) => { const f = (i + j) % 2 === 1; people.push(person({ x: x + q * 0.55, y, a: q > 0 ? Math.PI / 2 : -Math.PI / 2, talk: true, still: true, home: [x + q * 0.55, y, q > 0 ? Math.PI / 2 : -Math.PI / 2], kind: f ? GIRLS[(i + 2) % 4] : BOYS[(i + j) % 4] })); }));
+  [[-9, -13.8, 0], [-94.5, -24.6, 1], [-52, -14.5, 2], [30, -14.6, 3]].forEach(([x, y], i) => [-1, 1].forEach((q, j) => { const f = (i + j) % 2 === 1; people.push(person({ x: x + q * 0.55, y, a: q > 0 ? Math.PI / 2 : -Math.PI / 2, talk: true, chat: true, still: true, home: [x + q * 0.55, y, q > 0 ? Math.PI / 2 : -Math.PI / 2], kind: f ? GIRLS[(i + 2) % 4] : BOYS[(i + j) % 4] })); }));
   function movePerson(p, tx, ty, speed, dt) {                                // walk towards a point, sliding along walls
     const dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy); if (d < 0.05) { p.spd += (0 - p.spd) * Math.min(1, 9 * dt); return d; }
     const s = Math.min(speed * dt, d), x0 = p.x, y0 = p.y, q = { x: p.x + dx / d * s, z: -(p.y + dy / d * s) }; resolve(q, p.feet, 0.32); jungle.block(q, p.feet, 0.2); p.x = q.x; p.y = -q.z; const g = groundAt(p.x, -p.y, p.feet); p.feet += (g - p.feet) * Math.min(1, 14 * dt);
     const m = Math.hypot(p.x - x0, p.y - y0) / Math.max(dt, 1e-4); p.spd += (m - p.spd) * Math.min(1, 9 * dt); p.phase += p.spd * dt * Math.PI * 2 / G.cast.stride(p.spd);
     p.a = turnTo(p.a, Math.atan2(-dx, dy), 1 - Math.exp(-9 * dt)); p.stuck = m < speed * 0.25 ? p.stuck + dt : 0; return d;
   }
-  function dodge(p, dt) {                                                    // nobody gets run over: people jump clear of the car
+  function dodge(p, dt) {                                                    // people try to jump clear of the car; a fast one still gets them
     if (!G.driving || Math.abs(car.st.v) < 1.5) return false; const s = car.st, dx = p.x - s.x, dz = -p.y - s.z, f = -(dx * Math.sin(s.a) + dz * Math.cos(s.a)) * Math.sign(s.v), side = dx * Math.cos(s.a) - dz * Math.sin(s.a); if (f < -3 || f > 6 + Math.abs(s.v) * 0.7 || Math.abs(side) > 2.4) return false;
-    const q = side < 0 ? -1 : 1, urgent = f < 4 ? 14 : 7; movePerson(p, p.x + q * Math.cos(s.a) * 3, p.y + q * Math.sin(s.a) * 3, urgent, dt); return true;
+    const q = side < 0 ? -1 : 1, urgent = f < 4 ? 5 : 4; movePerson(p, p.x + q * Math.cos(s.a) * 3, p.y + q * Math.sin(s.a) * 3, urgent, dt); return true;
+  }
+  // getting hit: everybody has health, falls when it runs out, and those nearby run for it
+  function life(p, dt) {                                                     // true while somebody cannot act
+    if (p.down) { p.fall = Math.min(1, (p.fall || 0) + dt * (1.2 + (p.fall || 0) * 5)); p.spd = 0; p.film = p.talk = p.point = false; p.downT += dt; const d = Math.hypot(p.x - player.p.x, p.y + player.p.z);
+      if (p.tough) { if (p.downT > 14) { p.down = false; p.hp = p.full; p.stun = 0.9; if (p.onUp) p.onUp(); } }
+      else if (p.downT > 22 && d > 45) { if (p.boss || p.temp) p.gone = true; else if (!p.still ? placeStudent(p, 65, 125) : Math.hypot(p.home[0] - player.p.x, p.home[1] + player.p.z) > 45) { if (p.still) { p.x = p.home[0]; p.y = p.home[1]; } p.down = p.dead = false; p.fall = 0; p.hp = p.full; p.flee = p.gawk = 0; } } return true; }
+    if (p.fall > 0) p.fall = Math.max(0, p.fall - dt * 1.3); if (p.stun > 0) { p.stun -= dt; p.spd *= Math.exp(-8 * dt); return true; } return p.fall > 0;
+  }
+  function shove(p, x, y, m) { const d = Math.hypot(p.x - x, p.y - y) || 1, q = { x: p.x + (p.x - x) / d * m, z: -(p.y + (p.y - y) / d * m) }; resolve(q, p.feet, 0.32); jungle.block(q, p.feet, 0.2); p.x = q.x; p.y = -q.z; }
+  function hurt(p, dmg, x, y) {                                              // returns what it did: '', 'hit' or 'down'
+    if (p.down) return ''; p.full = p.full || 100; if (p.hp === undefined) p.hp = p.full; p.hp -= dmg; const to = Math.atan2(-(x - p.x), y - p.y), front = Math.cos(to - p.a) > -0.2; if (front) p.a = to; else p.a = to + Math.PI; shove(p, x, y, Math.min(0.9, 0.25 + dmg * 0.006)); p.path = null; p.gawk = 0; p.film = p.talk = false; p.wait = 0;
+    signs.forEach(q => { if (q.who === p) q.until = 0; }); const over = p.hp <= 0; if (over) { p.down = true; p.dead = !p.tough; p.downT = 0; p.back = front ? 1 : -1; } else { p.stun = 0.5; if (!p.boss) { p.flee = 9; p.from = [x, y]; } speak(p, pick(['Aah!', 'Maar kyun raha hai?', 'Bachao!', 'Oye! Ruk!']), 1.6); }
+    if (!p.dead || over) scare(p.x, p.y, over ? 28 : 14, p); if (p.onHurt) p.onHurt(over); return over ? 'down' : 'hit';
+  }
+  function scare(x, y, far, but) { let said = 0; people.forEach(p => { if (p === but || p.boss || p.down || Math.hypot(p.x - x, p.y - y) > far) return; p.flee = 7 + Math.random() * 5; p.from = [x, y]; p.gawk = 0; p.film = p.talk = false; if (said < 2 && Math.random() < 0.6) { said++; speak(p, pick(['Bhaago!', 'Bachao!', 'Guard ko bulao!', 'Pagal ho gaya hai!']), 2); } }); }
+  function target(x, y, h, reach, wide = 0.45) {                             // who is in front of you, near enough to hit
+    let best = null, bd = reach; for (const p of people) { if (p.down || Math.abs(p.feet - player.feet) > 1.3) continue; const dx = p.x - x, dy = p.y - y, d = Math.hypot(dx, dy); if (d > bd || d > 0.35 && (-Math.sin(h) * dx + Math.cos(h) * dy) / d < wide) continue; bd = d; best = p; } return best;
+  }
+  function flee(p, dt) {
+    p.flee -= dt; p.gawk = 0; p.film = p.talk = false; if (p.stuck > 0.4) { p.veer = (p.veer || 0) + (Math.random() < 0.5 ? 1.3 : -1.3); p.stuck = 0; } else p.veer = (p.veer || 0) * Math.exp(-0.5 * dt); const a = Math.atan2(p.y - p.from[1], p.x - p.from[0]) + p.veer; movePerson(p, p.x + Math.cos(a) * 5, p.y + Math.sin(a) * 5, 5.4, dt);
+    if (p.flee <= 0) { p.veer = 0; p.talk = false; if (!p.still) { let b = 1e9; for (const n of WAY) { const d = Math.hypot(n.x - p.x, n.y - p.y); if (d < b) { b = d; p.node = n; } } p.prev = null; } }
   }
   function roam(p, dt) {
+    if (p.temp && !p.down && Math.hypot(p.x - player.p.x, p.y + player.p.z) > 95) { p.gone = true; return; }
     const d = Math.hypot(p.x - player.p.x, p.y + player.p.z); if (!p.still && d > 150) { placeStudent(p, 65, 125); return; }
-    if (dodge(p, dt)) return; if (d < 0.62 && !G.driving && Math.abs(player.feet - p.feet) < 1.5) { const k = (0.62 - d) / Math.max(d, 0.01); p.x += (p.x - player.p.x) * k; p.y += (p.y + player.p.z) * k; }
+    if (dodge(p, dt)) return; if (p.flee > 0) { flee(p, dt); return; } if (d < 0.62 && !G.driving && Math.abs(player.feet - p.feet) < 1.5) { const k = (0.62 - d) / Math.max(d, 0.01); p.x += (p.x - player.p.x) * k; p.y += (p.y + player.p.z) * k; }
     if (p.gawk > 0) { p.gawk -= dt; p.talk = false; const c = p.eye || [player.p.x, -player.p.z]; p.a = turnTo(p.a, Math.atan2(-(c[0] - p.x), c[1] - p.y), 1 - Math.exp(-6 * dt)); p.spd *= Math.exp(-8 * dt); if (p.gawk <= 0) { p.film = false; p.talk = !!p.still; } return; }
-    if (p.still) { if (Math.hypot(p.x - p.home[0], p.y - p.home[1]) > 0.25) movePerson(p, p.home[0], p.home[1], 1.3, dt); else { p.a = turnTo(p.a, p.home[2], 1 - Math.exp(-5 * dt)); p.spd *= Math.exp(-8 * dt); } return; }
+    if (p.still) { const e = Math.hypot(p.x - p.home[0], p.y - p.home[1]); if (e > 4) goTo(p, p.home[0], p.home[1], 1.5, dt); else if (e > 0.25) movePerson(p, p.home[0], p.home[1], 1.3, dt); else { p.talk = p.pal !== false && !!p.chat; p.a = turnTo(p.a, p.home[2], 1 - Math.exp(-5 * dt)); p.spd *= Math.exp(-8 * dt); } return; }
     if (p.wait > 0) { p.wait -= dt; p.spd *= Math.exp(-8 * dt); return; }
     const n = p.node, v = p.prev, ux = v ? n.x - v.x : 1, uy = v ? n.y - v.y : 0, l = Math.hypot(ux, uy) || 1; if (movePerson(p, n.x - uy / l * p.off, n.y + ux / l * p.off, p.pace, dt) < 0.7 || p.stuck > 1.5) {
       if (p.stuck > 1.5) { p.off *= -1; p.stuck = 0; } const o = n.to.filter(q => q !== v); p.prev = n; p.node = o.length ? pick(o) : v || pick(n.to); if (Math.random() < 0.06) p.wait = 2 + Math.random() * 5;
@@ -69,9 +91,9 @@
 
   let turn = 0;
   return {
-    people, person, movePerson, dodge, goTo, clear, blockedAt, speak, signs, makeSign, writeSign, holdSign, lin3, pick, turnTo, inBox, WAY,
+    people, person, hurt, scare, target, movePerson, dodge, goTo, clear, blockedAt, speak, signs, makeSign, writeSign, holdSign, lin3, pick, turnTo, inBox, WAY,
     step(dt) {                                                               // those far away are moved every third frame
-      turn++; people.forEach((p, i) => { if (p.boss) return; const far = Math.abs(p.x - player.p.x) + Math.abs(p.y + player.p.z) > 70; if (!far) roam(p, dt); else if ((turn + i) % 3 === 0) roam(p, dt * 3); });
+      turn++; for (let i = people.length - 1; i >= 0; i--) if (people[i].gone) people.splice(i, 1); people.forEach((p, i) => { p.out = life(p, dt); if (p.boss || p.out) return; const far = Math.abs(p.x - player.p.x) + Math.abs(p.y + player.p.z) > 70; if (!far) roam(p, dt); else if ((turn + i) % 3 === 0) roam(p, dt * 3); });
     },
     draw(you) { G.cast.draw(people, you); const T = performance.now(); signs.forEach(b => { if (b.who && T < b.until) holdSign(b, b.who.x, b.who.feet + 2.15 * b.who.size, -b.who.y, 0.34); else b.s.visible = false; }); }
   };

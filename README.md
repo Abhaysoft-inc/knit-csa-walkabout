@@ -11,18 +11,18 @@ What's in it:
 - Aryabhatta, Bhabha, Gargi, Kalam, Khosla, Maitreyi, Raman, Ramanujan and VS (Vikram Sarabhai) hostels, with the road loop that leads to Gargi
 - Jobs that pay: smash HOD's parked car without getting caught, tiffin run, late for class, a lap of the campus, lifts for students
 - Money, five cars to buy, traffic, guards who come after you, 20 hidden glasses of chai, a clock with day and night, GPS and a saved game (kept only in your browser)
-- Students who roam the campus. All characters are made up
+- Students who roam the campus. You can fight anyone: they fall, others run and the guards come. HOD only gets knocked out for a while. All characters are made up
 - Trees and bushes where the satellite view shows them
 
 The buildings were modelled in Blender from Street View and satellite views and exported to `knit-csa.glb`. Sizes, heights and unseen sides are estimates.
 
 ## Controls
 - **W A S D** walk or drive, **Mouse** look, **Shift** run, **Space** jump, or brake in a car
-- **E** start a job, get in or out of a car, call your car
+- **E** start a job, get in or out of a car, snatch one from traffic, call your own (not during HOD's car job)
 - **M** or **Esc** map and menu: GPS, fast travel, jobs, garage, settings
 - **F** garage, **H** horn, **X** sound, **K** quit the job
 - **C** third or first person, **Scroll** camera distance
-- **T** go straight to HOD's car job. **Click** or **J** hit, **Q** hide or take out the weapon, **Z** change weapon
+- **T** go straight to HOD's car job. **Click** or **J** punch, or hit with a weapon, **Q** hide or take out the weapon, **Z** change weapon
 - **N** switch day and night, **P** graphics: Auto, High, Medium or Potato. Potato is for slow PCs: no shadows, shorter view, simpler light. Auto picks a level and lowers it if the game runs slowly. `?gfx=potato` in the address starts in Potato
 - Phones: left pad to walk or drive, drag on the right side to look, buttons for the car and the view
 
