@@ -48,6 +48,9 @@
   function watch(x, y, far, but) {                                           // the others stop and stare; nobody runs unless you go for them
     let said = 0; people.forEach(p => { if (p === but || p.boss || p.down || p.flee > 0 || Math.hypot(p.x - x, p.y - y) > far) return; p.eye = [x, y]; p.gawk = Math.max(p.gawk, 3 + Math.random() * 4); p.film = Math.random() < 0.4; p.talk = false; if (said < 2 && Math.random() < 0.6) { said++; speak(p, pick(['Arre bhai!', 'Yeh kya kar raha hai?', 'Video banao!', 'Guard ko bulao!', 'Ladai, ladai!']), 2); } });
   }
+  function panic(x, y, far) {                                                // a gunshot: everybody who hears it runs
+    let said = 0; people.forEach(p => { if (p.boss || p.down || Math.hypot(p.x - x, p.y - y) > far) return; p.flee = 7 + Math.random() * 5; p.fear = 8; p.from = [x, y]; p.gawk = 0; p.film = p.talk = false; if (said < 2 && Math.random() < 0.5) { said++; speak(p, pick(['Goli chala di!', 'Bhaago!', 'Bachao!', 'Police bulao!']), 2); } });
+  }
   function target(x, y, h, reach, wide = 0.45) {                             // who is in front of you, near enough to hit
     let best = null, bd = reach; for (const p of people) { if (p.down || Math.abs(p.feet - player.feet) > 1.3) continue; const dx = p.x - x, dy = p.y - y, d = Math.hypot(dx, dy); if (d > bd || d > 0.35 && (-Math.sin(h) * dx + Math.cos(h) * dy) / d < wide) continue; bd = d; best = p; } return best;
   }
@@ -55,7 +58,7 @@
     const p = target(player.p.x, -player.p.z, h, 2.4); if (p && p.wary && !p.boss && !(p.stun > 0.3) && !(p.duck > 0) && Math.random() < 0.55) { p.stun = 0; p.duck = 0.32; p.fear = 15; p.rush = 1.6; p.side = (Math.random() < 0.5 ? 1 : -1) * (0.9 + Math.random() * 0.4); }
   }
   function flee(p, dt) {
-    if (p.wary && !G.driving) { const d = Math.hypot(p.x - player.p.x, p.y + player.p.z); if (d < 16) p.from = [player.p.x, -player.p.z]; if (d < 11 && (p.fear = (p.fear || 0) - dt) > 0) p.flee = Math.max(p.flee, 2); }   // keeps an eye on you while running
+    if ((p.wary || G.world && G.world.gunOut) && !G.driving) { const d = Math.hypot(p.x - player.p.x, p.y + player.p.z); if (d < 16) p.from = [player.p.x, -player.p.z]; if (d < 11 && (p.fear = (p.fear || 0) - dt) > 0) p.flee = Math.max(p.flee, 2); }   // keeps an eye on you while running
     p.flee -= dt; p.gawk = 0; p.film = p.talk = false; if (p.stuck > 0.4) { p.veer = (p.veer || 0) + (Math.random() < 0.5 ? 1.3 : -1.3); p.stuck = 0; } else p.veer = (p.veer || 0) * Math.exp(-0.5 * dt); const a = Math.atan2(p.y - p.from[1], p.x - p.from[0]) + p.veer; movePerson(p, p.x + Math.cos(a) * 5, p.y + Math.sin(a) * 5, p.rush > 0 ? 8.8 : p.wary ? 7.4 : 5.4, dt); p.rush = Math.max(0, (p.rush || 0) - dt);
     if (p.flee <= 0) { p.veer = 0; p.talk = false; if (!p.still) { let b = 1e9; for (const n of WAY) { const d = Math.hypot(n.x - p.x, n.y - p.y); if (d < b) { b = d; p.node = n; } } p.prev = null; } }
   }
@@ -64,6 +67,9 @@
     const d = Math.hypot(p.x - player.p.x, p.y + player.p.z); if (!p.still && d > 150) { placeStudent(p, 65, 125); return; }
     if (dodge(p, dt)) return;
     if (p.duck > 0) { p.duck -= dt; const a = Math.atan2(p.y + player.p.z, p.x - player.p.x) + p.side; movePerson(p, p.x + Math.cos(a) * 3, p.y + Math.sin(a) * 3, 7, dt); p.a = Math.atan2(-(player.p.x - p.x), -player.p.z - p.y); if (p.duck <= 0) { p.flee = 6; p.from = [player.p.x, -player.p.z]; } return; }
+    if (d < 15 && !(p.flee > 0) && G.world && G.world.gunOut && Math.abs(player.feet - p.feet) < 4 && (p.peek = (p.peek || 0) - dt) <= 0) {   // only a gun scares people from a distance
+      p.peek = 0.25; if (clear(p.x, p.y, player.p.x, -player.p.z, 1.5)) { p.flee = 5 + Math.random() * 3; p.fear = 6; p.from = [player.p.x, -player.p.z]; p.gawk = 0; if (Math.random() < 0.35) speak(p, pick(['Uske paas gun hai!', 'Bhaag, gun hai!', 'Mat maaro!', 'Arre baap re!']), 2); }
+    }
     if (p.flee > 0) { flee(p, dt); return; } if (d < 0.62 && !G.driving && Math.abs(player.feet - p.feet) < 1.5) { const k = (0.62 - d) / Math.max(d, 0.01); p.x += (p.x - player.p.x) * k; p.y += (p.y + player.p.z) * k; }
     if (p.gawk > 0) { p.gawk -= dt; p.talk = false; const c = p.eye || [player.p.x, -player.p.z]; p.a = turnTo(p.a, Math.atan2(-(c[0] - p.x), c[1] - p.y), 1 - Math.exp(-6 * dt)); p.spd *= Math.exp(-8 * dt); if (p.gawk <= 0) { p.film = false; p.talk = !!p.still; } return; }
     if (p.still) { const e = Math.hypot(p.x - p.home[0], p.y - p.home[1]); if (e > 4) goTo(p, p.home[0], p.home[1], 1.5, dt); else if (e > 0.25) movePerson(p, p.home[0], p.home[1], 1.3, dt); else { p.talk = p.pal !== false && !!p.chat; p.a = turnTo(p.a, p.home[2], 1 - Math.exp(-5 * dt)); p.spd *= Math.exp(-8 * dt); } return; }
@@ -102,7 +108,7 @@
 
   let turn = 0;
   return {
-    people, person, hurt, target, flinch, movePerson, dodge, goTo, clear, blockedAt, speak, signs, makeSign, writeSign, holdSign, lin3, pick, turnTo, inBox, WAY,
+    people, person, hurt, panic, target, flinch, movePerson, dodge, goTo, clear, blockedAt, speak, signs, makeSign, writeSign, holdSign, lin3, pick, turnTo, inBox, WAY,
     step(dt) {                                                               // those far away are moved every third frame
       turn++; for (let i = people.length - 1; i >= 0; i--) if (people[i].gone) people.splice(i, 1); people.forEach((p, i) => { p.out = life(p, dt); if (p.boss || p.out) return; const far = Math.abs(p.x - player.p.x) + Math.abs(p.y + player.p.z) > 70; if (!far) roam(p, dt); else if ((turn + i) % 3 === 0) roam(p, dt * 3); });
     },

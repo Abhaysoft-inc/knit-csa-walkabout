@@ -1,7 +1,7 @@
 // The open world: money, jobs, wanted level and guards, traffic, chai glasses, GPS, clock and saving.
 (window.KNIT = window.KNIT || {}).world = (G, P) => {
   'use strict';
-  const { THREE, gfx, scene, player, car, sound, ROADS, PLACES, groundAt, say, store, wake, coarse } = G, { people, person, goTo, clear, blockedAt, speak, WAY, pick, dodge, lin3, hurt, target, flinch } = P;
+  const { THREE, gfx, scene, player, car, sound, ROADS, PLACES, groundAt, say, store, wake, coarse } = G, { people, person, goTo, clear, blockedAt, speak, WAY, pick, dodge, lin3, hurt, panic, target, flinch } = P;
   const $ = i => document.getElementById(i), rupee = n => '₹' + Math.round(n).toLocaleString('en-IN'), here = () => [player.p.x, -player.p.z], gap = (x, y) => Math.hypot(player.p.x - x, player.p.z + y);
   const save = Object.assign({ cash: 500, owned: ['rx7'], chai: [], done: {}, best: 0, hour: 8.5 }, (() => { try { return JSON.parse(store.get('knit-save')) || {}; } catch (_) { return {}; } })());
   let dirty = 0; const keep = () => { store.set('knit-save', JSON.stringify(save)); dirty = 0; }; let wiped = false;
@@ -95,7 +95,7 @@
     unseen = sees ? 0 : unseen + dt; if (unseen > 11) { unseen = 0; level--; if (!level) { calm(); say('You lost the guards'); } }
   }
   function busted() {
-    const fine = Math.min(save.cash, 200 * level); if (job) { if (job.rider) drop(job.rider); job = null; goalEl.hidden = timeEl.hidden = true; aim.visible = false; } calm(); frozen = 3; sound.tone(392, 392, 0.18, 0.3, 0, 'triangle'); sound.tone(262, 262, 0.18, 0.5, 0.25, 'triangle'); G.banner('Pakde gaye', fine ? `The guards took you to the Admin Block. Fine: ${rupee(fine)}.` : 'The guards took you to the Admin Block with a warning.', 'lose', 3600);
+    const fine = Math.min(save.cash, 200 * level); if (job) { if (job.rider) drop(job.rider); job = null; goalEl.hidden = timeEl.hidden = true; aim.visible = false; } calm(); const took = disarm(); frozen = 3; sound.tone(392, 392, 0.18, 0.3, 0, 'triangle'); sound.tone(262, 262, 0.18, 0.5, 0.25, 'triangle'); G.banner('Pakde gaye', fine ? `The guards took you to the Admin Block${took ? ' and kept your weapons' : ''}. Fine: ${rupee(fine)}.` : `The guards took you to the Admin Block${took ? ' and kept your weapons' : ' with a warning'}.`, 'lose', 3600);
     after = () => { G.goPlace('admin', true); if (fine) earn(-fine); };
   }
 
@@ -139,7 +139,7 @@
       const q = Math.sign(w) || 1; thud(1); const got = hurt(p, (v - 1) * 15, p.x + Math.sin(s.a) * Math.sign(s.v) * 0.8 - Math.cos(s.a) * q * 0.5, p.y - Math.cos(s.a) * Math.sign(s.v) * 0.8 - Math.sin(s.a) * q * 0.5); p.x += Math.cos(s.a) * q * 0.5; p.y += Math.sin(s.a) * q * 0.5; if (got === 'down') { const m = Math.min(9, v * 0.55) * Math.sign(s.v); p.toss = [-Math.sin(s.a) * m + Math.cos(s.a) * q * 1.2, Math.cos(s.a) * m + Math.sin(s.a) * q * 1.2, Math.min(4.2, v * 0.24)]; } s.v *= 0.86; s.bump = Math.max(s.bump, 4); crime(p, got); }
   }
 
-  // ---------- fighting: bare hands ----------
+  // ---------- fighting: bare hands, or whatever you found on campus ----------
   const btnHit = $('hit'), arm1 = new THREE.Group(); { const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.055, 0.42, 14), new THREE.MeshLambertMaterial({ color: lin3(0x1f4fb8) })), fist = new THREE.Mesh(new THREE.SphereGeometry(0.062, 12, 9), new THREE.MeshLambertMaterial({ color: lin3(0xb98263) })); sleeve.rotation.x = -Math.PI / 2; sleeve.position.z = 0.24; fist.scale.set(0.9, 0.95, 1.15); arm1.add(sleeve, fist); arm1.visible = false; G.camera.add(arm1); if (!G.camera.parent) scene.add(G.camera); }
   let punch = 0, struck = false; const you = G.man.you;
   const thud = v => { sound.tone(120, 48, 0.5 * v, 0.14); sound.burst('lowpass', 620, 0.8, 0.7 * v, 0.09); sound.burst('bandpass', 1500, 1.2, 0.22 * v, 0.05); };
@@ -148,12 +148,53 @@
     const h = G.third ? G.heading : player.yaw, [x, y] = here(), p = target(x, y, h, reach); if (!p) return false; thud(Math.min(1, 0.6 + dmg / 120)); crime(p, hurt(p, dmg, x, y)); wake(); return true;
   }
   function face() { const [x, y] = here(), p = target(x, y, player.yaw, 2.6, 0.2); G.heading = p ? Math.atan2(-(p.x - x), p.y - y) : player.yaw; }   // turn to whoever is close
-  function attack() { if (!G.started || G.paused || G.driving || frozen) return; if (punch > 0) return; punch = 1; struck = false; face(); flinch(G.heading); sound.burst('bandpass', 900, 0.8, 0.12, 0.1, 0.02, 2100); wake(); }
+  function attack() { if (!G.started || G.paused || G.driving || frozen) return; if (cur === 'gun') { shoot(); return; } if (punch > 0) return; punch = 1; struck = false; face(); flinch(G.heading); sound.burst('bandpass', 900, 0.8, 0.12, 0.1, 0.02, 2100); wake(); }
   function runFight(dt) {
-    if (punch > 0) { const was = punch; punch = Math.max(0, punch - dt / 0.42); if (!struck && was > 0.5 && punch <= 0.5) { struck = true; hit(24, 1.75); } } if (G.driving) punch = 0;
-    you.swing = punch; you.armed = false; you.tool = null; btnHit.hidden = G.driving || !G.started; const show = !G.third && punch > 0; arm1.visible = show; if (show) { const k = punch > 0.5 ? (1 - punch) * 2 : punch * 2; arm1.position.set(0.27 - k * 0.15, -0.36 + k * 0.17, -0.5 - k * 0.42); arm1.rotation.set(0.42 - k * 0.12, 0.42 - k * 0.12, 0); }
+    if (punch > 0) { const was = punch; punch = Math.max(0, punch - dt / (cur ? ARMS[cur].secs : 0.42)); if (!struck && was > 0.5 && punch <= 0.5) { struck = true; if (cur) hit(ARMS[cur].dmg, 2); else hit(24, 1.75); } } if (G.driving) punch = 0;
+    runArms(dt); you.swing = punch; btnHit.hidden = G.driving || !G.started; const show = !G.third && punch > 0 && !cur; arm1.visible = show; if (show) { const k = punch > 0.5 ? (1 - punch) * 2 : punch * 2; arm1.position.set(0.27 - k * 0.15, -0.36 + k * 0.17, -0.5 - k * 0.42); arm1.rotation.set(0.42 - k * 0.12, 0.42 - k * 0.12, 0); } else if (!G.third && cur === 'gun' && !G.driving && !frozen) { arm1.visible = true; arm1.position.set(0.135, -0.2 + kick * 0.015, -0.465 + kick * 0.05); arm1.rotation.set(0.5 + kick * 0.15, 0.3, 0); }
   }
   addEventListener('keydown', e => { if (e.code === 'KeyJ' && !e.repeat) attack(); }); document.addEventListener('mousedown', e => { if (G.locked && e.button === 0) attack(); }); btnHit.addEventListener('pointerdown', e => { e.preventDefault(); attack(); });
+
+  // ---------- weapons: lying round the campus; Q takes them out and hides them ----------
+  const ARMS = { gun: { name: 'Pistol', shots: 16 }, bat: { name: 'Cricket bat', dmg: 52, secs: 0.68 }, rod: { name: 'Crowbar', dmg: 56, secs: 0.6 }, wrench: { name: 'Pipe wrench', dmg: 44, secs: 0.58 }, hammer: { name: 'Sledgehammer', dmg: 100, secs: 0.95 }, brick: { name: 'Brick', dmg: 38, secs: 0.5 } };
+  const LOOT = [['gun', -93, -21], ['gun', -318, -46], ['gun', 24, -112], ['gun', -100, -268], ['bat', -150, 80], ['rod', -12, 24], ['wrench', -92, -78], ['hammer', 8, 82], ['brick', -94, -46.5]].map(([k, x, y]) => { const [u, v] = spot(x, y); return { k, x: u, y: v, back: 0, o: null }; });
+  const own = save.arms = save.arms || {}, armsEl = $('arms'), btnArm = $('arm'), cross = $('crosshair'); let cur = null, last_ = 'gun', wait = 0, kick = 0, aimT = 0;
+  const { tools, toolMat, held } = G.cast, view1 = new THREE.Mesh(tools.gun, undefined); view1.visible = false; G.camera.add(view1);
+  const dot = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 1, 32, 32, 31); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.35, 'rgba(255,255,255,0.6)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+  const puffs = Array.from({ length: 7 }, (_, i) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot, transparent: true, depthWrite: false, fog: false, color: i ? 0xb9ad98 : 0xffc45a, blending: i ? THREE.NormalBlending : THREE.AdditiveBlending })); s.visible = false; scene.add(s); return { s, t: 0 }; }); let puff = 0;
+  function draw(k) { cur = k; if (k) last_ = k; punch = 0; aimT = 0; wake(); }
+  const toggleArm = () => { if (G.driving || frozen) return; const L = Object.keys(own); if (!L.length) { say('You have no weapon yet. Look for the white signs on the map'); return; } draw(cur ? null : last_ in own ? last_ : L[0]); };
+  const nextArm = () => { if (G.driving || frozen) return; const L = [null, ...Object.keys(own)]; draw(L[(L.indexOf(cur) + 1) % L.length]); };
+  const D3 = new THREE.Vector3(), A3 = new THREE.Vector3();
+  const inCar = (x, y, cx, cy, a, len) => { const dx = x - cx, dy = y - cy; return Math.abs(-Math.sin(a) * dx + Math.cos(a) * dy) < len / 2 && Math.abs(Math.cos(a) * dx + Math.sin(a) * dy) < 0.95; };
+  function shot() {                                                          // what the middle of the screen points at: { t, p: person, head }
+    const o = G.camera.position; D3.set(0, 0, -1).applyQuaternion(G.camera.quaternion); const t0 = G.third ? Math.max(0.3, (player.p.x - o.x) * D3.x + (player.feet + 1.4 - o.y) * D3.y + (player.p.z - o.z) * D3.z + 0.3) : 0.2, h2 = D3.x * D3.x + D3.z * D3.z, r = coarse ? 0.75 : 0.4; let best = { t: 90, p: null, head: false };
+    for (const p of people) { if (p.down) continue; const ex = p.x - o.x, ez = -p.y - o.z, m = (ex * D3.x + ez * D3.z) / Math.max(h2, 1e-6), off = Math.hypot(ex - D3.x * m, ez - D3.z * m); if (m < t0 || m > best.t || off > r) continue; const y = o.y + D3.y * m - p.feet; if (y < -0.1 || y > 1.95) continue; best = { t: m, p, head: y > 1.5 && off < 0.22 }; }
+    for (let t = t0; t < best.t; t += 0.3) { const x = o.x + D3.x * t, y = o.y + D3.y * t, z = o.z + D3.z * t; if (G.solidAt(x, y, z, 0) || y < 1.45 && (cars.some(c => inCar(x, -z, c.x, c.y, c.a, c.len)) || inCar(x, -z, car.st.x, -car.st.z, car.st.a, car.dim.len))) return { t, p: null, head: false }; } return best;
+  }
+  function shoot() {
+    if (wait > 0) return; if (!own.gun) { wait = 0.3; sound.burst('bandpass', 2600, 4, 0.25, 0.03); say('No bullets left. Find another pistol'); return; }
+    own.gun--; wait = 0.24; kick = 1; aimT = 1.6; G.heading = player.yaw; const hitAt = shot(), [x, y] = here(), o = G.camera.position;
+    sound.burst('lowpass', 1500, 0.5, 1, 0.2); sound.burst('bandpass', 3200, 0.7, 0.7, 0.06); sound.tone(190, 42, 0.8, 0.16); sound.burst('lowpass', 500, 0.4, 0.3, 0.7, 0.06);
+    if (G.third) A3.set(0, 0.07, -0.24).applyMatrix4(held.matrix); else A3.set(0.13, -0.1, -0.75).applyMatrix4(G.camera.matrixWorld); const f = puffs[0]; f.s.position.copy(A3); f.s.scale.setScalar(0.34 + Math.random() * 0.12); f.t = f.life = 0.06; f.s.visible = true;
+    if (hitAt.t < 90) { const q = puffs[1 + puff++ % 6]; q.s.position.copy(o).addScaledVector(D3, hitAt.t - 0.12); q.s.scale.setScalar(0.16); q.t = q.life = 0.45; q.s.visible = true; }
+    if (hitAt.p) { const got = hurt(hitAt.p, hitAt.head ? 200 : 55, x, y); panic(x, y, 45); crime(hitAt.p, got); } else { panic(x, y, 45); offence('You fired a gun'); } if (!own.gun) say('That was the last bullet'); keep(); wake();
+  }
+  function runArms(dt) {
+    const T = performance.now(); wait = Math.max(0, wait - dt); kick = Math.max(0, kick - dt * 6); aimT = Math.max(0, aimT - dt); const out = cur && !G.driving && !frozen ? cur : null, gun = out === 'gun', sight = gun && (aimT > 0 || you.spd < 0.5 && !you.air);
+    if (sight) G.heading = player.yaw; you.tool = out; you.armed = !!out; you.sight = sight; you.tilt = Math.tan(Math.max(-0.9, Math.min(0.9, player.pitch))); you.kick = kick;
+    cross.hidden = !G.started || !(gun || !G.third && !G.driving); armsEl.hidden = !out; if (out) { const t = gun ? `${ARMS.gun.name}, ${own.gun}` : ARMS[out].name; if (armsEl.textContent !== t) armsEl.textContent = t; }
+    btnArm.hidden = G.driving || !G.started || !Object.keys(own).length; const l = gun ? 'Shoot' : 'Hit'; if (btnHit.textContent !== l) btnHit.textContent = l;
+    view1.visible = !G.third && !!out; if (view1.visible) { view1.material = toolMat(); view1.geometry = tools[out]; if (gun) { view1.position.set(0.13, -0.17 + kick * 0.015, -0.48 + kick * 0.05); view1.rotation.set(kick * 0.22, 0.02, 0); } else { const s = punch, k = s > 0.5 ? (1 - s) * 2 : s * 2; view1.position.set(0.34 - k * 0.12, -0.32 + (s > 0.5 ? k * 0.3 : k * 0.05), -0.55 - (s > 0 && s <= 0.5 ? k * 0.25 : 0)); view1.rotation.set(s > 0.5 ? 0.9 + k * 0.7 : 0.9 - k * 1.5, 0.15, 0); } }
+    puffs.forEach((q, i) => { if (q.t <= 0) return; q.t -= dt; if (q.t <= 0) { q.s.visible = false; return; } const u = 1 - q.t / q.life; q.s.material.opacity = 1 - u; if (i) q.s.scale.setScalar(0.16 + u * 0.4); });
+    for (const l of LOOT) {
+      if (l.back > 0) { l.back -= dt; continue; } const d = gap(l.x, l.y), there = d < 80 && (l.k === 'gun' || !(l.k in own)); if (there && !l.o) { l.o = new THREE.Group(); const m = new THREE.Mesh(tools[l.k], toolMat()), ring = new THREE.Mesh(disc, glow(0xffffff)); m.scale.setScalar(l.k === 'gun' ? 2.4 : 1.35); ring.scale.setScalar(0.7); l.o.add(m, ring); l.o.position.set(l.x, groundAt(l.x, -l.y, 0) + 0.08, -l.y); scene.add(l.o); }
+      if (l.o) { l.o.visible = there; if (there) { l.o.children[0].rotation.y = T / 700; l.o.children[0].position.y = 0.85 + Math.sin(T / 450) * 0.05; } }
+      if (d < 1.5 && there && !G.driving && !frozen && player.feet < 1.5) { const first = !(l.k in own); if (l.k === 'gun') { own.gun = (own.gun || 0) + ARMS.gun.shots; l.back = 90; } else own[l.k] = 1; l.o.visible = false; if (first || cur) draw(l.k); say(l.k === 'gun' && !first ? `${ARMS.gun.shots} more bullets` : coarse ? `${ARMS[l.k].name}. Tap Weapon to change or hide it` : `${ARMS[l.k].name}. Click to ${l.k === 'gun' ? 'shoot' : 'hit'}, Q to hide it`); sound.tone(660, 990, 0.16, 0.14); sound.tone(990, 1320, 0.14, 0.18, 0.1); keep(); }
+    }
+  }
+  function disarm() { const had = Object.keys(own).length > 0; for (const k in own) delete own[k]; draw(null); return had; }
+  addEventListener('keydown', e => { if (e.repeat || !G.started || G.paused) return; if (e.code === 'KeyQ') toggleArm(); if (e.code === 'KeyZ') nextArm(); }); btnArm.addEventListener('pointerdown', e => { e.preventDefault(); nextArm(); });
 
   // ---------- chai: twenty glasses to find ----------
   const CUPS = Object.keys(PLACES).filter(k => k !== 'hall' && k !== 'colonnade').map((k, i) => { const b = PLACES[k].b, a = i * 2.4; return k === 'roof' ? [-14, -1, b[2]] : [...spot(b[0] + Math.cos(a) * (9 + i % 4 * 4), b[1] + Math.sin(a) * (9 + i % 3 * 5)), 0]; });
@@ -183,11 +224,12 @@
     if (way && way.length > 1) { g.lineJoin = g.lineCap = 'round'; for (const [c, w] of [['#10131a', big ? 9 : 10], ['#ffc20e', big ? 5 : 6]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); way.forEach((p, i) => i ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1]))); g.stroke(); } }
     const W = g.canvas.width, H = g.canvas.height, edge = (x, y) => big ? [X(x), Y(y)] : [Math.max(14, Math.min(W - 14, X(x))), Math.max(14, Math.min(H - 14, Y(y)))], dot = (x, y, r, c, rim = '#10131a') => { g.beginPath(); g.arc(x, y, r, 0, 6.3); g.fillStyle = c; g.fill(); g.lineWidth = 3; g.strokeStyle = rim; g.stroke(); };
     if (!busy()) JOBS.forEach(j => { if (!big && gap(...j.at) > 130) return; const [x, y] = edge(...j.at); dot(x, y, big ? 13 : 11, '#ffc20e'); g.fillStyle = '#10131a'; g.font = '700 ' + (big ? 20 : 17) + 'px Teko, sans-serif'; g.textAlign = 'center'; g.fillText(j.name[0], x, y + 6); });
+    LOOT.forEach(l => { if (l.back > 0 || l.k !== 'gun' && l.k in own || !big && gap(l.x, l.y) > 110) return; const [x, y] = edge(l.x, l.y), q = big ? 1.25 : 1; g.fillStyle = '#10131a'; g.fillRect(x - 11 * q, y - 9 * q, 22 * q, 18 * q); g.fillStyle = '#fff'; if (l.k === 'gun') { g.fillRect(x - 8 * q, y - 5 * q, 16 * q, 5 * q); g.fillRect(x - 7 * q, y - 1 * q, 5 * q, 8 * q); } else { g.save(); g.translate(x, y); g.rotate(0.8); g.fillRect(-8 * q, -2 * q, 16 * q, 4 * q); g.restore(); } });
     const t = goal(); if (t) { const [x, y] = edge(t.x, t.y); dot(x, y, 9, '#fff', '#d7261e'); } guards.forEach(q => { const [x, y] = edge(q.x, q.y); dot(x, y, 7, '#3f8cff'); }); cars.forEach(c => { if (big || c.y > 9e3) return; g.save(); g.translate(X(c.x), Y(c.y)); g.rotate(-c.a); g.fillStyle = '#d5d8d2'; g.fillRect(-3.5, -7, 7, 14); g.restore(); });
   }
   const price = { rx7: 0, sportage: 1500, wrangler: 2500, sclass: 5000, jaguar: 9000 };
   return {
-    NET, save, keep, wipe() { wiped = true; }, earn, step, mapDots, route, setPin, JOBS, begin, quitJob, offence, calm, cars, guards, steal, attack, hit, CUPS, rupee, price, respawn, get level() { return level; }, get job() { return job; }, get busy() { return busy(); }, get frozen() { return frozen > 0; }, get pin() { return pin; }, get goal() { return goal(); }, set hour(h) { save.hour = h; sky = -1; },
+    NET, save, keep, wipe() { wiped = true; }, earn, step, mapDots, route, setPin, JOBS, begin, quitJob, offence, calm, cars, guards, steal, attack, hit, shot, toggleArm, nextArm, draw, own, LOOT, get arm() { return cur; }, get gunOut() { return cur === 'gun' && !G.driving; }, CUPS, rupee, price, respawn, get level() { return level; }, get job() { return job; }, get busy() { return busy(); }, get frozen() { return frozen > 0; }, get pin() { return pin; }, get goal() { return goal(); }, set hour(h) { save.hour = h; sky = -1; },
     owns: id => save.owned.includes(id), buy(id) { if (save.owned.includes(id)) return true; if (save.cash < price[id]) { say(`You need ${rupee(price[id] - save.cash)} more. Do some jobs`); return false; } save.owned.push(id); earn(-price[id]); return true; },
     prompt() { if (frozen) return null; if (nearJob) return [nearJob.name, 'Start']; const c = mark(); return c ? ['Snatch this car', 'Snatch car'] : null; },
     act() { if (frozen) return true; if (nearJob) { begin(nearJob); return true; } const c = mark(); if (c) { steal(c); return true; } return false; },

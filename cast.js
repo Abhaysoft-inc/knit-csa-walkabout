@@ -59,8 +59,9 @@ mat4 boneAt(float i) { float y = (row + 0.5) / ${ROWS}.0, x = i * 3.0 + 0.5; vec
     if (go > 0.01) { if (run < 0.99) mixClip(C('walk'), u, go); if (run > 0.01) mixClip(C('run'), u, run); }
     const talk = ease(p, '_talk', p.talk ? 1 : 0, dt, 5), film = ease(p, '_film', p.film ? 1 : 0, dt, 5), pt = ease(p, '_point', p.point ? 1 : 0, dt, 7); if (talk > 0.01) { const c = C('talk'); mixClip(c, T * c.rate / c.n, talk, UPPER); } if (film > 0.01) { const c = C('phone'); mixClip(c, T * c.rate / c.n, film, UPPER); }
     if (air > 0.01) mixClip(C('run'), 0.06, air * 0.85);
-    const s = p.swing || 0, armed = ease(p, '_armed', p.armed ? 1 : 0, dt, 10), aim = Math.max(s > 0 ? 1 : 0, pt, armed * 0.75);
-    if (aim > 0.01) { if (s > 0) swingAt(s, p.tool ? SWING : PUNCH); else if (pt > 0.01) { D.up.set(0.1, 0.02, -1).normalize(); D.fore.set(-0.05, 0.05, -1).normalize(); } else { const b = Math.sin((p.phase || 0)) * 0.22 * go; D.up.set(0.28, -1, 0.22 + b).normalize(); D.fore.set(0.02, -0.12 + run * 0.35, -1).normalize(); D.tool.set(0.05, 0.95, -0.55).normalize(); } }
+    const s = p.swing || 0, armed = ease(p, '_armed', p.armed ? 1 : 0, dt, 10), sight = ease(p, '_sight', p.sight ? 1 : 0, dt, 16), aim = Math.max(s > 0 ? 1 : 0, pt, armed * 0.75, sight);
+    if (aim > 0.01) { if (s > 0) swingAt(s, p.tool ? SWING : PUNCH); else if (pt > 0.01) { D.up.set(0.1, 0.02, -1).normalize(); D.fore.set(-0.05, 0.05, -1).normalize(); } else { const b = Math.sin((p.phase || 0)) * 0.22 * go; D.up.set(0.28, -1, 0.22 + b).normalize(); D.fore.set(0.02, -0.12 + run * 0.35, -1).normalize(); if (p.tool === 'gun') D.tool.copy(D.fore); else D.tool.set(0.05, 0.95, -0.55).normalize();
+        if (sight > 0.01) { const y = p.tilt || 0, c = p.kick || 0; D.up.lerp(va.set(-0.06, y - 0.05, -1), sight).normalize(); D.fore.lerp(va.set(-0.1, y + 0.04 + c * 0.35, -1), sight).normalize(); D.tool.lerp(va.set(0, y + c * 0.55, -1), sight).normalize(); } } }
     const twist = s > 0 ? (s > 0.6 ? -(1 - s) * 1.1 : -0.44 + (0.6 - Math.max(s, 0.35)) * 3.4 * (s > 0.35 ? 1 : s / 0.35)) : 0, lean = -0.13 * clamp((spd - 4) / 4) * (1 - air);
     for (let i = 0; i < NB; i++) {
       const o = i * 4, a = PAR[i]; qb.set(cur[o], cur[o + 1], cur[o + 2], cur[o + 3]);

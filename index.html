@@ -96,7 +96,7 @@ button.row:hover, button.row[aria-pressed="true"] { background: var(--board-dark
 #stick { position: fixed; left: calc(26px + env(safe-area-inset-left, 0px)); bottom: calc(28px + env(safe-area-inset-bottom, 0px)); width: 128px; height: 128px; border-radius: 50%; background: rgba(21,23,26,0.35); border: 3px solid rgba(255,255,255,0.75); box-sizing: border-box; touch-action: none; }
 #stick i { position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%; background: #fff; }
 .thumb { position: fixed; box-sizing: border-box; width: 72px; height: 72px; border-radius: 50%; background: rgba(21,23,26,0.45); border: 3px solid #fff; font: 500 23px/1 var(--sign); padding-top: 4px; text-align: center; touch-action: none; }
-#jump { right: calc(24px + env(safe-area-inset-right, 0px)); bottom: calc(28px + env(safe-area-inset-bottom, 0px)); } #btn-car { right: calc(108px + env(safe-area-inset-right, 0px)); bottom: calc(28px + env(safe-area-inset-bottom, 0px)); } #btn-horn, #hit { right: calc(24px + env(safe-area-inset-right, 0px)); bottom: calc(112px + env(safe-area-inset-bottom, 0px)); } #hit { background: var(--red); }
+#jump { right: calc(24px + env(safe-area-inset-right, 0px)); bottom: calc(28px + env(safe-area-inset-bottom, 0px)); } #btn-car { right: calc(108px + env(safe-area-inset-right, 0px)); bottom: calc(28px + env(safe-area-inset-bottom, 0px)); } #btn-horn, #hit { right: calc(24px + env(safe-area-inset-right, 0px)); bottom: calc(112px + env(safe-area-inset-bottom, 0px)); } #hit { background: var(--red); } #arm { right: calc(108px + env(safe-area-inset-right, 0px)); bottom: calc(112px + env(safe-area-inset-bottom, 0px)); font-size: 20px; }
 #btn-menu { position: fixed; left: var(--l); top: var(--t); font: 500 26px/1 var(--sign); padding: 11px 18px 7px; }
 @media (pointer: coarse) {
   .desk-only { display: none !important; }
@@ -137,6 +137,7 @@ body:has(#banner:not([hidden])) :is(#timer, #arms, #goal) { visibility: hidden; 
   <button id="btn-car" class="thumb touch-only" type="button">Car</button>
   <button id="btn-horn" class="thumb touch-only" type="button" hidden>Horn</button>
   <button id="hit" class="thumb touch-only" type="button" hidden>Hit</button>
+  <button id="arm" class="thumb touch-only" type="button" hidden>Weapon</button>
 </div>
 <div id="banner" role="status" hidden><b></b><span></span></div>
 
@@ -153,10 +154,10 @@ body:has(#banner:not([hidden])) :is(#timer, #arms, #goal) { visibility: hidden; 
     <div><span class="grow">Time of day<p>An hour passes every 50 seconds.</p></span><button type="button" class="tag" id="btn-night">Make it night</button></div>
     <div><span class="grow">Start over<p>Money, cars and chai glasses go back to zero.</p></span><button type="button" class="tag" id="btn-reset">Erase progress</button></div>
   </div>
-  <p class="credit">People: <a href="https://github.com/microsoft/Microsoft-Rocketbox" target="_blank" rel="noopener">Microsoft Rocketbox</a>, MIT. Sledgehammer, crowbar and wrench: <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a>, CC0. <a href="https://sketchfab.com/3d-models/53cb75998a984454bedfa05fed23020b" target="_blank" rel="noopener">Brick</a> by Jane_korbut and <a href="https://sketchfab.com/3d-models/d2d8e37424cb433a8f16c7f51ac5765f" target="_blank" rel="noopener">Cricket Bat</a> by Rohit Pawar, CC BY 4.0, simplified for the web. Car makers are named in the Garage. Roads: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors.</p></div>
+  <p class="credit">People: <a href="https://github.com/microsoft/Microsoft-Rocketbox" target="_blank" rel="noopener">Microsoft Rocketbox</a>, MIT. Pistol, sledgehammer, crowbar and wrench: <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a>, CC0. <a href="https://sketchfab.com/3d-models/53cb75998a984454bedfa05fed23020b" target="_blank" rel="noopener">Brick</a> by Jane_korbut and <a href="https://sketchfab.com/3d-models/d2d8e37424cb433a8f16c7f51ac5765f" target="_blank" rel="noopener">Cricket Bat</a> by Rohit Pawar, CC BY 4.0, simplified for the web. Car makers are named in the Garage. Roads: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors.</p></div>
   <div class="page" id="page-keys" hidden>
-    <div class="rows desk-only"><div><kbd>W A S D</kbd>Walk or drive</div><div><kbd>Mouse</kbd>Look around</div><div><kbd>Shift</kbd>Run</div><div><kbd>Space</kbd>Jump, or brake in a car</div><div><kbd>E</kbd>Start a job, get in or out, snatch or call a car</div><div><kbd>M or Esc</kbd>Map and menu</div><div><kbd>F</kbd>Garage</div><div><kbd>Click or J</kbd>Punch</div><div><kbd>K</kbd>Quit the job</div><div><kbd>H</kbd>Horn</div><div><kbd>C and scroll</kbd>Camera</div><div><kbd>N</kbd>Switch day and night</div><div><kbd>X</kbd>Sound</div><div><kbd>P</kbd>Graphics</div></div>
-    <div class="rows touch-only"><div><kbd>Left pad</kbd>Walk or drive</div><div><kbd>Right side</kbd>Drag to look around</div><div><kbd>Car</kbd>Call or snatch a car, drive, start a job</div><div><kbd>Hit</kbd>Punch</div></div>
+    <div class="rows desk-only"><div><kbd>W A S D</kbd>Walk or drive</div><div><kbd>Mouse</kbd>Look around</div><div><kbd>Shift</kbd>Run</div><div><kbd>Space</kbd>Jump, or brake in a car</div><div><kbd>E</kbd>Start a job, get in or out, snatch or call a car</div><div><kbd>M or Esc</kbd>Map and menu</div><div><kbd>F</kbd>Garage</div><div><kbd>Click or J</kbd>Punch, hit or shoot</div><div><kbd>Q and Z</kbd>Take out or hide a weapon, change it</div><div><kbd>K</kbd>Quit the job</div><div><kbd>H</kbd>Horn</div><div><kbd>C and scroll</kbd>Camera</div><div><kbd>N</kbd>Switch day and night</div><div><kbd>X</kbd>Sound</div><div><kbd>P</kbd>Graphics</div></div>
+    <div class="rows touch-only"><div><kbd>Left pad</kbd>Walk or drive</div><div><kbd>Right side</kbd>Drag to look around</div><div><kbd>Car</kbd>Call or snatch a car, drive, start a job</div><div><kbd>Hit</kbd>Punch, hit or shoot</div><div><kbd>Weapon</kbd>Change or hide what you hold</div></div>
   </div>
 </div></div>
 
@@ -1402,10 +1403,10 @@ body:has(#banner:not([hidden])) :is(#timer, #arms, #goal) { visibility: hidden; 
 
   // ---------- extra files, fetched only when they are needed ----------
   const parts = {}, part = name => parts[name] || (parts[name] = new Promise((ok, no) => {
-    const e = document.createElement('script'); e.src = name + '.js?v=540c1bdd'; e.onload = () => ok(window.KNIT[name]); e.onerror = () => { delete parts[name]; e.remove(); no(new Error(name + '.js did not load')); }; document.head.append(e);
+    const e = document.createElement('script'); e.src = name + '.js?v=9ffa7fe3'; e.onload = () => ok(window.KNIT[name]); e.onerror = () => { delete parts[name]; e.remove(); no(new Error(name + '.js did not load')); }; document.head.append(e);
   }));
   const G = {                                                                // what those files may use
-    THREE, hallVersion: '63656ff4', castVersion: 'ad04b9fd', store, PLACES, CARS, placeNames: NAMES, banner: showBanner, setHour, enterCar, get hour() { return hour; }, get world() { return world; }, get cast() { return cast; }, get paused() { return paused; }, get inHall() { return Math.abs(player.p.x) < 27 && player.p.z < 4.2 && player.p.z > -8 && player.feet < 3; }, gfx: GFX, scene, renderer, camera, player, ROADS, SITE, resolve, groundAt, solidAt, jungle, bake, car, man, sound, keys, coarse, wake, say, useCar, goPlace, requestLock,
+    THREE, hallVersion: '63656ff4', castVersion: 'a7e66304', store, PLACES, CARS, placeNames: NAMES, banner: showBanner, setHour, enterCar, get hour() { return hour; }, get world() { return world; }, get cast() { return cast; }, get paused() { return paused; }, get inHall() { return Math.abs(player.p.x) < 27 && player.p.z < 4.2 && player.p.z > -8 && player.feet < 3; }, gfx: GFX, scene, renderer, camera, player, ROADS, SITE, resolve, groundAt, solidAt, jungle, bake, car, man, sound, keys, coarse, wake, say, useCar, goPlace, requestLock,
     addWall(...a) { OBW(...a); const b = OBB[OBB.length - 1]; wallGrid = null; return () => { OBB.splice(OBB.indexOf(b), 1); wallGrid = null; }; },
     get driving() { return driving; }, get third() { return third; }, get night() { return night; }, get started() { return started; }, get locked() { return locked; }, get heading() { return heading; }, set heading(v) { heading = v; }, set tipUntil(v) { tipUntil = v; }
   };

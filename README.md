@@ -11,7 +11,7 @@ What's in it:
 - Aryabhatta, Bhabha, Gargi, Kalam, Khosla, Maitreyi, Raman, Ramanujan and VS (Vikram Sarabhai) hostels, with the road loop that leads to Gargi
 - Jobs that pay: tiffin run, late for class, a lap of the campus, lifts for students
 - Money, five cars to buy, traffic, guards who come after you, 20 hidden glasses of chai, a clock with day and night, GPS and a saved game (kept only in your browser)
-- Students who roam the campus. You can fight anyone: they fall, others stop to watch and the guards come. Some dodge punches, jump away from cars or outrun you. All characters are made up
+- Students who roam the campus. You can fight anyone: they fall, others stop to watch and the guards come. Some dodge punches, jump away from cars or outrun you. A pistol, a bat and four other weapons lie round the campus (white signs on the map); people only run from a distance when they see the gun or hear it. If the guards catch you, they keep your weapons. All characters are made up
 - Trees and bushes where the satellite view shows them
 
 The buildings were modelled in Blender from Street View and satellite views and exported to `knit-csa.glb`. Sizes, heights and unseen sides are estimates.
@@ -22,7 +22,7 @@ The buildings were modelled in Blender from Street View and satellite views and 
 - **M** or **Esc** map and menu: GPS, fast travel, jobs, garage, settings
 - **F** garage, **H** horn, **X** sound, **K** quit the job
 - **C** third or first person, **Scroll** camera distance
-- **Click** or **J** punch
+- **Click** or **J** punch, hit or shoot, **Q** take out or hide the weapon, **Z** change it
 - **N** switch day and night, **P** graphics: Auto, High, Medium or Potato. Potato is for slow PCs: no shadows, shorter view, simpler light. Auto picks a level and lowers it if the game runs slowly. `?gfx=potato` in the address starts in Potato
 - Phones: left pad to walk or drive, drag on the right side to look, buttons for the car and the view
 
@@ -30,7 +30,7 @@ Road layout: © OpenStreetMap contributors (ODbL).
 
 ## People and weapons
 - People and their movements: [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), MIT licence, Copyright (c) Microsoft Corporation. Simplified, with smaller textures
-- Sledgehammer (Dylan Guzman), crowbar (Alexander Otterbeck) and pipe wrench (Will Evarts): [Poly Haven](https://polyhaven.com), CC0
+- Pistol (Mateusz Sadek), sledgehammer (Dylan Guzman), crowbar (Alexander Otterbeck) and pipe wrench (Will Evarts): [Poly Haven](https://polyhaven.com), CC0
 - [Brick](https://sketchfab.com/3d-models/53cb75998a984454bedfa05fed23020b) by Jane_korbut and [Cricket Bat(Sports)](https://sketchfab.com/3d-models/d2d8e37424cb433a8f16c7f51ac5765f) by Rohit Pawar: Sketchfab, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Simplified and recoloured
 
 ## Car models
