@@ -184,7 +184,6 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 (function () {
   // ---------- renderer / scene ----------
@@ -400,12 +399,22 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
   function toLocal(b, bx, by) { const dx = bx - b.cx, dy = by - b.cy; return [b.c * dx + b.s * dy, -b.s * dx + b.c * dy]; }
 
   const R = 0.35, EYE = 1.65, BODY = 1.75, STEP = 0.7;
+  let wallGrid = null; const NONE = { col: [], obb: [] };
+  function wallsNear(x, z) {                                                // 10 m squares, each listing every wall within 5 m of it
+    if (!wallGrid) {
+      wallGrid = new Map();
+      const add = (kind, b, x0, x1, z0, z1) => { for (let i = Math.floor((x0 - 5) / 10); i <= Math.floor((x1 + 5) / 10); i++) for (let j = Math.floor((z0 - 5) / 10); j <= Math.floor((z1 + 5) / 10); j++) { const k = (i + 512) * 1024 + j + 512; let c = wallGrid.get(k); if (!c) wallGrid.set(k, c = { col: [], obb: [] }); c[kind].push(b); } };
+      COL.forEach(b => add('col', b, b.minX, b.maxX, b.minZ, b.maxZ));
+      OBB.forEach(b => { const ex = Math.abs(b.c) * b.hx + Math.abs(b.s) * b.hy, ey = Math.abs(b.s) * b.hx + Math.abs(b.c) * b.hy; add('obb', b, b.cx - ex, b.cx + ex, -b.cy - ey, -b.cy + ey); });
+    }
+    return wallGrid.get((Math.floor(x / 10) + 512) * 1024 + Math.floor(z / 10) + 512) || NONE;
+  }
   function groundAt(x, z, feet) {
-    let g = 0;
-    for (const b of COL) {
+    let g = 0; const near = wallsNear(x, z);
+    for (const b of near.col) {
       if (x >= b.minX && x <= b.maxX && z >= b.minZ && z <= b.maxZ && b.top <= feet + STEP + 0.01 && b.top > g) g = b.top;
     }
-    for (const b of OBB) {
+    for (const b of near.obb) {
       if (b.top > feet + STEP + 0.01 || b.top <= g) continue;
       const [lx, ly] = toLocal(b, x, -z);
       if (Math.abs(lx) <= b.hx && Math.abs(ly) <= b.hy) g = b.top;
@@ -413,7 +422,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     return g;
   }
   function resolveOBB(p, feet, r, step) {
-    for (const b of OBB) {
+    for (const b of wallsNear(p.x, p.z).obb) {
       if (b.bot >= feet + BODY || b.top <= feet + step) continue;
       const [lx, ly] = toLocal(b, p.x, -p.z);
       const qx = Math.max(-b.hx, Math.min(lx, b.hx)), qy = Math.max(-b.hy, Math.min(ly, b.hy));
@@ -430,7 +439,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
   }
   function resolve(p, feet, r = R, step = STEP) {
     resolveOBB(p, feet, r, step);
-    for (const b of COL) {
+    for (const b of wallsNear(p.x, p.z).col) {
       if (b.bot >= feet + BODY || b.top <= feet + step) continue;
       const cx = Math.max(b.minX, Math.min(p.x, b.maxX)), cz = Math.max(b.minZ, Math.min(p.z, b.maxZ));
       let dx = p.x - cx, dz = p.z - cz; const d2 = dx * dx + dz * dz;
@@ -479,7 +488,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     const horiz = Math.hypot(tx - player.p.x, tz - player.p.z);
     player.pitch = Math.atan2(ty - (player.feet + EYE), horiz) * 0.6;
     hereEl.textContent = s.name;
-    if (onPlace) onPlace();
+    if (onPlace) { onPlace(); wake(); }
   }
 
   // ---------- input ----------
@@ -557,7 +566,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
   let night = false, nightMats = [];
   const btnNight = document.getElementById('btn-night'), btnMap = document.getElementById('btn-map');
   function toggleNight() {
-    night = !night; btnNight.setAttribute('aria-pressed', String(night));
+    wake(); night = !night; btnNight.setAttribute('aria-pressed', String(night));
     skyU.top.value.set(night ? 0x060b18 : 0x4f86c6); skyU.bottom.value.set(night ? 0x1b2236 : 0xdfe7ea);
     scene.fog.color.set(night ? 0x1b2236 : 0xdfe7ea);
     hemi.intensity = night ? 0.12 : 0.85; sun.intensity = night ? 0.25 : 2.3;
@@ -567,7 +576,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
   }
   btnNight.addEventListener('click', () => { toggleNight(); btnNight.blur(); });
   const mapEl = document.getElementById('map');
-  function toggleMap() { mapEl.hidden = !mapEl.hidden; btnMap.setAttribute('aria-pressed', String(!mapEl.hidden)); }
+  function toggleMap() { mapEl.hidden = !mapEl.hidden; seen = ''; btnMap.setAttribute('aria-pressed', String(!mapEl.hidden)); }
   btnMap.addEventListener('click', () => { toggleMap(); btnMap.blur(); });
 
   // ---------- minimap: north-up, centred on the player (Blender plan coords) ----------
@@ -662,66 +671,40 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     out.computeBoundingSphere(); return out;
   }
   const plain = new THREE.MeshLambertMaterial({ vertexColors: true });
-  function optimise(root) {
-    root.updateMatrixWorld(true); const groups = new Map(), special = new Map(), white = new THREE.Color(1, 1, 1), c = new THREE.Vector3();
-    root.traverse(o => {
-      if (!o.isMesh) return;
-      const m = o.material, name = o.name + ' ' + (o.parent ? o.parent.name : ''), flat = /Ground|Roads|Field|Lawn|Paving|Strip|Apron|Footpath/.test(name);
-      const own = m.map || m.transparent || m.opacity < 1 || nightMats.some(n => n[0] === m);
-      o.geometry.computeBoundingSphere(); c.copy(o.geometry.boundingSphere.center).applyMatrix4(o.matrixWorld);
-      const key = [Math.floor(c.x / 110), Math.floor(c.z / 110), own ? m.uuid : 'plain', flat ? 0 : 1].join();
-      if (!groups.has(key)) groups.set(key, { own: own ? m : null, cast: !flat, list: [] });
-      groups.get(key).list.push({ g: o.geometry, m: o.matrixWorld, c: own ? white : m.color });
-    });
-    const out = new THREE.Group();
-    groups.forEach(({ own, cast, list }) => {
-      let mat = plain;
-      if (own) {
-        if (!special.has(own)) {
-          const l = new THREE.MeshLambertMaterial({ color: own.color, map: own.map, transparent: own.transparent, opacity: own.opacity, side: own.transparent ? THREE.DoubleSide : THREE.FrontSide });
-          l.name = own.name; special.set(own, l); nightMats.forEach(n => { if (n[0] === own) n[0] = l; });
-        }
-        mat = special.get(own);
-      }
-      const mesh = new THREE.Mesh(bake(list), mat); mesh.castShadow = cast; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; out.add(mesh);
-    });
-    return out;
-  }
 
-  // ---------- load the Blender model ----------
+  // ---------- load the campus (merged ahead of time by bake_model.py) ----------
   const barEl = document.querySelector('#bar i');
-  const loader = new THREE.GLTFLoader();
-  loader.load('knit-csa.glb', gltf => {
-    const root = gltf.scene;
-    const paver = paverTexture(), dirt = dirtTexture(), sand = sandTexture();
-    root.traverse(o => {
-      if (/^Sign_(Welcome|Incubation)/.test(o.name)) o.visible = false;   // their boards were removed in Blender
-      if (!o.isMesh) return;
-      const fullName = o.name + ' ' + (o.parent ? o.parent.name : '');
-      o.castShadow = !/Ground/.test(fullName); o.receiveShadow = true;
-      const mats = Array.isArray(o.material) ? o.material : [o.material];
-      mats.forEach(m => {
-        if (!m) return;
-        if (m.name === 'CSA_Paver_Interlock') { planarUV(o, 2.0); m.map = paver; m.color.set(0xffffff); m.roughness = 0.9; m.needsUpdate = true; }
-        if (m.name === 'CSA_Ground_Dirt_Grass') { planarUV(o, 14.0); m.map = dirt; m.color.set(0xffffff); m.roughness = 1; m.needsUpdate = true; }
-        if (m.name === 'Sports_Ground_Sand') { planarUV(o, 30.0); m.map = sand; m.color.set(0xd6c8b0); m.roughness = 1; m.needsUpdate = true; }
-        if (m.name === 'CSA_Glass_Lit' && !nightMats.some(n => n[0] === m)) nightMats.push([m, 0xffd28a, 1.3]);
-        if (m.name === 'CSA_Lamp_Bulb' && !nightMats.some(n => n[0] === m)) nightMats.push([m, 0xffe2a8, 2.5]);
-        if (m.name && m.name.startsWith('CSA_Kiosk')) m.side = THREE.DoubleSide;
-      });
-    });
-    scene.add(optimise(root)); renderer.shadowMap.needsUpdate = true;
-    const horizon = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), new THREE.MeshLambertMaterial({ map: dirt }));
+  const breathe = () => new Promise(r => setTimeout(r));                    // lets the page stay responsive between heavy steps
+  async function fetchWithBar(url) {
+    const res = await fetch(url); if (!res.ok) throw new Error(url + ' ' + res.status);
+    const total = +res.headers.get('content-length') || 6e6, parts = []; let got = 0;
+    if (!res.body) return res.arrayBuffer();
+    for (const rd = res.body.getReader(); ;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; barEl.style.width = Math.min(97, got / total * 97) + '%'; }
+    const all = new Uint8Array(got); let o = 0; parts.forEach(q => { all.set(q, o); o += q.length; }); return all.buffer;
+  }
+  (async () => {
+    const buf = await fetchWithBar('campus.bin?v=18328100'), hl = new DataView(buf).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl))), at = 4 + hl;
+    const dirt = dirtTexture(), lam = o => new THREE.MeshLambertMaterial(o), glass = lam({ color: 0x0c1417 }), lamp = lam({ color: 0xf5e6c4 });
+    const mats = { plain, paver: lam({ map: paverTexture() }), dirt: lam({ map: dirt }), sand: lam({ map: sandTexture(), color: 0xd6c8b0 }), glass, lamp }, TILE = { paver: 2, dirt: 14, sand: 30 };
+    nightMats.push([glass, 0xffd28a, 1.3], [lamp, 0xffe2a8, 2.5]);
+    let count = 0;
+    for (const m of head.m) {
+      const q = new Uint16Array(buf, at + m.p, m.n * 4), P = new Float32Array(m.n * 3), sx = m.sz[0] / 65535, sy = m.sz[1] / 65535, sz = m.sz[2] / 65535, g = new THREE.BufferGeometry();
+      for (let i = 0, a = 0, b = 0; i < m.n; i++, a += 4, b += 3) { P[b] = m.lo[0] + q[a] * sx; P[b + 1] = m.lo[1] + q[a + 1] * sy; P[b + 2] = m.lo[2] + q[a + 2] * sz; }
+      g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(buf, at + m.q, m.n * 4), 4, true));
+      g.setIndex(new THREE.BufferAttribute(m.b ? new Uint32Array(buf, at + m.x, m.i) : new Uint16Array(buf, at + m.x, m.i), 1));
+      let mat = mats[m.k];
+      if (m.k === 'plain') { const c = new Uint8Array(buf, at + m.c, m.n), K = new Float32Array(m.n * 3); for (let i = 0, b = 0; i < m.n; i++, b += 3) { const v = head.pal[c[i]]; K[b] = v[0]; K[b + 1] = v[1]; K[b + 2] = v[2]; } g.setAttribute('color', new THREE.BufferAttribute(K, 3)); }
+      else if (!mat) { const [, c, a] = m.k.split(':'); mat = mats[m.k] = lam({ color: new THREE.Color(...head.pal[+c]), transparent: true, opacity: +a, side: THREE.DoubleSide }); }
+      const o = new THREE.Mesh(g, mat); if (TILE[m.k]) planarUV(o, TILE[m.k]);
+      o.castShadow = !!m.s; o.receiveShadow = true; o.matrixAutoUpdate = false; scene.add(o);
+      if (++count % 8 === 0) await breathe();
+    }
+    const horizon = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), mats.dirt);
     horizon.rotation.x = -Math.PI / 2; horizon.position.set(-80, -0.12, 140); planarUV(horizon, 14.0); scene.add(horizon);
-    barEl.style.width = '100%';
-    goBtn.disabled = false; goBtn.textContent = coarse ? 'Tap to start walking' : 'Click to start walking';
-    hereEl.textContent = 'Ready';
-  }, ev => {
-    if (ev.total) barEl.style.width = Math.round(ev.loaded / ev.total * 100) + '%';
-  }, err => {
-    goBtn.textContent = 'The model failed to load. Reload the page to try again.';
-    console.error(err);
-  });
+    renderer.shadowMap.needsUpdate = true; barEl.style.width = '100%'; wake();
+    goBtn.disabled = false; goBtn.textContent = coarse ? 'Tap to start walking' : 'Click to start walking'; hereEl.textContent = 'Ready';
+  })().catch(err => { goBtn.textContent = 'The model failed to load. Reload the page to try again.'; console.error(err); });
 
   goBtn.addEventListener('click', () => {
     started = true; startEl.hidden = true; requestLock();
@@ -815,9 +798,9 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
   btnView.addEventListener('click', () => { toggleView(); btnView.blur(); });
   canvas.addEventListener('wheel', e => { e.preventDefault(); camDist = Math.max(1.8, Math.min(9, camDist * Math.exp(e.deltaY * 0.0011))); }, { passive: false });
   function solidAt(x, y, z, m) {                                            // is this point inside (or within m of) anything solid?
-    if (y < 0.18) return true;
-    for (const b of COL) if (y > b.bot - m && y < b.top + m && x > b.minX - m && x < b.maxX + m && z > b.minZ - m && z < b.maxZ + m) return true;
-    for (const b of OBB) { if (y < b.bot - m || y > b.top + m) continue; const [lx, ly] = toLocal(b, x, -z); if (Math.abs(lx) < b.hx + m && Math.abs(ly) < b.hy + m) return true; }
+    if (y < 0.18) return true; const near = wallsNear(x, z);
+    for (const b of near.col) if (y > b.bot - m && y < b.top + m && x > b.minX - m && x < b.maxX + m && z > b.minZ - m && z < b.maxZ + m) return true;
+    for (const b of near.obb) { if (y < b.bot - m || y > b.top + m) continue; const dx = x - b.cx, dy = -z - b.cy; if (Math.abs(b.c * dx + b.s * dy) < b.hx + m && Math.abs(b.c * dy - b.s * dx) < b.hy + m) return true; }
     return false;
   }
 
@@ -925,7 +908,7 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     const inside = (P, x, y) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < (P[j][0] - P[i][0]) * (y - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
     const segs = []; for (const k in ROADS) ROADS[k].pts.forEach((p, i, a) => { if (i) segs.push([a[i - 1], p, ROADS[k].w / 2]); });
     const roadGap = (x, y) => { let m = 1e9; for (const [a, b, w] of segs) { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy))); m = Math.min(m, Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t) - w); } return m; };
-    const built = (x, y, m) => COL.some(b => b.bot < 3 && x > b.minX - m && x < b.maxX + m && -y > b.minZ - m && -y < b.maxZ + m) || OBB.some(b => { const [lx, ly] = toLocal(b, x, y); return Math.abs(lx) < b.hx + m && Math.abs(ly) < b.hy + m; });
+    const built = (x, y, m) => wallsNear(x, -y).col.some(b => b.bot < 3 && x > b.minX - m && x < b.maxX + m && -y > b.minZ - m && -y < b.maxZ + m) || wallsNear(x, -y).obb.some(b => { const [lx, ly] = toLocal(b, x, y); return Math.abs(lx) < b.hx + m && Math.abs(ly) < b.hy + m; });
     const kept = (x, y) => CLEAR.some(c => x > c[0] && x < c[1] && y > c[2] && y < c[3]) || inside(PARK.poly, x, y) || inside(SITE.field, x, y) || Math.hypot(x - SITE.court[0], y - SITE.court[1]) < 18;
     const all = SP.map(() => []), grid = new Map(), cell = (x, y) => Math.floor(x / 8) + ',' + Math.floor(y / 8), bands = [];
     const put = (sp, x, y, s, band) => { const t = { x, y, s, r: rnd() * 6.28, h: s * (0.9 + rnd() * 0.22) }; all[sp].push(t); if (sp < 4) { const k = cell(x, y); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(t); } if (band) bands.push(t); };
@@ -953,10 +936,11 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     const bandG = (() => { const parts = [[0xf2efe8, 0.95], [0x9c2a22, 1.25], [0xf2efe8, 1.55]].map(([c, y]) => { const g = new THREE.CylinderGeometry(0.27, 0.29, 0.3, 9, 1, true); g.translate(0, y - 0.3, 0); return { g, m: new THREE.Matrix4(), c: lin(c) }; }); return bake(parts); })();
     const bandM = mk(bandG, plain, bands.length, false); { const M4 = new THREE.Matrix4(); bands.forEach((t, i) => { M4.makeScale(t.s * 1.12, 1, t.s * 1.12).setPosition(t.x, 0, -t.y); bandM.setMatrixAt(i, M4); }); bandM.count = bands.length; }
     const Q = new THREE.Quaternion(), up = v(0, 1, 0), pos = v(0, 0, 0), sc = v(1, 1, 1), M4 = new THREE.Matrix4(); let detail = 1;
+    all.forEach(l => l.forEach(t => { pos.set(t.x, 0, -t.y); sc.set(t.s, t.h, t.s); t.m = new Float32Array(M4.compose(pos, Q.setFromAxisAngle(up, t.r), sc).elements); }));
     function sort(px, py) {                                                  // decide which trees are models and which are pictures
       SP.forEach((_, s) => {
         let a = 0, b = 0; const n2 = (NEAR[s] * detail) ** 2, f2 = FAR[s] ** 2;
-        for (const t of all[s]) { const d2 = (t.x - px) ** 2 + (t.y - py) ** 2; if (d2 > f2) continue; pos.set(t.x, 0, -t.y); sc.set(t.s, t.h, t.s); M4.compose(pos, Q.setFromAxisAngle(up, t.r), sc); if (d2 < n2 && a < nearM[s].instanceMatrix.count) nearM[s].setMatrixAt(a++, M4); else farM[s].setMatrixAt(b++, M4); }
+        for (const t of all[s]) { const d2 = (t.x - px) ** 2 + (t.y - py) ** 2; if (d2 > f2) continue; if (d2 < n2 && a < nearM[s].instanceMatrix.count) nearM[s].instanceMatrix.array.set(t.m, 16 * a++); else farM[s].instanceMatrix.array.set(t.m, 16 * b++); }
         nearM[s].count = a; farM[s].count = b; nearM[s].instanceMatrix.needsUpdate = farM[s].instanceMatrix.needsUpdate = true; nearM[s].visible = a > 0; farM[s].visible = b > 0;
       });
     }
@@ -1128,21 +1112,34 @@ body { background: #20262b; color: var(--ink); font-family: var(--font-body); ov
     if (slow > 40) { next = Math.max(0.6, ratio - 0.15); ceiling = Math.max(0.6, ratio - 0.05); } else if (fast > 240) next = Math.min(ceiling, ratio + 0.1);
     if (slow > 40 || fast > 240) { slow = fast = 0; if (Math.abs(next - ratio) > 0.01) { ratio = next; renderer.setPixelRatio(ratio); resize(); jungle.setDetail(ratio < 0.8 ? 0.6 : 1); shadowAt.x = 1e9; } }
   }
-  function frame() {
+  let lastDraw = 0, busyUntil = 0, wasBusy = false, seen = '';
+  function wake(ms = 900) { busyUntil = Math.max(busyUntil, performance.now() + ms); }
+  ['resize', 'focus', 'pointerdown', 'keydown', 'wheel'].forEach(t => addEventListener(t, () => wake(), { passive: true }));
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const moving = started && (driving || !player.grounded || man.speed > 0.05 || joy.x || joy.y || keys.KeyW || keys.KeyA || keys.KeyS || keys.KeyD || keys.ArrowUp || keys.ArrowDown || keys.ArrowLeft || keys.ArrowRight || now - lastLook < 300), parked = driving && Math.abs(car.st.v) < 0.02 && now - lastLook > 1500 && !(keys.KeyW || keys.KeyS || keys.ArrowUp || keys.ArrowDown || joy.y);
+    const busy = (moving && !parked) || now < busyUntil, focus = document.hasFocus();
+    const gap = busy ? 1000 / 60 - 4 : !focus ? 500 : !started ? 200 : 1000 / 20;   // 60, 2, 5 or 20 pictures a second
+    if (now - lastDraw < gap) return;
+    lastDraw = now;
     const raw = clock.getDelta(), dt = Math.min(raw, 0.05);
-    tuneQuality(raw); jungle.time.value += dt; step(dt); placeCamera(dt);
+    if (busy && wasBusy) tuneQuality(raw); wasBusy = busy;
+    jungle.time.value += dt; step(dt); placeCamera(dt);
     sky.position.copy(camera.position);
     if (Math.hypot(player.p.x - shadowAt.x, player.p.z - shadowAt.z) > 9) {    // trees are re-sorted and shadows redrawn only every few steps
       jungle.sort(player.p.x, -player.p.z);
       shadowAt.copy(player.p); sun.target.position.set(player.p.x, 0, player.p.z); sun.position.copy(sun.target.position).addScaledVector(SUN_DIR, 120); renderer.shadowMap.needsUpdate = true;
     }
-    torch.position.set(player.p.x, player.feet + 2.4, player.p.z);
-    renderer.render(scene, camera);
-    if (mapTick++ % 6 === 0) { carHud(); if (!mapEl.hidden) drawMap(); }
-    requestAnimationFrame(frame);
+    if (night) torch.position.set(player.p.x, player.feet + 2.4, player.p.z);
+    renderer.render(scene, camera); drawn++;
+    if (mapTick++ % 6 === 0 || !busy) {
+      carHud(); const key = [player.p.x.toFixed(1), player.p.z.toFixed(1), heading.toFixed(2), driving, car.st.x.toFixed(1), car.st.z.toFixed(1)].join();
+      if (!mapEl.hidden && key !== seen) { seen = key; drawMap(); }
+    }
   }
-  window.knitWalk = { car, useCar, isDriving: () => driving, jungle, renderer, scene, player, step, placeCamera, camera, keys, man, goPlace };   // handy for testing from the console
-  frame();
+  let drawn = 0;
+  window.knitWalk = { get drawn() { return drawn; }, wake, car, useCar, isDriving: () => driving, jungle, renderer, scene, player, step, placeCamera, camera, keys, man, goPlace };   // handy for testing from the console
+  frame(performance.now());
 })();
 </script>
 
