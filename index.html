@@ -375,9 +375,12 @@ body:has(#banner:not([hidden])) :is(#timer, #arms, #goal) { visibility: hidden; 
     // name, cx, cy, w, d, angle, height
     ["Gate_Guard_N", -326.17, 45.42, 8.6, 10.7, -13.6, 4.4],
     ["Gate_Guard_S", -331.62, 22.87, 8.6, 10.7, -13.6, 4.4],
-    ["Main north wing", -33.5, 70.3, 63.7, 10.9, 0, 8.1],
+    ["Main north wing", -33.5, 70.3, 63.7, 10.9, 0, 13.5],
     ["Main red block", -44.7, 35.5, 44.1, 19.3, 0, 13.5],
-    ["Main corridor", -29.3, 55.1, 4.2, 20, 0, 8.1],
+    ["Main corridor", -29.3, 55, 4.1, 19.8, 0, 13.7],
+    ["Faculty block", -40.9, 93, 17.8, 12, 0, 13.5],
+    ["Faculty link", -34.1, 81.4, 4.2, 11.4, 0, 13.4],
+    ["Faculty stairs", -36.9, 80.6, 6.8, 3.4, 0, 16.4],
     ["Main link block", -29.3, 17.1, 5.3, 17.6, 0, 13.4],
     ["NE blue roof", -12.6, 84.0, 22.7, 9.8, 0, 5.0],
     ["NE building", 14.6, 108.89, 21.9, 14.4, 0.6, 8.1],
@@ -502,7 +505,7 @@ body:has(#banner:not([hidden])) :is(#timer, #arms, #goal) { visibility: hidden; 
     ['Selfie step 3', -89.0, -30.5, 3.4, 3.4, 160.6, 0.66]
   ];
   NEIGH.forEach(([, cx, cy, w, d, a, h]) => OBW(cx, cy, w, d, a, 0, h));
-  [[-49.6,11.1,35.2,0.24,0,1.03],[-68.95,9.4,2.9,2.7,0,2.56],[-74.98,-5.6,0.16,0.16,0,2.9],[-74.98,-2.0,0.16,0.16,0,2.9],[-74.98,1.8,0.16,0.16,0,2.9],[-74.98,5.4,0.16,0.16,0,2.9],[-73.2,-0.15,4.4,11.7,0,0.15],[-71.75,-3.2,0.5,1.9,0,0.62],[-74.3,4.2,0.5,1.6,0,0.62],[-71.8,3.4,0.5,1.7,0,0.62],[-66.45,25.54,0.5,0.72,0,12.7],[-62.7,25.54,0.5,0.72,0,12.7],[-60.2,24.97,3.2,1.86,0,2.6],[-60.2,25.14,3.2,1.52,0,2.8],[-60.2,25.31,3.2,1.1800000000000002,0,3.0],[-60.2,25.48,3.2,0.8400000000000001,0,3.2],[-57.7,25.54,0.5,0.72,0,12.7],[-53.95,25.54,0.5,0.72,0,12.7],[-53.45,25.54,0.5,0.72,0,6.1],[-49.45,25.54,0.5,0.72,0,6.1],[-48.95,25.54,0.5,0.72,0,12.7],[-45.2,25.54,0.5,0.72,0,12.7],[-44.7,25.54,0.5,0.72,0,6.1],[-40.7,25.54,0.5,0.72,0,6.1],[-40.2,25.54,0.5,0.72,0,12.7],[-36.45,25.54,0.5,0.72,0,12.7],[-35.95,25.54,0.5,0.72,0,6.1],[-32.15,25.54,0.5,0.72,0,6.1],[-50.7,18.92,37.4,0.36,0,3.75],[-76.6,28.4,0.2,0.2,0,4.774814693877554],[-68.4,28.4,0.2,0.2,0,5.4],[-76.6,33.6,0.2,0.2,0,5.4],[-68.4,33.6,0.2,0.2,0,5.4],[-76.6,38.8,0.2,0.2,0,5.4],[-68.4,38.8,0.2,0.2,0,5.4],[-76.6,44.0,0.2,0.2,0,5.009109333333342],[-68.4,44.0,0.2,0.2,0,5.4],[-69.6,26.9,1.8,0.6,95,1.1],[-70.7,26.6,1.8,0.6,88,1.1],[-73.9,26.9,1.8,0.6,80,1.1],[-63.4,24.2,1.2,0.8,0,2.9],[-85.6,9.4,0.22,0.22,0,7.4],[-83.0,28.6,0.22,0.22,0,7.4],[-78.3,47.0,0.22,0.22,0,7.4],[-72.2,30.6,1.85,4.4,90,3.9],[-71.9,36.4,1.85,4.4,90,3.9]].forEach(([x, y, w, d, a, h]) => OBW(x, y, w, d, a, 0, h));   // bank corner and the lane behind the Academic Block (web/yard.json)
+  [[-49.6,11.1,35.2,0.24,0,1.03],[-68.95,9.4,2.9,2.7,0,2.56],[-74.98,-5.6,0.16,0.16,0,2.9],[-74.98,-2.0,0.16,0.16,0,2.9],[-74.98,1.8,0.16,0.16,0,2.9],[-74.98,5.4,0.16,0.16,0,2.9],[-73.2,-0.15,4.4,11.7,0,0.15],[-71.75,-3.2,0.5,1.9,0,0.62],[-74.3,4.2,0.5,1.6,0,0.62],[-71.8,3.4,0.5,1.7,0,0.62],[-66.45,25.54,0.5,0.72,0,12.7],[-62.7,25.54,0.5,0.72,0,12.7],[-60.2,24.97,3.2,1.86,0,0.2],[-60.2,25.14,3.2,1.52,0,0.4],[-60.2,25.31,3.2,1.1800000000000002,0,0.6000000000000001],[-60.2,25.48,3.2,0.8400000000000001,0,0.8],[-57.7,25.54,0.5,0.72,0,12.7],[-53.95,25.54,0.5,0.72,0,12.7],[-53.45,25.54,0.5,0.72,0,4.7],[-49.45,25.54,0.5,0.72,0,4.7],[-48.95,25.54,0.5,0.72,0,12.7],[-45.2,25.54,0.5,0.72,0,12.7],[-44.7,25.54,0.5,0.72,0,4.7],[-40.7,25.54,0.5,0.72,0,4.7],[-40.2,25.54,0.5,0.72,0,12.7],[-36.45,25.54,0.5,0.72,0,12.7],[-35.95,25.54,0.5,0.72,0,4.7],[-32.15,25.54,0.5,0.72,0,4.7],[-50.7,18.92,37.4,0.36,0,1.35],[-76.6,28.4,0.2,0.2,0,3],[-68.4,28.4,0.2,0.2,0,3],[-76.6,33.6,0.2,0.2,0,3],[-68.4,33.6,0.2,0.2,0,3],[-76.6,38.8,0.2,0.2,0,3],[-68.4,38.8,0.2,0.2,0,3],[-76.6,44.0,0.2,0.2,0,3],[-68.4,44.0,0.2,0.2,0,3],[-69.2,40.4,1.8,0.6,95,1.1],[-69.4,41.5,1.8,0.6,88,1.1],[-69.3,42.7,1.8,0.6,97,1.1],[-63.4,24.2,1.2,0.8,0,0.5],[-85.6,9.4,0.22,0.22,0,7.4],[-83.0,28.6,0.22,0.22,0,7.4],[-78.3,47.0,0.22,0.22,0,7.4],[-72.2,30.6,1.85,4.4,90,1.5],[-71.9,36.4,1.85,4.4,90,1.5],[-49.05,45.9,35.3,1.6,0,0.4],[-48.2,63.65,33.6,2.5,0,0.42],[-54.5,54.7,24.2,6.4,0,0.85],[-40.87,53.41,2.2,2.2,0,0.85],[-40.4,54.7,2.2,2.2,0,0.85],[-40.87,55.99,2.2,2.2,0,0.85],[-42.4,54.7,2,6.2,0,0.85],[-67.0,61.5,2.8,2.0,0,2.8],[-33.92,52.4,0.36,0.36,0,3.5],[-33.92,56.3,0.36,0.36,0,3.5],[-46.5,54.7,0.3,0.3,0,2],[-53.0,54.7,0.3,0.3,0,2],[-60.2,54.7,0.3,0.3,0,2],[-64.4,54.4,3.6,3,0,1],[-72.0,54.2,2.7,2.7,0,1.2],[-69.0,56.6,0.5,0.5,0,4.6],[-69.0,52.3,0.5,0.5,0,4.9],[-53.2,91.0,0.5,0.5,0,4.4],[-56.4,88.6,0.5,0.5,0,3.6],[-52.4,96.2,0.5,0.5,0,4.0],[-33.4,57.4,1.8,0.6,200,1.1],[-48.2,62.2,33.6,0.4,0,0.2]].forEach(([x, y, w, d, a, h]) => OBW(x, y, w, d, a, 0, h));   // bank corner, lane, parking and courtyard (web/yard.json, web/court.json)
   const SITE = {"field":[[-191.1,117.8],[-189.4,124.3],[-181.3,128.5],[-162.1,131.2],[-147.2,129.8],[-135.1,125.7],[-122.2,122.3],[-109.7,119.2],[-97.9,116.5],[-90.2,110.2],[-85.8,100.5],[-82.9,87.0],[-82.9,74.3],[-86.2,64.3],[-91.6,55.4],[-98.5,48.2],[-104.8,44.1],[-114.7,43.4],[-130.0,46.3],[-144.3,48.9],[-158.6,51.5],[-175.4,54.1],[-192.3,55.6],[-208.8,55.1],[-212.7,61.3],[-208.3,72.9],[-205.1,88.0],[-200.3,102.5],[-193.1,114.6]],"goals":[[-96.71,89.23],[-168.13,110.79]],"goalAng":-106.8,"net":[-190.28,103.39,163.2],"benches":[[-189.1,124.7,59.3],[-183.7,134.3,40.0],[-175.4,138.2,8.9],[-165.6,135.3,-14.8],[-152.0,131.7,-14.8],[-138.5,128.2,-14.8],[-125.0,124.6,-14.8],[-111.4,121.0,-14.8],[-97.9,117.4,-14.8],[-84.4,113.8,-14.8],[-70.8,110.3,-14.8]],"court":[-180.9,-368.4,28,15,-3.4],"boxes":[[-240.0,80.0,-130.0,165.0],[-345.0,-85.0,-440.0,-130.0],[80.0,185.0,5.0,145.0],[-375.0,-240.0,-20.0,95.0],[-85.0,85.0,-300.0,-130.0],[-374,-300,-262,-130],[-62,80,165,395],[80,362,145,395],[185,362,84,145]]};
   {
     const ga = SITE.goalAng * Math.PI / 180;                      // goalposts, practice net and benches
@@ -526,12 +529,7 @@ body:has(#banner:not([hidden])) :is(#timer, #arms, #goal) { visibility: hidden; 
     }
     return wallGrid.get((Math.floor(x / 10) + 512) * 1024 + Math.floor(z / 10) + 512) || NONE;
   }
-  // raised yard and lane beside the red block: ramp up from the road, concrete slope down to the bank (same formula as yard_detail.py)
-  function land(x, z) {
-    const y = -z; if (x < -90 || x > -31.9 || y < 5 || y > 51 || x > -66.7 && y > 30) return 0;
-    const L = 17 - 12.5 * Math.max(0, Math.min(1, (y - 24) / 9)), top = x > -69 ? 18.8 : 18.8 + (x + 69) * 0.2, h = Math.min(2.4, 2.4 * (x + 86.85 - (y - 20.4) * 0.2747) / L, 2.4 - (top - y) / 2.917, 2.4 - (y - 46) / 2);
-    return Math.max(0, y < 45.1 ? h : Math.min(h, (-66.7 - x) * 1.2));
-  }
+  function land() { return 0; }                                              // height of the bare ground: the whole campus is level
   function groundAt(x, z, feet) {
     let g = land(x, z); const near = wallsNear(x, z);
     for (const b of near.col) {
@@ -592,6 +590,7 @@ body:has(#banner:not([hidden])) :is(#timer, #arms, #goal) { visibility: hidden; 
     colonnade: { b: [22, -6.2, 0.3],     look: [-20, -6.2, 2], name: 'Under the CSA colonnade' },
     gap:       { b: [-31, -14, 0],       look: [-31, 0, 12],   name: 'The gap between the two blocks' },
     bank:      { b: [-86, 1, 0],         look: [-71, 1, 4],    name: 'Bank of Baroda, Academic block end' },
+    courtyard: { b: [-66.5, 49.6, 0],    look: [-31, 54, 6],   name: 'Academic Department courtyard' },
     roof:      { b: [6, -3, ROOF],       look: [-40, -25, 5],  name: 'CSA rooftop' },
     cross:     { b: [-99.5, -18.5, 0],   look: [-89, -30.5, 1.8], name: 'Main Crossing, I love KNIT' },
     park:      { b: [-112.5, -63, 0],    look: [-88.5, -84, 4], name: 'KNIT Alumni Park gate' },
@@ -610,7 +609,7 @@ body:has(#banner:not([hidden])) :is(#timer, #arms, #goal) { visibility: hidden; 
     gargi:     { b: [181.5, 243, 0],     look: [163, 283, 3.6],  name: 'Gargi Hostel gate' },
     maitreyi:  { b: [-9.5, -176.5, 0],   look: [10, -190, 4],    name: 'Maitreyi Hostel' }
   };
-  const NAMES = { road: 'Bank of Baroda corner', gate: 'CSA', colonnade: 'CSA colonnade', gap: 'CSA back gate', bank: 'Academic Block', roof: 'CSA roof', cross: 'Main Crossing', park: 'Alumni Park', admin: 'Administrative Block', ground: 'Sports ground', maingate: 'KNIT main gate', guest: 'Guest House', bhabha: 'Bhabha Hostel', ramanujan: 'Ramanujan Hostel', vs: 'VS Hostel', khosla: 'Khosla Hostel', hall: 'CSA hall', raman: 'Raman Hostel', kalam: 'Kalam Hostel', aryabhatta: 'Aryabhatta Hostel', gargi: 'Gargi Hostel', maitreyi: 'Maitreyi Hostel' };
+  const NAMES = { road: 'Bank of Baroda corner', gate: 'CSA', colonnade: 'CSA colonnade', gap: 'CSA back gate', bank: 'Academic Block', courtyard: 'Academic Department', roof: 'CSA roof', cross: 'Main Crossing', park: 'Alumni Park', admin: 'Administrative Block', ground: 'Sports ground', maingate: 'KNIT main gate', guest: 'Guest House', bhabha: 'Bhabha Hostel', ramanujan: 'Ramanujan Hostel', vs: 'VS Hostel', khosla: 'Khosla Hostel', hall: 'CSA hall', raman: 'Raman Hostel', kalam: 'Kalam Hostel', aryabhatta: 'Aryabhatta Hostel', gargi: 'Gargi Hostel', maitreyi: 'Maitreyi Hostel' };
   let crowd = null, world = null, cast = null, paused = false;                                            // people.js and world.js, once they are loaded
   const player = { p: new THREE.Vector3(), feet: 0, vy: 0, yaw: 0, pitch: 0, grounded: true };
   let onPlace = null;
@@ -741,7 +740,7 @@ body:has(#banner:not([hidden])) :is(#timer, #arms, #goal) { visibility: hidden; 
       mg.beginPath(); r.pts.forEach(([x, y], i) => i ? mg.lineTo(mx(x), my(y)) : mg.moveTo(mx(x), my(y))); mg.stroke();
     }
     rect(-27, 27, -7, 8, '#d9ddd5'); rect(-71, -35, -7, 8, '#d9ddd5'); rect(-35, -27, -1.5, 7.5, '#b9beb5'); rect(-27.6, 27.6, -9.2, -7.1, '#d7261e');
-    rect(-68, -31.9, 19, 25.9, '#a39680');
+    rect(-68, -31.9, 19, 25.9, '#a39680'); rect(-78, -66.7, 28.2, 45.1, '#a39680'); rect(-76, -31.3, 47.4, 62.2, '#8f938e'); rect(-66.6, -39.3, 51.6, 57.8, '#4c6b3a'); rect(-70, -36, 77.8, 87, '#8f7a70');
     // CSA neighbours
     NEIGH.forEach(([name, cx, cy, w, d, a]) => {
       mg.save(); mg.translate(mx(cx), my(cy)); mg.rotate(-a * Math.PI / 180);
@@ -856,7 +855,7 @@ body:has(#banner:not([hidden])) :is(#timer, #arms, #goal) { visibility: hidden; 
   (async () => {
     await breathe();                                                        // the rest of the page is set up first
     const people = part('cast').then(make => make(G)).then(c => { cast = c; wake(); }).catch(e => { console.error(e); });
-    const buf = await fetchWithBar('campus.bin?v=31148928'), hl = new DataView(buf).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl))), at = 4 + hl;
+    const buf = await fetchWithBar('campus.bin?v=e4633517'), hl = new DataView(buf).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl))), at = 4 + hl;
     const dirt = dirtTexture(), lam = o => new THREE.MeshLambertMaterial(o), glass = lam({ color: 0x0c1417 }), lamp = lam({ color: 0xf5e6c4 });
     const mats = { plain, fine: plain, paver: lam({ map: paverTexture() }), dirt: lam({ map: dirt }), sand: lam({ map: sandTexture(), color: 0xd6c8b0 }), glass, lamp }, TILE = { paver: 2, dirt: 14, sand: 30 };
     nightMats.push([glass, 0xffd28a, 1.3], [lamp, 0xffe2a8, 2.5]);
@@ -1064,8 +1063,10 @@ body:has(#banner:not([hidden])) :is(#timer, #arms, #goal) { visibility: hidden; 
     }
 
     {                                                                          // bank corner: shrubs in the little garden, mango tree by the ramp
-      const drop = l => { for (let i = l.length; i--;) if (l[i].x > -88.6 && l[i].x < -31 && l[i].y > 2 && l[i].y < 52 && l[i].x > -87.4 + (l[i].y - 20.4) * 0.2747) l.splice(i, 1); }; all.forEach(drop); grid.forEach(drop); drop(bands);
-      [[5, -76.4, 5.4, 0.9], [5, -78.4, 5.8, 1], [4, -80.3, 5.6, 0.8], [5, -82.2, 6.2, 1], [5, -84.6, 7.8, 0.9], [4, -84.2, 5.4, 0.75], [4, -76.2, 7.4, 0.6], [5, -80.8, 8.2, 0.8], [0, -83.2, 31.5, 1], [3, -86.2, 3.4, 0.9]].forEach(q => put(...q, q[0] < 4));
+      const drop = l => { for (let i = l.length; i--;) if (l[i].x > -88.6 && l[i].x < -31 && l[i].y > 2 && l[i].y < 104 && l[i].x > -87.4 + (l[i].y - 20.4) * 0.2747) l.splice(i, 1); }; all.forEach(drop); grid.forEach(drop); drop(bands);
+      [[5, -76.4, 5.4, 0.9], [5, -78.4, 5.8, 1], [4, -80.3, 5.6, 0.8], [5, -82.2, 6.2, 1], [5, -84.6, 7.8, 0.9], [4, -84.2, 5.4, 0.75], [4, -76.2, 7.4, 0.6], [5, -80.8, 8.2, 0.8], [0, -83.2, 31.5, 1], [3, -86.2, 3.4, 0.9],
+        [5, -70.6, 57.3, 0.7], [5, -73.6, 57.4, 0.6], [5, -71, 51.1, 0.7], [5, -74.4, 51.3, 0.6], [5, -53.9, 52.6, 0.8], [5, -56.7, 52.5, 0.9], [5, -61.2, 52.6, 0.9], [4, -49.5, 56.9, 0.6], [4, -44, 56.8, 0.6], [4, -58, 57, 0.5], [4, -64, 57, 0.6], [4, -47.5, 52.5, 0.5],
+        [0, -70.4, 70.8, 0.95], [1, -66.6, 73.4, 0.8], [2, -65.4, 91.5, 0.8], [0, -59.6, 98.5, 0.9], [3, -45, 103, 0.8], [5, -57.5, 90, 0.9], [4, -51.2, 93.5, 0.8]].forEach(q => put(...q, q[0] < 4));
     }
 
     // darker leaf-litter floor under the trees
@@ -1078,7 +1079,7 @@ body:has(#banner:not([hidden])) :is(#timer, #arms, #goal) { visibility: hidden; 
     const bandG = (() => { const parts = [[0xf2efe8, 0.95], [0x9c2a22, 1.25], [0xf2efe8, 1.55]].map(([c, y]) => { const g = new THREE.CylinderGeometry(0.27, 0.29, 0.3, 9, 1, true); g.translate(0, y - 0.3, 0); return { g, m: new THREE.Matrix4(), c: lin(c) }; }); return bake(parts); })();
     const bandM = dual(mk(bandG, plain, bands.length, false)); { const M4 = new THREE.Matrix4(); bands.forEach((t, i) => { M4.makeScale(t.s * 1.12, 1, t.s * 1.12).setPosition(t.x, 0, -t.y); bandM.setMatrixAt(i, M4); }); bandM.count = bands.length; }
     const Q = new THREE.Quaternion(), up = v(0, 1, 0), pos = v(0, 0, 0), sc = v(1, 1, 1), M4 = new THREE.Matrix4(); let detail = 1;
-    all.forEach(l => l.forEach(t => { pos.set(t.x, 0, -t.y); sc.set(t.s, t.h, t.s); t.m = new Float32Array(M4.compose(pos, Q.setFromAxisAngle(up, t.r), sc).elements); }));
+    all.forEach(l => l.forEach(t => { pos.set(t.x, land(t.x, -t.y), -t.y); sc.set(t.s, t.h, t.s); t.m = new Float32Array(M4.compose(pos, Q.setFromAxisAngle(up, t.r), sc).elements); }));
     function sort(px, py) {                                                  // decide which trees are models and which are pictures
       SP.forEach((_, s) => {
         let a = 0, b = 0; const n2 = (NEAR[s] * detail * GFX.near) ** 2, f2 = (s < 4 ? GFX.tree : FAR[s] * GFX.bush) ** 2;
@@ -1430,7 +1431,7 @@ body:has(#banner:not([hidden])) :is(#timer, #arms, #goal) { visibility: hidden; 
 
   // ---------- extra files, fetched only when they are needed ----------
   const parts = {}, part = name => parts[name] || (parts[name] = new Promise((ok, no) => {
-    const e = document.createElement('script'); e.src = name + '.js?v=ba764b89'; e.onload = () => ok(window.KNIT[name]); e.onerror = () => { delete parts[name]; e.remove(); no(new Error(name + '.js did not load')); }; document.head.append(e);
+    const e = document.createElement('script'); e.src = name + '.js?v=d574256c'; e.onload = () => ok(window.KNIT[name]); e.onerror = () => { delete parts[name]; e.remove(); no(new Error(name + '.js did not load')); }; document.head.append(e);
   }));
   const G = {                                                                // what those files may use
     THREE, land, hallVersion: '63656ff4', castVersion: 'a7e66304', store, PLACES, CARS, placeNames: NAMES, banner: showBanner, setHour, enterCar, get hour() { return hour; }, get world() { return world; }, get cast() { return cast; }, get paused() { return paused; }, get inHall() { return Math.abs(player.p.x) < 27 && player.p.z < 4.2 && player.p.z > -8 && player.feet < 3; }, gfx: GFX, scene, renderer, camera, player, ROADS, SITE, resolve, groundAt, solidAt, jungle, bake, car, man, sound, keys, coarse, wake, say, useCar, goPlace, requestLock,
