@@ -14,7 +14,7 @@
 
   // ---------- GPS: shortest way along roads and paths ----------
   const NET = (() => {                                                       // every road and path, whether or not somebody could stand on each spot
-    const N = [], front = [[-97, -14], [-79, -14], [-31, -13], [0, -16.5], [30, -16], [60, -15]], L = Object.keys(ROADS).filter(k => k !== 'kadipur_0').map(k => ROADS[k].pts).concat([front, [[-79, -14], [-79, 11]], [[-97, -20], [-93, -27], [-91, -33], [-88, -35.5]]]);
+    const N = [], front = [[-97, -14], [-79, -14], [-31, -13], [0, -16.5], [30, -16], [60, -15]], L = Object.keys(ROADS).filter(k => k !== 'kadipur_0').map(k => ROADS[k].pts).concat([front, [[-79, -14], [-79, 2]], [[-91, 20], [-80, 21], [-70, 21.8], [-34, 21.8]], [[-97, -20], [-93, -27], [-91, -33], [-88, -35.5]]]);
     L.forEach((p, li) => { let last = null; const put = (x, y) => { const n = { x, y, li, to: [] }; if (last) { n.to.push(last); last.to.push(n); } N.push(n); last = n; }; p.forEach((b, i) => { if (!i) return put(...b); const a = p[i - 1], d = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.max(1, Math.round(d / 8)); for (let j = 1; j <= m; j++) put(a[0] + (b[0] - a[0]) * j / m, a[1] + (b[1] - a[1]) * j / m); }); });
     N.forEach(a => { const best = {}; N.forEach(b => { if (b.li === a.li) return; const d = Math.hypot(a.x - b.x, a.y - b.y); if (d < 11 && (!best[b.li] || d < best[b.li].d)) best[b.li] = { d, b }; }); for (const k in best) { const b = best[k].b; if (!a.to.includes(b)) { a.to.push(b); b.to.push(a); } } }); return N;
   })();

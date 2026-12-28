@@ -322,7 +322,7 @@ body:has(#banner:not([hidden])) :is(#timer, #arms, #goal) { visibility: hidden; 
   C(-17.85, 0.75, -1.15, 1.85, 0.3, 1.35); C(4.2, 23.75, -1.15, 1.85, 0.3, 1.35); C(-17.85, 23.75, 3.15, 6.75, 0.3, 1.35); C(-17.85, -4.5, -3.7, -2.55, 0.3, 1.35); C(4.2, 23.75, -3.7, -2.55, 0.3, 1.35);
   [[-71.4, -60.95], [-58.55, -47.45], [-45.05, -34.6]].forEach(([a, b]) => C(a, b, -9.45, -9.05, 0, 1.35));  // Academic low wall
   for (let x = -71; x <= -35; x += 2.25) C(x - 0.08, x + 0.08, -9.99, -9.83, 0, 3.4);                      // awning posts
-  C(-72.8, -72.6, -3.3, -3.1, 0, 3.2); C(-72.8, -72.6, 4.1, 4.3, 0, 3.2);                                   // bank awning posts
+  C(-71.3, -34.9, 8, 8.72, 5.35, 19.6); C(-71.75, -71, -5, -1, 4.62, 20.3); C(-71.3, -71, -7.2, 8.7, 4.7, 19.6);   // white block: arches at the back, bay over the bank
   C(-25, 25, -30, -27, 0, 0.6);             // raised platform across the road
   C(-74, 75, -24.4, -24.0, 0, 0.38);        // far kerb (stops before the selfie plaza)
 
@@ -376,9 +376,9 @@ body:has(#banner:not([hidden])) :is(#timer, #arms, #goal) { visibility: hidden; 
     ["Gate_Guard_N", -326.17, 45.42, 8.6, 10.7, -13.6, 4.4],
     ["Gate_Guard_S", -331.62, 22.87, 8.6, 10.7, -13.6, 4.4],
     ["Main north wing", -33.5, 70.3, 63.7, 10.9, 0, 8.1],
-    ["Main central", -44.7, 35.5, 44.2, 19.2, 0, 8.1],
-    ["Main corridor", -29.3, 36.6, 4.2, 56.8, 0, 8.1],
-    ["Main west wing", -73.7, 37.0, 9.8, 21.6, 0, 5.5],
+    ["Main red block", -44.7, 35.5, 44.1, 19.3, 0, 13.5],
+    ["Main corridor", -29.3, 55.1, 4.2, 20, 0, 8.1],
+    ["Main link block", -29.3, 17.1, 5.3, 17.6, 0, 13.4],
     ["NE blue roof", -12.6, 84.0, 22.7, 9.8, 0, 5.0],
     ["NE building", 14.6, 108.89, 21.9, 14.4, 0.6, 8.1],
     ["NE small", 10.88, 95.38, 16.6, 14.6, 0.6, 4.5],
@@ -502,6 +502,7 @@ body:has(#banner:not([hidden])) :is(#timer, #arms, #goal) { visibility: hidden; 
     ['Selfie step 3', -89.0, -30.5, 3.4, 3.4, 160.6, 0.66]
   ];
   NEIGH.forEach(([, cx, cy, w, d, a, h]) => OBW(cx, cy, w, d, a, 0, h));
+  [[-49.6,11.1,35.2,0.24,0,1.03],[-68.95,9.4,2.9,2.7,0,2.56],[-74.98,-5.6,0.16,0.16,0,2.9],[-74.98,-2.0,0.16,0.16,0,2.9],[-74.98,1.8,0.16,0.16,0,2.9],[-74.98,5.4,0.16,0.16,0,2.9],[-73.2,-0.15,4.4,11.7,0,0.15],[-71.75,-3.2,0.5,1.9,0,0.62],[-74.3,4.2,0.5,1.6,0,0.62],[-71.8,3.4,0.5,1.7,0,0.62],[-66.45,25.54,0.5,0.72,0,12.7],[-62.7,25.54,0.5,0.72,0,12.7],[-60.2,24.97,3.2,1.86,0,2.6],[-60.2,25.14,3.2,1.52,0,2.8],[-60.2,25.31,3.2,1.1800000000000002,0,3.0],[-60.2,25.48,3.2,0.8400000000000001,0,3.2],[-57.7,25.54,0.5,0.72,0,12.7],[-53.95,25.54,0.5,0.72,0,12.7],[-53.45,25.54,0.5,0.72,0,6.1],[-49.45,25.54,0.5,0.72,0,6.1],[-48.95,25.54,0.5,0.72,0,12.7],[-45.2,25.54,0.5,0.72,0,12.7],[-44.7,25.54,0.5,0.72,0,6.1],[-40.7,25.54,0.5,0.72,0,6.1],[-40.2,25.54,0.5,0.72,0,12.7],[-36.45,25.54,0.5,0.72,0,12.7],[-35.95,25.54,0.5,0.72,0,6.1],[-32.15,25.54,0.5,0.72,0,6.1],[-50.7,18.92,37.4,0.36,0,3.75],[-76.6,28.4,0.2,0.2,0,4.774814693877554],[-68.4,28.4,0.2,0.2,0,5.4],[-76.6,33.6,0.2,0.2,0,5.4],[-68.4,33.6,0.2,0.2,0,5.4],[-76.6,38.8,0.2,0.2,0,5.4],[-68.4,38.8,0.2,0.2,0,5.4],[-76.6,44.0,0.2,0.2,0,5.009109333333342],[-68.4,44.0,0.2,0.2,0,5.4],[-69.6,26.9,1.8,0.6,95,1.1],[-70.7,26.6,1.8,0.6,88,1.1],[-73.9,26.9,1.8,0.6,80,1.1],[-63.4,24.2,1.2,0.8,0,2.9],[-85.6,9.4,0.22,0.22,0,7.4],[-83.0,28.6,0.22,0.22,0,7.4],[-78.3,47.0,0.22,0.22,0,7.4],[-72.2,30.6,1.85,4.4,90,3.9],[-71.9,36.4,1.85,4.4,90,3.9]].forEach(([x, y, w, d, a, h]) => OBW(x, y, w, d, a, 0, h));   // bank corner and the lane behind the Academic Block (web/yard.json)
   const SITE = {"field":[[-191.1,117.8],[-189.4,124.3],[-181.3,128.5],[-162.1,131.2],[-147.2,129.8],[-135.1,125.7],[-122.2,122.3],[-109.7,119.2],[-97.9,116.5],[-90.2,110.2],[-85.8,100.5],[-82.9,87.0],[-82.9,74.3],[-86.2,64.3],[-91.6,55.4],[-98.5,48.2],[-104.8,44.1],[-114.7,43.4],[-130.0,46.3],[-144.3,48.9],[-158.6,51.5],[-175.4,54.1],[-192.3,55.6],[-208.8,55.1],[-212.7,61.3],[-208.3,72.9],[-205.1,88.0],[-200.3,102.5],[-193.1,114.6]],"goals":[[-96.71,89.23],[-168.13,110.79]],"goalAng":-106.8,"net":[-190.28,103.39,163.2],"benches":[[-189.1,124.7,59.3],[-183.7,134.3,40.0],[-175.4,138.2,8.9],[-165.6,135.3,-14.8],[-152.0,131.7,-14.8],[-138.5,128.2,-14.8],[-125.0,124.6,-14.8],[-111.4,121.0,-14.8],[-97.9,117.4,-14.8],[-84.4,113.8,-14.8],[-70.8,110.3,-14.8]],"court":[-180.9,-368.4,28,15,-3.4],"boxes":[[-240.0,80.0,-130.0,165.0],[-345.0,-85.0,-440.0,-130.0],[80.0,185.0,5.0,145.0],[-375.0,-240.0,-20.0,95.0],[-85.0,85.0,-300.0,-130.0],[-374,-300,-262,-130],[-62,80,165,395],[80,362,145,395],[185,362,84,145]]};
   {
     const ga = SITE.goalAng * Math.PI / 180;                      // goalposts, practice net and benches
@@ -525,8 +526,14 @@ body:has(#banner:not([hidden])) :is(#timer, #arms, #goal) { visibility: hidden; 
     }
     return wallGrid.get((Math.floor(x / 10) + 512) * 1024 + Math.floor(z / 10) + 512) || NONE;
   }
+  // raised yard and lane beside the red block: ramp up from the road, concrete slope down to the bank (same formula as yard_detail.py)
+  function land(x, z) {
+    const y = -z; if (x < -90 || x > -31.9 || y < 5 || y > 51 || x > -66.7 && y > 30) return 0;
+    const L = 17 - 12.5 * Math.max(0, Math.min(1, (y - 24) / 9)), top = x > -69 ? 18.8 : 18.8 + (x + 69) * 0.2, h = Math.min(2.4, 2.4 * (x + 86.85 - (y - 20.4) * 0.2747) / L, 2.4 - (top - y) / 2.917, 2.4 - (y - 46) / 2);
+    return Math.max(0, y < 45.1 ? h : Math.min(h, (-66.7 - x) * 1.2));
+  }
   function groundAt(x, z, feet) {
-    let g = 0; const near = wallsNear(x, z);
+    let g = land(x, z); const near = wallsNear(x, z);
     for (const b of near.col) {
       if (x >= b.minX && x <= b.maxX && z >= b.minZ && z <= b.maxZ && b.top <= feet + STEP + 0.01 && b.top > g) g = b.top;
     }
@@ -734,6 +741,7 @@ body:has(#banner:not([hidden])) :is(#timer, #arms, #goal) { visibility: hidden; 
       mg.beginPath(); r.pts.forEach(([x, y], i) => i ? mg.lineTo(mx(x), my(y)) : mg.moveTo(mx(x), my(y))); mg.stroke();
     }
     rect(-27, 27, -7, 8, '#d9ddd5'); rect(-71, -35, -7, 8, '#d9ddd5'); rect(-35, -27, -1.5, 7.5, '#b9beb5'); rect(-27.6, 27.6, -9.2, -7.1, '#d7261e');
+    rect(-68, -31.9, 19, 25.9, '#a39680');
     // CSA neighbours
     NEIGH.forEach(([name, cx, cy, w, d, a]) => {
       mg.save(); mg.translate(mx(cx), my(cy)); mg.rotate(-a * Math.PI / 180);
@@ -848,7 +856,7 @@ body:has(#banner:not([hidden])) :is(#timer, #arms, #goal) { visibility: hidden; 
   (async () => {
     await breathe();                                                        // the rest of the page is set up first
     const people = part('cast').then(make => make(G)).then(c => { cast = c; wake(); }).catch(e => { console.error(e); });
-    const buf = await fetchWithBar('campus.bin?v=9a7a9bee'), hl = new DataView(buf).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl))), at = 4 + hl;
+    const buf = await fetchWithBar('campus.bin?v=31148928'), hl = new DataView(buf).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl))), at = 4 + hl;
     const dirt = dirtTexture(), lam = o => new THREE.MeshLambertMaterial(o), glass = lam({ color: 0x0c1417 }), lamp = lam({ color: 0xf5e6c4 });
     const mats = { plain, fine: plain, paver: lam({ map: paverTexture() }), dirt: lam({ map: dirt }), sand: lam({ map: sandTexture(), color: 0xd6c8b0 }), glass, lamp }, TILE = { paver: 2, dirt: 14, sand: 30 };
     nightMats.push([glass, 0xffd28a, 1.3], [lamp, 0xffe2a8, 2.5]);
@@ -910,6 +918,7 @@ body:has(#banner:not([hidden])) :is(#timer, #arms, #goal) { visibility: hidden; 
   btnView.addEventListener('click', toggleView);
   canvas.addEventListener('wheel', e => { e.preventDefault(); camDist = Math.max(1.8, Math.min(9, camDist * Math.exp(e.deltaY * 0.0011))); }, { passive: false });
   function solidAt(x, y, z, m) {                                            // is this point inside (or within m of) anything solid?
+    if (y < land(x, z)) return true;
     if (y < 0.18) return true; const near = wallsNear(x, z);
     for (const b of near.col) if (y > b.bot - m && y < b.top + m && x > b.minX - m && x < b.maxX + m && z > b.minZ - m && z < b.maxZ + m) return true;
     for (const b of near.obb) { if (y < b.bot - m || y > b.top + m) continue; const dx = x - b.cx, dy = -z - b.cy; if (Math.abs(b.c * dx + b.s * dy) < b.hx + m && Math.abs(b.c * dy - b.s * dx) < b.hy + m) return true; }
@@ -1054,6 +1063,11 @@ body:has(#banner:not([hidden])) :is(#timer, #arms, #goal) { visibility: hidden; 
       [[1, 3.5, 20.5, .95], [0, 11, 33.5, 1], [2, 21, 22, .75], [0, 28.5, 14, .7], [0, 13, -14, 1.05], [1, 17.5, -13.2, 1.1], [0, 22.5, -13.6, 1.1], [2, 27, -11, .95], [0, 32, -12, 1], [1, -8, -17, .9], [0, -16, 19, .85]].forEach(q => at(...q));
     }
 
+    {                                                                          // bank corner: shrubs in the little garden, mango tree by the ramp
+      const drop = l => { for (let i = l.length; i--;) if (l[i].x > -88.6 && l[i].x < -31 && l[i].y > 2 && l[i].y < 52 && l[i].x > -87.4 + (l[i].y - 20.4) * 0.2747) l.splice(i, 1); }; all.forEach(drop); grid.forEach(drop); drop(bands);
+      [[5, -76.4, 5.4, 0.9], [5, -78.4, 5.8, 1], [4, -80.3, 5.6, 0.8], [5, -82.2, 6.2, 1], [5, -84.6, 7.8, 0.9], [4, -84.2, 5.4, 0.75], [4, -76.2, 7.4, 0.6], [5, -80.8, 8.2, 0.8], [0, -83.2, 31.5, 1], [3, -86.2, 3.4, 0.9]].forEach(q => put(...q, q[0] < 4));
+    }
+
     // darker leaf-litter floor under the trees
     const floor = new THREE.MeshLambertMaterial({ map: dirtTexture(), color: new THREE.Color(0.5, 0.47, 0.32), depthWrite: false });
     FOREST.forEach(([den, P]) => { if (den < 0.6) return; const g = new THREE.ShapeGeometry(new THREE.Shape(P.map(p => new THREE.Vector2(p[0], p[1])))); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, floor); m.position.y = 0.02; planarUV(m, 9); m.receiveShadow = true; m.renderOrder = 2; scene.add(dual(m)); });
@@ -1141,7 +1155,11 @@ body:has(#banner:not([hidden])) :is(#timer, #arms, #goal) { visibility: hidden; 
       blob.scale.set(dim.wid * 1.5, dim.len * 1.28, 1); beam.position.z = dim.z[0]; setPaint(colour[id] || spec.paint); root.visible = true; show(); return true;
     }
     const st = { x: 0, z: 0, y: 0, a: 0, v: 0, steer: 0, spin: 0, pitch: 0, roll: 0, gas: 0, slip: 0, bump: 0 }, probe = { x: 0, z: 0 };
-    const show = () => { root.position.set(st.x, st.y, st.z); root.rotation.y = st.a; spots.forEach((w, i) => { w.s.rotation.y = i < 2 ? st.steer : 0; w.w.rotation.x = -(st.spin / w.r % (Math.PI * 2)); }); shell.rotation.set(st.pitch, 0, st.roll); };
+    const lean = () => {                                                       // stand on the slope of the ground
+      const s = Math.sin(st.a), c = Math.cos(st.a), q = 1.3; if (!land(st.x - s * q, st.z - c * q) && !land(st.x + s * q, st.z + c * q)) return [0, 0];
+      return [Math.atan2(land(st.x - s * q, st.z - c * q) - land(st.x + s * q, st.z + c * q), 2 * q), Math.atan2(land(st.x + c * 0.8, st.z - s * 0.8) - land(st.x - c * 0.8, st.z + s * 0.8), 1.6)];
+    };
+    const show = () => { root.position.set(st.x, st.y, st.z); const l = lean(); root.rotation.set(l[0], st.a, l[1], 'YXZ'); spots.forEach((w, i) => { w.s.rotation.y = i < 2 ? st.steer : 0; w.w.rotation.x = -(st.spin / w.r % (Math.PI * 2)); }); shell.rotation.set(st.pitch, 0, st.roll); };
     const reach = () => dim.len / 2 - 0.92;
     return {
       root, st, show, use, setPaint, finishes, fetch: id => get(id), finishName: m => Object.keys(M).find(k => M[k] === m), get spec() { return spec; }, get dim() { return dim; }, get ready() { return ready; }, get paint() { return colour[spec.id] || spec.paint; },
@@ -1244,8 +1262,8 @@ body:has(#banner:not([hidden])) :is(#timer, #arms, #goal) { visibility: hidden; 
   function prompt(text, key) { const id = (key || '') + text; if (tip.dataset.id === id) return; tip.dataset.id = id; tip.textContent = ''; if (key) { const k = document.createElement('kbd'); k.textContent = key; tip.append(k); } tip.append(text); }
   function say(t) { prompt(t); tip.hidden = false; tipUntil = performance.now() + 2600; }
   function bringCar() {                                                      // park it beside you if there is room
-    if (player.feet > 1) { say('Come down to the ground first'); return false; }
-    for (const r of [3.8, 5, 6.5, 8.5, 11.5]) for (let i = 0; i < 12; i++) { const b = player.yaw + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * Math.PI / 6, x = player.p.x - Math.sin(b) * r, z = player.p.z - Math.cos(b) * r; if (groundAt(x, z, 0.3) < 0.1 && car.free(x, z, player.yaw)) { car.put(x, z, player.yaw); return true; } }
+    if (player.feet - land(player.p.x, player.p.z) > 1) { say('Come down to the ground first'); return false; }
+    for (const r of [3.8, 5, 6.5, 8.5, 11.5]) for (let i = 0; i < 12; i++) { const b = player.yaw + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * Math.PI / 6, x = player.p.x - Math.sin(b) * r, z = player.p.z - Math.cos(b) * r; if (groundAt(x, z, land(x, z) + 0.3) - land(x, z) < 0.1 && car.free(x, z, player.yaw)) { car.put(x, z, player.yaw); return true; } }
     say('No room for the car here'); return false;
   }
   function useCar() {
@@ -1412,10 +1430,10 @@ body:has(#banner:not([hidden])) :is(#timer, #arms, #goal) { visibility: hidden; 
 
   // ---------- extra files, fetched only when they are needed ----------
   const parts = {}, part = name => parts[name] || (parts[name] = new Promise((ok, no) => {
-    const e = document.createElement('script'); e.src = name + '.js?v=9ffa7fe3'; e.onload = () => ok(window.KNIT[name]); e.onerror = () => { delete parts[name]; e.remove(); no(new Error(name + '.js did not load')); }; document.head.append(e);
+    const e = document.createElement('script'); e.src = name + '.js?v=ba764b89'; e.onload = () => ok(window.KNIT[name]); e.onerror = () => { delete parts[name]; e.remove(); no(new Error(name + '.js did not load')); }; document.head.append(e);
   }));
   const G = {                                                                // what those files may use
-    THREE, hallVersion: '63656ff4', castVersion: 'a7e66304', store, PLACES, CARS, placeNames: NAMES, banner: showBanner, setHour, enterCar, get hour() { return hour; }, get world() { return world; }, get cast() { return cast; }, get paused() { return paused; }, get inHall() { return Math.abs(player.p.x) < 27 && player.p.z < 4.2 && player.p.z > -8 && player.feet < 3; }, gfx: GFX, scene, renderer, camera, player, ROADS, SITE, resolve, groundAt, solidAt, jungle, bake, car, man, sound, keys, coarse, wake, say, useCar, goPlace, requestLock,
+    THREE, land, hallVersion: '63656ff4', castVersion: 'a7e66304', store, PLACES, CARS, placeNames: NAMES, banner: showBanner, setHour, enterCar, get hour() { return hour; }, get world() { return world; }, get cast() { return cast; }, get paused() { return paused; }, get inHall() { return Math.abs(player.p.x) < 27 && player.p.z < 4.2 && player.p.z > -8 && player.feet < 3; }, gfx: GFX, scene, renderer, camera, player, ROADS, SITE, resolve, groundAt, solidAt, jungle, bake, car, man, sound, keys, coarse, wake, say, useCar, goPlace, requestLock,
     addWall(...a) { OBW(...a); const b = OBB[OBB.length - 1]; wallGrid = null; return () => { OBB.splice(OBB.indexOf(b), 1); wallGrid = null; }; },
     get driving() { return driving; }, get third() { return third; }, get night() { return night; }, get started() { return started; }, get locked() { return locked; }, get heading() { return heading; }, set heading(v) { heading = v; }, set tipUntil(v) { tipUntil = v; }
   };
