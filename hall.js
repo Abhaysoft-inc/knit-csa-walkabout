@@ -17,5 +17,6 @@
     if (m.k === 'chair') { const o = new THREE.InstancedMesh(g, mat, head.seats.length), M = new THREE.Matrix4(); head.seats.forEach(([x, y], i) => o.setMatrixAt(i, M.makeTranslation(x, 0.3, -y))); o.frustumCulled = false; root.add(o); }
     else root.add(new THREE.Mesh(g, mat));
   }
+  root.add(G.logos([[-26.564,1.999,3.161,1.0,-0.0,0.52]], true));                                                                                             // KNIT logo on the stage screen (place written by logo_detail.py)
   scene.add(root); return root;
 };
