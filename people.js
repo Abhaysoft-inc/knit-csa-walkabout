@@ -19,7 +19,7 @@
   function placeStudent(p, near, far) { for (let i = 0; i < 40; i++) { const n = pick(WAY), d = Math.hypot(n.x - player.p.x, n.y + player.p.z); if (d < near || d > far) continue; p.node = n; p.prev = null; p.x = n.x; p.y = n.y; p.feet = G.land(p.x, -p.y); p.wait = 0; return true; } return false; }
   for (let i = 0; i < 18; i++) { const f = i % 3 === 1, p = person({ kind: f ? GIRLS[(i / 3 | 0) % 4] : BOYS[i % 4] }); p.node = pick(WAY); p.x = p.node.x; p.y = p.node.y; people.push(p); }
   [[-9, -13.8, 0], [-96.8, -30.8, 1], [-52, -14.5, 2], [30, -14.6, 3]].forEach(([x, y], i) => [-1, 1].forEach((q, j) => { const f = (i + j) % 2 === 1; people.push(person({ x: x + q * 0.55, y, a: q > 0 ? Math.PI / 2 : -Math.PI / 2, talk: true, chat: true, still: true, home: [x + q * 0.55, y, q > 0 ? Math.PI / 2 : -Math.PI / 2], kind: f ? GIRLS[(i + 2) % 4] : BOYS[(i + j) % 4] })); }));
-  people.forEach((p, i) => { p.wary = i * 4 % 9 < 4; });                        // always nearly half of them, spread over boys, girls and groups
+  people.forEach((p, i) => { p.feet = G.land(p.x, -p.y); p.wary = i * 4 % 9 < 4; });                        // always nearly half of them, spread over boys, girls and groups
   function movePerson(p, tx, ty, speed, dt) {                                // walk towards a point, sliding along walls
     const dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy); if (d < 0.05) { p.spd += (0 - p.spd) * Math.min(1, 9 * dt); return d; }
     const s = Math.min(speed * dt, d), x0 = p.x, y0 = p.y, q = { x: p.x + dx / d * s, z: -(p.y + dy / d * s) }; resolve(q, p.feet, 0.32); jungle.block(q, p.feet, 0.2); p.x = q.x; p.y = -q.z; const g = groundAt(p.x, -p.y, p.feet); p.feet += (g - p.feet) * Math.min(1, 14 * dt);
